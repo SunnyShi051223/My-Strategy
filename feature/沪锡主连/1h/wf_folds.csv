@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
+1,9239,9244,13863,13868,17332,2022-07-15 11:00:00+0800,2024-02-23 14:00:00+0800,Clean,Clean,Clean,mr,-0.9826,16,BOLL,mr_like,"(20,1.5)",1.2823,0.6503,183,1510.0,0.0162,102040.0,103
+2,12703,12708,17327,17332,20796,2024-02-23 21:00:00+0800,2025-09-25 23:00:00+0800,Clean,Clean,Clean,mr,-0.6416,16,TRIX_Rev,mr_like,"(9,15)",1.0444,0.7858,327,-3130.0,-0.0323,91230.0,236
+3,16167,16172,20791,20796,23099,2025-09-26 00:00:00+0800,2026-10-29 11:00:00+0800,Clean,Clean,Clean,mr,-0.4665,16,SAR_EMA120_Rev,mr_like,"(0.02,0.2,120)(def)",0.7307,0.6116,146,39550.0,0.243,192570.0,68

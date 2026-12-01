@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
+1,1032,1037,1553,1558,1945,2022-08-05 00:00:00+0800,2024-03-12 00:00:00+0800,Clean,Clean,Clean,mr,-0.7073,16,ZScore_Fixed3,mr_like,"w=17,ent=2.4,h=3",1.1386,0.9168,17,45.0,0.0815,522.0,11
+2,1419,1424,1940,1945,2332,2024-03-13 00:00:00+0800,2025-10-17 00:00:00+0800,Clean,Clean,Clean,mr,-0.3799,16,OutsideBar_Rev,mr_like,default,0.6687,0.6687,29,-1018.0,-0.6815,1716.0,30
+3,1806,1811,2327,2332,2582,2025-10-20 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,mr,-0.3537,16,RSI_Rev,mr_like,"(6,14)(def)",0.9762,0.8644,95,887.0,1.2715,509.0,66

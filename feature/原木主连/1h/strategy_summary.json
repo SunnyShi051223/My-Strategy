@@ -1,0 +1,20 @@
+{
+  "品种名称": "原木主连",
+  "主连代码": "KQ.m@DCE.lg",
+  "timeframe": "1h",
+  "n_bars": 2358,
+  "init_capital": 500000.0,
+  "multiplier": 1.0,
+  "cost_per_side": 0.0,
+  "status": "Insufficient_Bars",
+  "n_folds": 0,
+  "primary_strategy": "None",
+  "latest_train_direction": "Unknown",
+  "oos_total_pnl": null,
+  "oos_ann_ret_on_500k": null,
+  "oos_sharpe": null,
+  "oos_max_dd_rmb": null,
+  "oos_max_dd_pct": null,
+  "reconcile_diff": 0.0,
+  "test_validity": "Insufficient_Bars"
+}

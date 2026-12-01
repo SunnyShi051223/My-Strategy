@@ -1,0 +1,38 @@
+﻿品种名称,主连代码,timeframe,strategy_name,base_strategy,eval_mode,category,source,behavior_type,params_str,matches_latest_train_prior,oos_bars,reconcile_diff,total_pnl,ann_ret_on_500k,sharpe,calmar,max_dd_rmb,max_dd_pct,hac_tstat,hac_pval,n_trades,win_rate,profit_factor,avg_hold_bars,active_ratio
+普麦主连,KQ.m@CZCE.PM,1h,WF[TRIX],TRIX,WalkForward_OOS,trend,archive_highfreq,trend_like,flat,True,5195,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,2,0.0,,152.0,0.058517805582290666
+普麦主连,KQ.m@CZCE.PM,1h,SAR,SAR,CoreDefault_OOS,trend,classic,trend_like,"{""af_step"": 0.02, ""af_max"": 0.2}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,Supertrend,Supertrend,CoreDefault_OOS,trend,classic,trend_like,"{""atr_n"": 14, ""mult"": 3.0}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,Supertrend_Filtered,Supertrend_Filtered,CoreDefault_OOS,trend,classic,trend_like,"{""atr_n"": 14, ""mult"": 3.0}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,MACD,MACD,CoreDefault_OOS,trend,classic,trend_like,"{""fast"": 12, ""slow"": 26, ""sig"": 9}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,2,0.0,,2598.5,1.0
+普麦主连,KQ.m@CZCE.PM,1h,AMA,AMA,CoreDefault_OOS,trend,classic,trend_like,"{""n_er"": 10, ""fast_n"": 2, ""slow_n"": 30}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,BBI,BBI,CoreDefault_OOS,trend,archive_highfreq,trend_like,"{""n1"": 3, ""n2"": 6, ""n3"": 12, ""n4"": 24}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,14.0,0.0026938618433711755
+普麦主连,KQ.m@CZCE.PM,1h,DKX,DKX,CoreDefault_OOS,trend,archive_highfreq,trend_like,"{""w_len"": 20, ""m"": 10}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,19.0,0.0036559553588608813
+普麦主连,KQ.m@CZCE.PM,1h,TRIX,TRIX,CoreDefault_OOS,trend,archive_highfreq,trend_like,"{""n"": 12, ""m"": 20}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,2,0.0,,121.5,0.04675774485279969
+普麦主连,KQ.m@CZCE.PM,1h,ZScore_Revert,ZScore_Revert,CoreDefault_OOS,mean_reversion,classic,mr_like,"{""w"": 20, ""z_entry"": 2.0, ""z_exit"": 0.25, ""max_hold"": 10, ""hold_bars"": 3, ""max_er"": 0.35, ""atr_stop"": 2.5}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,0,,,,0.0
+普麦主连,KQ.m@CZCE.PM,1h,ZScore_Fixed3,ZScore_Fixed3,CoreDefault_OOS,mean_reversion,classic,mr_like,"{""w"": 20, ""z_entry"": 2.0, ""z_exit"": 0.25, ""max_hold"": 10, ""hold_bars"": 3, ""max_er"": 0.35, ""atr_stop"": 2.5}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,0,,,,0.0
+普麦主连,KQ.m@CZCE.PM,1h,RobustZ_Revert,RobustZ_Revert,CoreDefault_OOS,mean_reversion,classic,mr_like,"{""w"": 20, ""z_entry"": 2.0, ""z_exit"": 0.25, ""max_hold"": 10, ""hold_bars"": 3, ""max_er"": 0.35, ""atr_stop"": 2.5}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,0,,,,0.0
+普麦主连,KQ.m@CZCE.PM,1h,RobustZ_Fixed3,RobustZ_Fixed3,CoreDefault_OOS,mean_reversion,classic,mr_like,"{""w"": 20, ""z_entry"": 2.0, ""z_exit"": 0.25, ""max_hold"": 10, ""hold_bars"": 3, ""max_er"": 0.35, ""atr_stop"": 2.5}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,0,,,,0.0
+普麦主连,KQ.m@CZCE.PM,1h,KDJ,KDJ,CoreDefault_OOS,mean_reversion,archive_highfreq,trend_like,"{""n"": 9, ""m1"": 3, ""m2"": 3}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,DPO,DPO,CoreDefault_OOS,mean_reversion,archive_highfreq,trend_like,"{""n"": 20, ""shift"": 11}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,21.0,0.004040792765056763
+普麦主连,KQ.m@CZCE.PM,1h,RSI,RSI,CoreDefault_OOS,mean_reversion,archive_highfreq,trend_like,"{""n1"": 6, ""n2"": 14}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,162.0,0.03117182990186646
+普麦主连,KQ.m@CZCE.PM,1h,BOLL,BOLL,CoreDefault_OOS,mean_reversion,archive_highfreq,mr_like,"{""n"": 20, ""p"": 2.0}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,Donchian,Donchian,CoreDefault_OOS,breakout,classic,trend_like,"{""n"": 20}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,Donchian_Filtered,Donchian_Filtered,CoreDefault_OOS,breakout,classic,trend_like,"{""n"": 20}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,Turtle,Turtle,CoreDefault_OOS,breakout,archive_highfreq,trend_like,"{""n1"": 20, ""n2"": 10}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,OutsideBar,OutsideBar,CoreDefault_OOS,breakout,archive_highfreq,trend_like,{},True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,HCL,HCL,CoreDefault_OOS,breakout,archive_highfreq,trend_like,"{""n"": 20}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,BOLL_RSI,BOLL_RSI,CoreDefault_OOS,volume_combo,archive_highfreq,mr_like,"{""n"": 20, ""p"": 2.0, ""rsi_n"": 14, ""rsi_low"": 30.0, ""rsi_high"": 70.0}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,0,,,,0.0
+普麦主连,KQ.m@CZCE.PM,1h,SAR_EMA120,SAR_EMA120,CoreDefault_OOS,volume_combo,archive_highfreq,trend_like,"{""af_step"": 0.02, ""af_max"": 0.2, ""ema_n"": 120}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,BBI_Rev,BBI_Rev,CoreDefault_OOS,trend,archive_highfreq,mr_like,"{""n1"": 3, ""n2"": 6, ""n3"": 12, ""n4"": 24}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,14.0,0.0026938618433711755
+普麦主连,KQ.m@CZCE.PM,1h,DKX_Rev,DKX_Rev,CoreDefault_OOS,trend,archive_highfreq,mr_like,"{""w_len"": 20, ""m"": 10}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,19.0,0.0036559553588608813
+普麦主连,KQ.m@CZCE.PM,1h,TRIX_Rev,TRIX_Rev,CoreDefault_OOS,trend,archive_highfreq,mr_like,"{""n"": 12, ""m"": 20}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,2,0.0,,121.5,0.04675774485279969
+普麦主连,KQ.m@CZCE.PM,1h,KDJ_Rev,KDJ_Rev,CoreDefault_OOS,mean_reversion,archive_highfreq,mr_like,"{""n"": 9, ""m1"": 3, ""m2"": 3}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,DPO_Rev,DPO_Rev,CoreDefault_OOS,mean_reversion,archive_highfreq,mr_like,"{""n"": 20, ""shift"": 11}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,21.0,0.004040792765056763
+普麦主连,KQ.m@CZCE.PM,1h,RSI_Rev,RSI_Rev,CoreDefault_OOS,mean_reversion,archive_highfreq,mr_like,"{""n1"": 6, ""n2"": 14}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,162.0,0.03117182990186646
+普麦主连,KQ.m@CZCE.PM,1h,BOLL_Rev,BOLL_Rev,CoreDefault_OOS,mean_reversion,archive_highfreq,trend_like,"{""n"": 20, ""p"": 2.0}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,Turtle_Rev,Turtle_Rev,CoreDefault_OOS,breakout,archive_highfreq,mr_like,"{""n1"": 20, ""n2"": 10}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,OutsideBar_Rev,OutsideBar_Rev,CoreDefault_OOS,breakout,archive_highfreq,mr_like,{},False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,HCL_Rev,HCL_Rev,CoreDefault_OOS,breakout,archive_highfreq,mr_like,"{""n"": 20}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,BOLL_RSI_Rev,BOLL_RSI_Rev,CoreDefault_OOS,volume_combo,archive_highfreq,trend_like,"{""n"": 20, ""p"": 2.0, ""rsi_n"": 14, ""rsi_low"": 30.0, ""rsi_high"": 70.0}",True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,0,,,,0.0
+普麦主连,KQ.m@CZCE.PM,1h,SAR_EMA120_Rev,SAR_EMA120_Rev,CoreDefault_OOS,volume_combo,archive_highfreq,mr_like,"{""af_step"": 0.02, ""af_max"": 0.2, ""ema_n"": 120}",False,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0
+普麦主连,KQ.m@CZCE.PM,1h,BuyAndHold,BuyAndHold,Benchmark_BH,benchmark,benchmark,long_only,pos=1,True,5197,0.0,0.0,0.0,0.0,,0.0,0.0,0.0,1.0,1,0.0,,5197.0,1.0

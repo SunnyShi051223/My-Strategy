@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
+1,1050,1055,1580,1585,1978,2022-07-13 00:00:00+0800,2024-02-26 00:00:00+0800,Clean,Clean,Clean,trend,0.7451,19,SAR,trend_like,"step=0.02,max=0.20(def)",1.3347,1.1492,52,-842.0,-0.9338,1210.0,35
+2,1443,1448,1973,1978,2371,2024-02-27 00:00:00+0800,2025-10-10 00:00:00+0800,Clean,Clean,Clean,trend,0.6692,19,TRIX,trend_like,"(12,20)(def)",0.7746,0.2854,27,-495.0,-0.6912,874.0,22
+3,1836,1841,2366,2371,2626,2025-10-13 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,trend,0.2712,19,Cash_NoStrategy,cash,flat,0.0,0.0,0,0.0,0.0,0.0,0

@@ -1,0 +1,5 @@
+﻿fold_id,direction,entry_time,exit_time,entry_px,exit_px,hold_bars,trade_pnl,is_reversal_exit,forced_eod_exit,strategy_name
+1,-1,2026-03-19 00:00:00+0800,2026-04-09 00:00:00+0800,8944.0,7806.0,14,1138.0,True,False,TRIX_Rev
+1,1,2026-04-09 00:00:00+0800,2026-07-17 00:00:00+0800,7806.0,7148.0,67,-658.0,True,False,TRIX_Rev
+1,-1,2026-07-17 00:00:00+0800,2026-10-19 00:00:00+0800,7148.0,8088.0,60,-940.0,True,False,TRIX_Rev
+1,1,2026-10-19 00:00:00+0800,2026-10-29 00:00:00+0800,8088.0,8436.0,9,348.0,False,True,TRIX_Rev

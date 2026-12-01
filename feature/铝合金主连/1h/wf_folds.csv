@@ -1,0 +1,2 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
+1,1201,1206,1806,1811,3004,2026-04-10 09:00:00+0800,2026-10-29 11:00:00+0800,Clean,Clean,Clean,mr,-2.3055,16,BBI_Rev,mr_like,"(5,10,20,30)",2.8058,2.1718,120,2615.0,1.5156,1870.0,194

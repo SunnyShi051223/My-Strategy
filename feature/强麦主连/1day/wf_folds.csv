@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
+1,1045,1050,1572,1577,1969,2022-07-01 00:00:00+0800,2024-02-28 00:00:00+0800,Clean,Clean,Severe,mr,-0.688,16,RSI_Rev,mr_like,"(9,21)",1.0019,0.827,93,1026.0,1.3992,350.0,11
+2,1437,1442,1964,1969,2361,2024-02-29 00:00:00+0800,2025-10-13 00:00:00+0800,Clean,Severe,Clean,mr,-1.2967,16,Cash_NoStrategy,cash,flat,0.0,0.0,0,0.0,0.0,0.0,0
+3,1829,1834,2356,2361,2614,2025-10-14 00:00:00+0800,2026-10-28 00:00:00+0800,Severe,Clean,Clean,mr,-0.6642,16,Cash_NoStrategy,cash,flat,0.0,0.0,0,0.0,0.0,0.0,0

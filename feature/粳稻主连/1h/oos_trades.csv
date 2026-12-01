@@ -1,0 +1,4 @@
+﻿fold_id,direction,entry_time,exit_time,entry_px,exit_px,hold_bars,trade_pnl,is_reversal_exit,forced_eod_exit,strategy_name
+1,-1,2022-12-12 13:00:00+0800,2022-12-15 10:00:00+0800,2858.0,2858.0,13,-0.0,True,False,KDJ_Rev
+1,1,2022-12-15 10:00:00+0800,2023-01-05 13:00:00+0800,2858.0,2758.0,72,-100.0,True,False,KDJ_Rev
+1,-1,2023-01-05 13:00:00+0800,2023-02-09 09:00:00+0800,2758.0,2758.0,97,-0.0,False,False,KDJ_Rev

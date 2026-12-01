@@ -1,0 +1,3 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
+1,300,305,455,460,580,2025-08-13 00:00:00+0800,2026-02-06 00:00:00+0800,Clean,Clean,Clean,mr,-0.494,16,SAR_EMA120_Rev,mr_like,"(0.02,0.2,120)(def)",0.4833,0.1171,8,-636.0,-2.5853,686.0,3
+2,420,425,575,580,752,2026-02-09 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,trend,0.5247,19,KDJ,trend_like,"(21,5,5)",2.6197,1.9861,9,870.0,1.7906,402.0,17
