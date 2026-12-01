@@ -1,4 +1,3 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,576,581,869,874,1090,2024-06-28 00:00:00+0800,2025-05-21 00:00:00+0800,Clean,Clean,Clean,trend,0.7093,19,Turtle,trend_like,"(20,10)(def)",1.2197,0.7721,7,-9150.0,-1.061,13180.0,8
-2,792,797,1085,1090,1306,2025-05-22 00:00:00+0800,2026-04-10 00:00:00+0800,Clean,Clean,Clean,trend,0.34,19,AMA,trend_like,"(8,2,24)",1.7063,1.5056,41,1350.0,0.0797,19050.0,35
-3,1008,1013,1301,1306,1440,2026-04-13 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,trend,0.7123,19,Supertrend,trend_like,mult=2.35(tight),1.2803,0.5294,8,-7770.0,-1.0219,15960.0,6
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,trend,1.4061,Clean,252.0,DMI@LS,DMI,LS,"(14,25)",0.648,4030.0
+2,trend,0.779,Clean,252.0,RobustZ_Revert_Rev@LS,RobustZ_Revert_Rev,LS,"w=25,ent=1.8,exit=0.25",2.6361,5860.0

@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,7618,7623,11432,11437,14294,2022-04-20 21:00:00+0800,2023-12-26 14:00:00+0800,Clean,Clean,Clean,mr,-0.4899,16,KDJ_Rev,mr_like,"(14,3,3)",1.3364,1.1627,619,1349.0,1.0451,883.0,452
-2,10475,10480,14289,14294,17151,2023-12-26 21:00:00+0800,2025-09-08 10:00:00+0800,Clean,Clean,Clean,mr,-0.6312,16,KDJ_Rev,mr_like,"(21,5,5)",1.5354,1.1185,369,335.0,0.2883,916.0,253
-3,13332,13337,17146,17151,19047,2025-09-08 11:00:00+0800,2026-10-29 11:00:00+0800,Clean,Clean,Clean,mr,-0.5287,16,BBI_Rev,mr_like,"(3,6,12,20)",0.973,0.7268,672,-241.0,-0.4031,673.0,349
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,mr,-0.4302,Clean,1926.12,PercentStepGrid@LS,PercentStepGrid,LS,step=1.5%(def),1.7997,864.0
+2,mr,-0.502,Clean,1857.06,KDJ_Rev@LS,KDJ_Rev,LS,"(9,3,3)(def)",1.8389,350.0
+3,mr,-0.6916,Clean,1821.11,RobustZ_Revert@ShortOnly,RobustZ_Revert,ShortOnly,"w=19,ent=1.93,exit=0.25",1.8095,-46.0

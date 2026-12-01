@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,1050,1055,1580,1585,1978,2022-07-13 00:00:00+0800,2024-02-26 00:00:00+0800,Clean,Clean,Clean,trend,0.2575,19,OutsideBar,trend_like,default,0.2078,0.2078,33,210.0,0.0743,2050.0,21
-2,1443,1448,1973,1978,2371,2024-02-27 00:00:00+0800,2025-10-10 00:00:00+0800,Clean,Clean,Clean,mr,-0.5912,16,DKX_Rev,mr_like,"(20,14)",2.1594,1.6596,32,-2495.0,-0.6014,5575.0,12
-3,1836,1841,2366,2371,2626,2025-10-13 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,mr,-1.0602,16,RSI_Rev,mr_like,"(9,21)",0.8508,0.6027,90,3190.0,1.7061,1165.0,61
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,trend,0.291,Clean,252.0,ADTM_Rev@LS,ADTM_Rev,LS,"(23,8)(def)",0.8721,960.0
+2,neutral,-0.2719,Clean,252.0,BollingerGrid@LS,BollingerGrid,LS,"(22,1.25)",2.4067,-1485.0
+3,mr,-0.7673,Clean,252.0,MA_Cross_Rev@LongOnly,MA_Cross_Rev,LongOnly,"(10,30)",1.9825,-1495.0

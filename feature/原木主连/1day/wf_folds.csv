@@ -1,1 +1,2 @@
-﻿
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,neutral,-2.2088,Clean,252.0,Channel5_Rev@LS,Channel5_Rev,LS,(8),4.3406,12.5

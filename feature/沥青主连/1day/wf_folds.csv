@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,1050,1055,1580,1585,1978,2022-07-13 00:00:00+0800,2024-02-26 00:00:00+0800,Clean,Clean,Clean,trend,0.85,19,BOLL_RSI_Rev,trend_like,"(20,2.0,14,30/70)(def)",0.6808,0.6035,7,-1078.0,-0.9838,1326.0,8
-2,1443,1448,1973,1978,2371,2024-02-27 00:00:00+0800,2025-10-10 00:00:00+0800,Clean,Clean,Clean,neutral,0.1977,35,TRIX_Rev,mr_like,"(15,25)",1.1577,0.8459,26,-588.0,-0.6021,898.0,15
-3,1836,1841,2366,2371,2626,2025-10-13 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,neutral,-0.1615,35,BBI_Rev,mr_like,"(3,6,12,24)(def)",1.3593,1.2478,104,445.0,0.2334,1909.0,35
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,neutral,-0.2337,Clean,252.0,OutsideBar_Rev@LS,OutsideBar_Rev,LS,default,1.4186,-651.0
+2,trend,0.9444,Clean,252.0,ADTM_Rev@LongOnly,ADTM_Rev,LongOnly,"(23,8)(def)",0.9945,461.0
+3,neutral,0.008,Clean,252.0,SAR_EMA120_Rev@LS,SAR_EMA120_Rev,LS,"(0.02,0.2,120)(def)",2.0452,341.0

@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,1050,1055,1580,1585,1978,2022-07-13 00:00:00+0800,2024-02-26 00:00:00+0800,Clean,Clean,Clean,neutral,-0.2329,35,RSI,trend_like,"(9,21)",1.4187,1.1344,90,-812.0,-0.2492,2638.0,68
-2,1443,1448,1973,1978,2371,2024-02-27 00:00:00+0800,2025-10-10 00:00:00+0800,Clean,Clean,Clean,mr,-0.8608,16,OutsideBar_Rev,mr_like,default,0.5979,0.5979,31,-650.0,-0.3308,1408.0,19
-3,1836,1841,2366,2371,2626,2025-10-13 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,neutral,-0.0824,35,SAR_EMA120_Rev,mr_like,"(0.02,0.2,120)(def)",1.5045,1.0531,34,436.0,0.4167,692.0,13
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,neutral,-0.8675,Clean,252.0,RobustZ_Revert_Rev@LongOnly,RobustZ_Revert_Rev,LongOnly,"w=24,ent=1.8,exit=0.25",1.7257,376.0
+2,neutral,-0.5066,Clean,252.0,RSI@LS,RSI,LS,"(9,21)",1.3307,1274.0
+3,neutral,-0.5954,Clean,252.0,RobustZ_Revert_Rev@ShortOnly,RobustZ_Revert_Rev,ShortOnly,"w=20,ent=1.8,exit=0.25",1.9165,-784.0

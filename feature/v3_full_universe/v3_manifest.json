@@ -1,0 +1,18 @@
+{
+  "strategy_registry_version": "3.0.0-full92",
+  "total_strategy_ids": 92,
+  "total_directional_candidates": 276,
+  "elapsed_sec": 367.39,
+  "1day_validity": {
+    "Valid_OOS_Weak": 47,
+    "Valid_OOS_Positive": 30,
+    "Test_Quality_Alert": 7,
+    "Valid_NoStrategy_Cash": 4
+  },
+  "1h_validity": {
+    "Valid_OOS_Positive": 43,
+    "Valid_OOS_Weak": 35,
+    "Test_Quality_Alert": 8,
+    "Valid_NoStrategy_Cash": 2
+  }
+}

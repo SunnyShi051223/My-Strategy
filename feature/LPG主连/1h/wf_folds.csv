@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,4415,4420,6627,6632,8287,2024-03-14 22:00:00+0800,2025-03-12 10:00:00+0800,Clean,Clean,Clean,neutral,-0.0617,35,DKX_Rev,mr_like,"(20,8)",1.9555,1.8836,140,14.0,0.0128,825.0,95
-2,6070,6075,8282,8287,9942,2025-03-12 11:00:00+0800,2026-03-06 11:00:00+0800,Clean,Clean,Clean,neutral,-0.0331,35,DPO_Rev,mr_like,"(26,14)",1.8632,1.5392,141,-369.0,-0.292,1693.0,114
-3,7725,7730,9937,9942,11038,2026-03-06 13:00:00+0800,2026-10-29 11:00:00+0800,Clean,Clean,Clean,neutral,-0.1707,35,BBI_Rev,mr_like,"(3,6,12,24)(def)",1.0542,0.8317,376,-2348.0,-1.1755,3350.0,154
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,neutral,0.0476,Clean,1666.2,DPO_Rev@ShortOnly,DPO_Rev,ShortOnly,"(14,8)",2.8848,936.0
+2,neutral,-0.1517,Clean,1676.71,ATRBandGrid@LS,ATRBandGrid,LS,"(21,1.2,0.0)",2.6306,418.0
+3,neutral,-0.1446,Clean,1674.31,Keltner_Rev@LS,Keltner_Rev,LS,"(20,2.0)(def)",2.1554,-218.0

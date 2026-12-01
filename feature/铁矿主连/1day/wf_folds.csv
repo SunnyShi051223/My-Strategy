@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,1050,1055,1580,1585,1978,2022-07-13 00:00:00+0800,2024-02-26 00:00:00+0800,Clean,Clean,Clean,trend,0.8462,19,KDJ,trend_like,"(9,3,3)(def)",0.7157,0.1913,92,140.0,0.3234,493.0,71
-2,1443,1448,1973,1978,2371,2024-02-27 00:00:00+0800,2025-10-10 00:00:00+0800,Clean,Clean,Clean,trend,0.4519,19,MACD,trend_like,"(12,26,9)(def)",0.2746,0.0897,44,-231.0,-0.6621,434.0,35
-3,1836,1841,2366,2371,2626,2025-10-13 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,neutral,0.0172,35,RobustZ_Fixed3,mr_like,"w=25,ent=1.8,h=3",1.8732,1.3215,37,86.0,1.4753,29.5,20
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,trend,1.267,Clean,252.0,ADTM_Rev@LongOnly,ADTM_Rev,LongOnly,"(23,8)(def)",1.5424,-540.5
+2,trend,0.6574,Clean,252.0,PercentStepGrid_Rev@ShortOnly,PercentStepGrid_Rev,ShortOnly,step=1.5%(def),1.434,-289.0
+3,neutral,0.1736,Clean,252.0,RobustZ_Fixed3@LS,RobustZ_Fixed3,LS,"w=25,ent=1.8,h=3",1.467,223.0

@@ -1,1 +1,4 @@
-﻿
+﻿fold_id,direction,entry_time,exit_time,entry_px,exit_px,hold_bars,trade_pnl,is_reversal_exit,forced_eod_exit
+1,-1,2026-07-10 00:00:00+0800,2026-07-31 00:00:00+0800,3928.0,3922.0,15,6.0,False,False
+1,-1,2026-08-25 00:00:00+0800,2026-08-26 00:00:00+0800,3906.0,3872.0,1,34.0,False,False
+1,-1,2026-09-22 00:00:00+0800,2026-09-30 00:00:00+0800,3882.0,3816.0,5,66.0,False,False

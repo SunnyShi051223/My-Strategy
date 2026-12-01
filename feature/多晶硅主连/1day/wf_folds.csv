@@ -1,1 +1,2 @@
-﻿
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,trend,3.0434,Clean,252.0,RobustZ_Revert_Rev@ShortOnly,RobustZ_Revert_Rev,ShortOnly,"w=25,ent=1.87,exit=0.25",2.7415,-2860.0

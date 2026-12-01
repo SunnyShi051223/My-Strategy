@@ -1,0 +1,104 @@
+{
+  "experiment_id": "WF_STEP_A_20261201_183101",
+  "created_at_utc": "2026-12-01T10:31:01.788784+00:00",
+  "git_commit": "52f304f-dirty",
+  "future_list_sha256_16": "60d2cde8dc1d3f02",
+  "strategy_registry_version": "2.1.0-core35",
+  "candidate_count": 35,
+  "core_strategy_ids": [
+    "SAR",
+    "Supertrend",
+    "Supertrend_Filtered",
+    "MACD",
+    "AMA",
+    "BBI",
+    "DKX",
+    "TRIX",
+    "ZScore_Revert",
+    "ZScore_Fixed3",
+    "RobustZ_Revert",
+    "RobustZ_Fixed3",
+    "KDJ",
+    "DPO",
+    "RSI",
+    "BOLL",
+    "Donchian",
+    "Donchian_Filtered",
+    "Turtle",
+    "OutsideBar",
+    "HCL",
+    "BOLL_RSI",
+    "SAR_EMA120",
+    "BBI_Rev",
+    "DKX_Rev",
+    "TRIX_Rev",
+    "KDJ_Rev",
+    "DPO_Rev",
+    "RSI_Rev",
+    "BOLL_Rev",
+    "Turtle_Rev",
+    "OutsideBar_Rev",
+    "HCL_Rev",
+    "BOLL_RSI_Rev",
+    "SAR_EMA120_Rev"
+  ],
+  "behavior_counts": {
+    "trend_like": 19,
+    "mr_like": 16
+  },
+  "split_config": {
+    "holdout_ratio": 0.15,
+    "holdout_policy": "Sealed_Untouched_During_Dev",
+    "purge_bars": 5,
+    "1day": {
+      "min_train": 240,
+      "min_val": 120,
+      "min_test": 120,
+      "dev_init_train_ratio": 0.4,
+      "val_ratio": 0.2,
+      "step_ratio": 0.15
+    },
+    "1h": {
+      "min_train": 1200,
+      "min_val": 600,
+      "min_test": 600,
+      "dev_init_train_ratio": 0.4,
+      "val_ratio": 0.2,
+      "step_ratio": 0.15,
+      "ann_factor_source": "Train_Window_Only"
+    }
+  },
+  "execution_config": {
+    "init_capital": 500000.0,
+    "multiplier": 1.0,
+    "cost_per_side": 0.0,
+    "position_mode": "fixed_1lot_non_compounding",
+    "fill_rule": "next_bar_open_forced_fold_eod_close"
+  },
+  "selection_config": {
+    "prior_mode": "train_direction",
+    "min_val_sharpe": 0.15,
+    "min_val_nbr_sharpe": 0.0,
+    "min_val_pnl_dd_ratio": 0.25,
+    "min_val_trades_rule": "1d: max(6, round(val_len/40)); 1h: max(15, round(val_len/60))",
+    "dq_test_severe_isolation": true
+  },
+  "summary": {
+    "elapsed_sec": 300.09,
+    "1day_validity_counts": {
+      "Valid_OOS_Weak": 42,
+      "Valid_OOS_Positive": 26,
+      "Insufficient_Bars": 9,
+      "Test_Quality_Alert": 7,
+      "Valid_NoStrategy_Cash": 4
+    },
+    "1h_validity_counts": {
+      "Valid_OOS_Positive": 35,
+      "Valid_OOS_Weak": 35,
+      "Test_Quality_Alert": 8,
+      "Insufficient_Bars": 8,
+      "Valid_NoStrategy_Cash": 2
+    },
+    "max_reconcile_diff": 4.547473508864641e-13
+  }
+}

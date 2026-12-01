@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,6301,6306,9456,9461,11823,2022-06-30 15:00:00+0800,2024-02-07 11:00:00+0800,Clean,Clean,Clean,neutral,0.1366,35,BOLL_RSI,mr_like,"(20,1.8,14,35/65)",1.0336,0.9431,76,-0.54,-0.1542,2.79,46
-2,8663,8668,11818,11823,14185,2024-02-07 13:00:00+0800,2025-09-24 09:00:00+0800,Clean,Clean,Clean,neutral,0.1459,35,OutsideBar_Rev,mr_like,default,0.8915,0.8915,143,-6.75,-1.4832,8.04,109
-3,11025,11030,14180,14185,15753,2025-09-24 10:00:00+0800,2026-10-29 11:00:00+0800,Clean,Clean,Clean,neutral,0.0688,35,KDJ_Rev,mr_like,"(9,3,3)(def)",1.664,0.9359,570,1.28,0.7571,0.87,271
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,neutral,0.0717,Clean,1466.98,KDJ@LS,KDJ,LS,"(9,3,3)(def)",2.316,-1.03
+2,trend,0.2582,Clean,1463.42,RobustZ_Fixed3_Rev@ShortOnly,RobustZ_Fixed3_Rev,ShortOnly,"w=20,ent=1.8,h=3",1.1276,0.49
+3,neutral,0.101,Clean,1457.86,ZScore_Fixed3@ShortOnly,ZScore_Fixed3,ShortOnly,"w=20,ent=1.82,h=3",1.3754,0.13

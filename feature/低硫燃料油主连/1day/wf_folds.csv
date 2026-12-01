@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,616,621,929,934,1165,2024-04-29 00:00:00+0800,2025-04-11 00:00:00+0800,Clean,Clean,Clean,mr,-2.172,16,HCL_Rev,mr_like,(20)(def),2.1778,1.8103,25,1591.0,1.653,818.0,19
-2,847,852,1160,1165,1396,2025-04-14 00:00:00+0800,2026-03-26 00:00:00+0800,Clean,Clean,Clean,mr,-2.1097,16,RSI_Rev,mr_like,"(9,21)",2.1639,1.9513,61,-1801.0,-1.1704,2550.0,43
-3,1078,1083,1391,1396,1540,2026-03-27 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,mr,-2.1639,16,ZScore_Revert,mr_like,"w=12,ent=1.8,exit=0.25",0.4071,0.0826,17,191.0,0.2521,1312.0,9
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,mr,-2.0074,Clean,252.0,AMA_Rev@LS,AMA_Rev,LS,"(8,2,24)",2.5622,436.0
+2,mr,-1.9932,Clean,252.0,RSI_Rev@LS,RSI_Rev,LS,"(6,14)(def)",2.3244,2680.0
+3,mr,-2.1415,Clean,252.0,PercentStepGrid@ShortOnly,PercentStepGrid,ShortOnly,step=1.0%,2.795,692.0

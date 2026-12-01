@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,1050,1055,1580,1585,1978,2022-07-13 00:00:00+0800,2024-02-26 00:00:00+0800,Clean,Clean,Clean,mr,-1.002,16,BBI_Rev,mr_like,"(5,10,20,30)",1.2349,0.8834,96,31.28,0.4902,47.1,67
-2,1443,1448,1973,1978,2371,2024-02-27 00:00:00+0800,2025-10-10 00:00:00+0800,Clean,Clean,Clean,mr,-1.0121,16,HCL_Rev,mr_like,(20)(def),1.1868,0.7192,46,-85.16,-0.4828,174.74,30
-3,1836,1841,2366,2371,2626,2025-10-13 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,mr,-1.0239,16,ZScore_Revert,mr_like,"w=23,ent=1.8,exit=0.25",0.6091,0.2627,17,-164.6,-1.25,178.2,5
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,mr,-0.8731,Clean,252.0,Channel5_Rev@LS,Channel5_Rev,LS,(5)(def),2.0884,39.12
+2,neutral,-0.747,Clean,252.0,Channel5_Rev@LS,Channel5_Rev,LS,(8),1.3041,-61.1
+3,neutral,-1.0938,Clean,252.0,MACD@LongOnly,MACD,LongOnly,"(9,20,6)",2.307,67.12

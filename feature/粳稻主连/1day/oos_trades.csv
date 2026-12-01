@@ -1,2 +1,1 @@
-﻿fold_id,direction,entry_time,exit_time,entry_px,exit_px,hold_bars,trade_pnl,is_reversal_exit,forced_eod_exit,strategy_name
-2,1,2024-04-30 00:00:00+0800,2025-11-04 00:00:00+0800,2758.0,2758.0,367,0.0,False,True,SAR_EMA120_Rev
+﻿

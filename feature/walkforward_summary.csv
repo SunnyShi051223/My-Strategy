@@ -1,5 +1,0 @@
-﻿timeframe,wf_fold,n_eligible_non_rw,mapped_oos_net_ret_mean,default_oos_net_ret_mean,mapped_oos_sharpe_mean,default_oos_sharpe_mean,mapped_pos_ratio,beat_default_ratio
-1day,Fold1_2022_2023,27,-0.056,-0.0739,-0.1583,-0.223,0.333,0.37
-1day,Fold2_2024_2026,29,0.0107,0.0045,-0.0011,-0.025,0.552,0.483
-1h,Fold1_2022_2023,58,-0.04,-0.0472,-0.4344,-0.4933,0.31,0.5
-1h,Fold2_2024_2026,59,-0.0346,-0.0329,-0.465,-0.4627,0.288,0.458

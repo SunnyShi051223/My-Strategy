@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,1050,1055,1580,1585,1978,2022-07-13 00:00:00+0800,2024-02-26 00:00:00+0800,Clean,Clean,Clean,mr,-1.6049,16,RSI_Rev,mr_like,"(6,14)(def)",1.2804,1.0406,131,-1328.2,-1.4345,1498.0,80
-2,1443,1448,1973,1978,2371,2024-02-27 00:00:00+0800,2025-10-10 00:00:00+0800,Clean,Clean,Clean,mr,-1.3913,16,OutsideBar_Rev,mr_like,default,0.4053,0.4053,40,610.6,0.4837,1163.6,21
-3,1836,1841,2366,2371,2626,2025-10-13 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,mr,-1.2692,16,OutsideBar_Rev,mr_like,default,0.7642,0.7642,28,-571.4,-0.6594,897.2,16
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,mr,-1.4958,Clean,252.0,MA_Cross_Rev@LongOnly,MA_Cross_Rev,LongOnly,"(5,20)",1.8598,-1178.0
+2,neutral,-1.3449,Clean,252.0,StochRSI@ShortOnly,StochRSI,ShortOnly,"(10,10,20-80)",1.72,144.6
+3,mr,-1.5615,Clean,252.0,OutsideBar_Rev@ShortOnly,OutsideBar_Rev,ShortOnly,default,1.3802,-247.2

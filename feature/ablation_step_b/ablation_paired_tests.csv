@@ -1,0 +1,7 @@
+﻿timeframe,comparison,mean_dSharpe,median_dSharpe,win_rate_prior,mean_dPnL_pts,t_pval,wilcoxon_pval,pct_hac_t_gt_1_65
+1day,Prior vs OpenAll,-0.0418,0.0,0.2361,-85.33,0.5515,0.257,0.0278
+1day,Prior vs RandEqual(10x),-0.009,0.0,0.4444,368.15,0.899,0.7963,0.0556
+1day,Prior vs AntiPrior,-0.0258,-0.0503,0.3611,-2108.48,0.797,0.3254,0.0278
+1h,Prior vs OpenAll,0.0534,0.0,0.3194,2877.78,0.3909,0.3502,0.0417
+1h,Prior vs RandEqual(10x),0.0636,0.0,0.4722,3317.31,0.226,0.089,0.0694
+1h,Prior vs AntiPrior,0.1798,0.0,0.4861,3586.47,0.0315,0.032,0.0417

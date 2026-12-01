@@ -125,3 +125,24 @@ class BaseStrategy:
 
     def generate_positions(self, df: pd.DataFrame, params: Dict | None = None) -> np.ndarray:
         raise NotImplementedError
+
+
+class ReversedStrategy(BaseStrategy):
+    """通用反向封装: 严格保持参数变体一致, 对基础策略输出持仓取反 (+1 <-> -1, 0 保持 0)。"""
+    def __init__(self, base: BaseStrategy):
+        rev_beh = "mr_like" if base.behavior_type == "trend_like" else "trend_like"
+        super().__init__(
+            name=f"{base.name}_Rev",
+            category=base.category,
+            source=base.source,
+            behavior_type=rev_beh,
+            description=f"{base.description} [反做版]",
+            default_params=dict(base.default_params),
+        )
+        self.base = base
+
+    def get_param_variants(self, anchor: Dict | None = None) -> List[Tuple[str, Dict]]:
+        return self.base.get_param_variants(anchor)
+
+    def generate_positions(self, df: pd.DataFrame, params: Dict | None = None) -> np.ndarray:
+        return reverse_pos(self.base.generate_positions(df, params))

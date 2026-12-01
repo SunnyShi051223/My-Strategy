@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,7552,7557,11333,11338,14170,2022-05-09 21:00:00+0800,2024-01-05 09:00:00+0800,Minor_Sanitized,Clean,Clean,mr,-0.4785,16,RobustZ_Fixed3,mr_like,"w=16,ent=1.87,h=3",0.9532,0.6355,360,-2220.0,-1.062,2916.0,254
-2,10384,10389,14165,14170,17002,2024-01-05 10:00:00+0800,2025-09-10 21:00:00+0800,Minor_Sanitized,Clean,Clean,neutral,-0.2311,35,OutsideBar,trend_like,default,1.3623,1.3623,161,1050.0,0.3387,3452.0,112
-3,13216,13221,16997,17002,18880,2025-09-10 22:00:00+0800,2026-10-29 11:00:00+0800,Minor_Sanitized,Clean,Clean,neutral,-0.2122,35,SAR,trend_like,"step=0.02,max=0.20(def)",1.3331,0.6641,314,-452.0,-0.2252,2074.0,161
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,mr,-0.8161,Clean,1918.67,ZScore_Revert@LS,ZScore_Revert,LS,"w=15,ent=1.86,exit=0.25",1.7064,-1278.0
+2,mr,-0.2532,Clean,1823.21,BarUpDn_Rev@LS,BarUpDn_Rev,LS,default,0.7845,8.0
+3,mr,-0.4737,Clean,1791.0,RSI_ADX_Rev@ShortOnly,RSI_ADX_Rev,ShortOnly,"(14,14,25)",1.5553,-1372.0

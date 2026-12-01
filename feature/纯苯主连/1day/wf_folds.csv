@@ -1,1 +1,2 @@
-﻿
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,neutral,-1.0943,Clean,252.0,BBI_Rev@LongOnly,BBI_Rev,LongOnly,"(3,6,12,20)",3.7343,1369.0

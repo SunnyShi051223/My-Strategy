@@ -1,1 +1,2 @@
-﻿
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,neutral,-0.1356,Clean,252.0,HULLMA_Rev@ShortOnly,HULLMA_Rev,ShortOnly,"(14,28,5)",3.6428,106.0

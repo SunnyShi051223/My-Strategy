@@ -1,4 +1,4 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,11234,11239,16856,16861,21073,2022-07-19 23:00:00+0800,2024-02-27 02:00:00+0800,Clean,Clean,Clean,trend,0.8201,19,KDJ,trend_like,"(9,3,3)(def)",2.3313,1.5042,854,2067.0,1.3314,469.0,682
-2,15446,15451,21068,21073,25285,2024-02-27 09:00:00+0800,2025-09-26 13:00:00+0800,Clean,Clean,Clean,trend,0.7389,19,RSI,trend_like,"(6,14)(def)",2.084,1.6929,1028,2228.0,0.7339,3873.0,786
-3,19658,19663,25280,25285,28085,2025-09-26 14:00:00+0800,2026-10-29 11:00:00+0800,Clean,Clean,Clean,trend,0.6466,19,Supertrend_Filtered,trend_like,mult=4.0(wide)+ER/BBW,1.5529,1.3035,353,13396.0,1.113,11972.0,160
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,neutral,0.0095,Clean,2646.1,KDJ@LS,KDJ,LS,"(9,3,3)(def)",2.6524,1666.0
+2,trend,0.9711,Clean,2572.72,KDJ@LS,KDJ,LS,"(9,3,3)(def)",1.4872,2104.0
+3,trend,0.677,Clean,2576.8,RSI@LongOnly,RSI,LongOnly,"(6,14)(def)",2.2602,1395.0

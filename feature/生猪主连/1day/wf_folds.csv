@@ -1,4 +1,3 @@
-﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,test_start_time,test_end_time,dq_train,dq_val,dq_test,train_direction,train_trend_score,n_candidates_eval,selected_strategy,selected_behavior,selected_params,val_sharpe,val_nbr_sharpe,val_trades,test_pnl,test_sharpe,test_max_dd_rmb,test_trades
-1,562,567,848,853,1063,2024-07-18 00:00:00+0800,2025-06-03 00:00:00+0800,Clean,Clean,Clean,trend,2.4007,19,OutsideBar,trend_like,default,1.9056,1.9056,10,4395.0,1.4176,1310.0,7
-2,772,777,1058,1063,1273,2025-06-04 00:00:00+0800,2026-04-14 00:00:00+0800,Clean,Clean,Clean,trend,1.8344,19,OutsideBar,trend_like,default,1.5499,1.5499,9,-825.0,-0.4324,3190.0,13
-3,982,987,1268,1273,1405,2026-04-15 00:00:00+0800,2026-10-29 00:00:00+0800,Clean,Clean,Clean,trend,1.2717,19,Donchian_Filtered,trend_like,n=18+ER/BBW,1.7641,1.7641,9,-1635.0,-0.8714,4120.0,9
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,trend,2.6044,Clean,252.0,OutsideBar@LS,OutsideBar,LS,default,1.3732,4770.0
+2,trend,2.2775,Clean,252.0,OutsideBar@LS,OutsideBar,LS,default,1.8822,4605.0

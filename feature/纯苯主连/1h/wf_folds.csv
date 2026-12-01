@@ -1,1 +1,3 @@
-﻿
+﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
+1,mr,-1.7099,Clean,1725.03,BarUpDn_Rev@LongOnly,BarUpDn_Rev,LongOnly,default,3.413,-504.0
+2,mr,-2.6067,Clean,1666.89,ADTM@LS,ADTM,LS,"(16,6)",2.5497,1499.0
