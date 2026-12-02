@@ -1,0 +1,2 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,1200,1205,1805,1810,2965,trend,0.729,Clean,1210.08,Donchian_Filtered@LS,Donchian_Filtered,LS,n=23+ER/BBW,"{""n"": 23}",2.8241,793.6

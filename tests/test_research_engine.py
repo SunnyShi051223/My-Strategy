@@ -11,15 +11,17 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from strategy import STRATEGY_REGISTRY, STRATEGY_REGISTRY_VERSION, get_core_strategies
+from strategy import STRATEGY_REGISTRY, STRATEGY_REGISTRY_VERSION, get_core_strategies, get_curated_strategies
 import research_engine as re_eng
 
 
 def test_registry_and_core_pool():
     core = get_core_strategies(include_reverse=True)
-    assert STRATEGY_REGISTRY_VERSION == "3.0.0-full92"
+    curated = get_curated_strategies(include_reverse=True)
+    assert STRATEGY_REGISTRY_VERSION == "3.1.0-curated"
     assert len(STRATEGY_REGISTRY) == 92, f"Expected 92 total strategies, got {len(STRATEGY_REGISTRY)}"
     assert len(core) == 66, f"Expected 66 core strategies, got {len(core)}"
+    assert len(curated) == 62, f"Expected 62 curated strategies, got {len(curated)}"
 
 
 def test_prefix_causality_and_rev_symmetry():
@@ -155,12 +157,26 @@ def test_step_c_signal_response_holdout_isolation():
 
 
 def test_holdout_evaluator_parity():
-    res = re_eng.evaluate_holdout_for_csv("低硫燃料油主连", "1h", ROOT / "feature")
-    assert res is not None
-    r = res["row"]
-    assert r["holdout_dq"] == "Clean"
-    assert r["hold_last_reconcile"] < 1e-6 and r["hold_mode_reconcile"] < 1e-6
-    assert r["hold_last_trades"] >= 0 and len(res["eq_last"]) == r["holdout_bars"] - 1
+    src_csv = ROOT / "feature" / "低硫燃料油主连" / "1h" / "ts_features.csv"
+    with tempfile.TemporaryDirectory() as tmp:
+        sub = Path(tmp) / "低硫燃料油主连" / "1h"
+        sub.mkdir(parents=True)
+        pd.read_csv(src_csv).to_csv(sub / "ts_features.csv", index=False)
+
+        # 1) 验证 V2 Step A 路径的 Holdout 还原
+        re_eng.run_single_csv_walkforward("低硫燃料油主连", "KQ.m@INE.lu", "1h", Path(tmp), run_multi_eval=False)
+        res = re_eng.evaluate_holdout_for_csv("低硫燃料油主连", "1h", Path(tmp))
+        assert res is not None
+        r = res["row"]
+        assert r["holdout_dq"] == "Clean"
+        assert r["hold_last_reconcile"] < 1e-6 and r["hold_mode_reconcile"] < 1e-6
+        assert r["hold_last_trades"] >= 0 and len(res["eq_last"]) == r["holdout_bars"] - 1
+
+        # 2) 验证 V3.1 隔离路径 (exp_dir + strategy_spec) 的 Holdout 还原
+        exp_dir = Path(tmp) / "experiments" / "V3_1_Curated"
+        re_eng.run_v31_single_csv_walkforward("低硫燃料油主连", "KQ.m@INE.lu", "1h", Path(tmp), exp_dir=exp_dir, save_artifacts=True)
+        res31 = re_eng.evaluate_holdout_for_csv("低硫燃料油主连", "1h", Path(tmp), exp_dir=exp_dir)
+        assert res31 is not None and res31["row"]["hold_last_reconcile"] < 1e-6 and res31["row"]["hold_mode_reconcile"] < 1e-6
 
 
 def test_v3_single_side_grid_and_short_history():
@@ -183,6 +199,60 @@ def test_v3_single_side_grid_and_short_history():
     assert s2["reconcile_diff"] < 1e-6
 
 
+def test_trading_day_night_session_mapping():
+    dts = pd.Series(["2025-01-03 21:00:00", "2025-01-06 10:00:00", "2025-01-06 21:00:00", "2025-01-07 14:00:00"])
+    mapped = re_eng.map_futures_trading_day(dts)
+    assert [d.strftime("%Y-%m-%d") for d in mapped] == ["2025-01-06", "2025-01-06", "2025-01-07", "2025-01-07"]
+
+
+def test_v31_isolation_strategy_spec_and_no_leak():
+    src_csv = ROOT / "feature" / "原油主连" / "1day" / "ts_features.csv"
+    df_orig = pd.read_csv(src_csv)
+    split = re_eng.compute_dev_holdout_split(len(df_orig), "1day")
+    h_start = split["holdout_start"]
+    df_corrupt = df_orig.copy()
+    df_corrupt.loc[h_start:, ["open", "high", "low", "close"]] *= 4.0
+    df_corrupt.loc[h_start:, "volume"] = 0.0
+
+    with tempfile.TemporaryDirectory() as t1, tempfile.TemporaryDirectory() as t2:
+        for td, df_u in [(t1, df_orig), (t2, df_corrupt)]:
+            base_sub = Path(td) / "原油主连" / "1day"
+            base_sub.mkdir(parents=True)
+            df_u.to_csv(base_sub / "ts_features.csv", index=False)
+
+        exp1 = Path(t1) / "experiments" / "V3_1_Curated"
+        exp2 = Path(t2) / "experiments" / "V3_1_Curated"
+        r1 = re_eng.run_v31_single_csv_walkforward("原油主连", "KQ.m@INE.sc", "1day", Path(t1), exp_dir=exp1, save_artifacts=True)
+        r2 = re_eng.run_v31_single_csv_walkforward("原油主连", "KQ.m@INE.sc", "1day", Path(t2), exp_dir=exp2, save_artifacts=True)
+
+        # 1) 隔离性: 共享特征目录中不得生成 wf_folds.csv
+        assert not (Path(t1) / "原油主连" / "1day" / "wf_folds.csv").exists()
+        assert (exp1 / "walk_forward" / "原油主连" / "1day" / "strategy_summary.json").exists()
+
+        # 2) 开发期 dev_med_close / dev_avg_volume / dev_be_bps 不受 Holdout 污染
+        s1, s2 = r1["summary"], r2["summary"]
+        assert s1["dev_med_close"] == s2["dev_med_close"]
+        assert s1["dev_avg_volume"] == s2["dev_avg_volume"]
+        assert s1["dev_be_bps"] == s2["dev_be_bps"]
+        assert s1["oos_total_pnl"] == s2["oos_total_pnl"]
+        assert isinstance(s1["latest_fold_spec"], dict) and isinstance(s1["primary_spec"], dict)
+
+        # 3) Holdout 评估器通过 exp_dir 严格还原 strategy_spec (含单边方向与非默认参数)
+        h1 = re_eng.evaluate_holdout_for_csv("原油主连", "1day", Path(t1), exp_dir=exp1)
+        assert h1 is not None and h1["row"]["hold_last_reconcile"] < 1e-6 and h1["row"]["hold_mode_reconcile"] < 1e-6
+
+        # 4) 验证 LongOnly/ShortOnly specification 精确还原，且禁用未知策略/非法参数静默退回
+        spec_short = re_eng.build_strategy_spec("MACD", "ShortOnly", re_eng.FULL_BY_NAME["MACD"].default_params, 300, "1day")
+        pos_s = re_eng.resolve_strategy_spec(spec_short, df_orig)
+        assert np.all(np.isin(pos_s, [-1, 0])) and (pos_s < 0).any()
+        bad_spec = {"strategy_id": "MACD", "dir_mode": "LS", "params": "not_a_dict"}
+        try:
+            re_eng.resolve_strategy_spec(bad_spec, df_orig)
+            assert False, "Expected ValueError on non-dict params"
+        except ValueError:
+            pass
+
+
 if __name__ == "__main__":
     test_registry_and_core_pool()
     test_prefix_causality_and_rev_symmetry()
@@ -193,4 +263,6 @@ if __name__ == "__main__":
     test_step_c_signal_response_holdout_isolation()
     test_holdout_evaluator_parity()
     test_v3_single_side_grid_and_short_history()
-    print("ALL STEP A + B + C + HOLDOUT + V3 TESTS PASSED!")
+    test_trading_day_night_session_mapping()
+    test_v31_isolation_strategy_spec_and_no_leak()
+    print("ALL STEP A + B + C + HOLDOUT + V3 + V3.1 TESTS PASSED!")

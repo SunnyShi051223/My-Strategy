@@ -11,7 +11,49 @@ from __future__ import annotations
 from typing import Dict, List, Optional
 import pandas as pd
 
-STRATEGY_REGISTRY_VERSION = "3.0.0-full92"
+STRATEGY_REGISTRY_VERSION = "3.1.0-curated"
+
+# V3.1 正交精简策略池 (62 个机制互补且涵盖全部实盘/待实盘指标家族; 剔除未过滤克隆、双层 ZScore 重复与反向网格噪声)
+CURATED_V31_NAMES = (
+    # --- 1. trend (24) ---
+    "SAR", "SAR_Rev",
+    "Supertrend", "Supertrend_Rev",
+    "MACD", "MACD_Rev",
+    "AMA",
+    "BBI", "BBI_Rev",
+    "DKX", "DKX_Rev",
+    "TRIX", "TRIX_Rev",
+    "GUPPYMA", "GUPPYMA_Rev",
+    "AROON", "AROON_Rev",
+    "MA_Cross", "MA_Cross_Rev",
+    "DMA", "DMA_Rev",
+    "HULLMA", "HULLMA_Rev",
+    "DMI",
+    # --- 2. mean_reversion & single-lot grid timing (20) ---
+    "ZScore_Revert", "ZScore_Fixed3",
+    "KDJ", "KDJ_Rev",
+    "DPO", "DPO_Rev",
+    "RSI", "RSI_Rev",
+    "BOLL", "BOLL_Rev",
+    "StochRSI",
+    "VWAP_Revert",
+    "ATRBandGrid", "PercentStepGrid", "BollingerGrid",
+    "WR",
+    "CCI", "CCI_Rev",
+    "ADTM", "ADTM_Rev",
+    # --- 3. breakout (11) ---
+    "Donchian_Filtered", "Donchian_Filtered_Rev",
+    "Turtle", "Turtle_Rev",
+    "OutsideBar", "OutsideBar_Rev",
+    "HCL", "HCL_Rev",
+    "ATR_Breakout", "ATR_Breakout_Rev",
+    "Keltner",
+    # --- 4. volume_combo (7) ---
+    "BOLL_RSI", "BOLL_RSI_Rev",
+    "SAR_EMA120", "SAR_EMA120_Rev",
+    "RSI_ADX",
+    "OBV", "OBV_Rev",
+)
 
 from .base import BaseStrategy, ReversedStrategy
 from .trend import (
@@ -213,6 +255,14 @@ def get_full_strategy_pool(include_reverse: bool = True) -> List[BaseStrategy]:
     return build_all_strategies(include_reverse=include_reverse, include_secondary=True)
 
 
+def get_curated_strategies(include_reverse: bool = True) -> List[BaseStrategy]:
+    """返回 V3.1 正交精简策略池 (62 个机制互补且涵盖全部实盘/待实盘指标家族)。"""
+    res = [STRATEGY_REGISTRY[n] for n in CURATED_V31_NAMES]
+    if not include_reverse:
+        res = [s for s in res if not s.name.endswith("_Rev")]
+    return res
+
+
 def get_strategy(name: str) -> BaseStrategy:
     if name not in STRATEGY_REGISTRY:
         raise KeyError(f"未找到策略 '{name}'，可用策略: {list(STRATEGY_REGISTRY.keys())}")
@@ -243,10 +293,12 @@ __all__ = [
     "BaseStrategy",
     "ReversedStrategy",
     "BEHAVIOR_TYPE_MAP",
+    "CURATED_V31_NAMES",
     "STRATEGY_REGISTRY",
     "STRATEGY_REGISTRY_VERSION",
     "build_all_strategies",
     "get_core_strategies",
+    "get_curated_strategies",
     "get_full_strategy_pool",
     "get_strategy",
     "list_strategies",

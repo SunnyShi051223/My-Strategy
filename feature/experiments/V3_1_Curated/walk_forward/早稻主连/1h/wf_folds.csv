@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,4442,4447,6668,6673,8338,mr,-1.5565,Severe,1220.76,Cash_NoStrategy,Cash_NoStrategy,Cash,flat,{},0.0,0.0
+2,6107,6112,8333,8338,10003,mr,-1.7991,Severe,1217.54,Cash_NoStrategy,Cash_NoStrategy,Cash,flat,{},0.0,0.0
+3,7772,7777,9998,10003,11105,mr,-2.3269,Severe,1214.15,Cash_NoStrategy,Cash_NoStrategy,Cash,flat,{},0.0,0.0

@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,647,652,975,980,1222,trend,0.562,Clean,252.0,OBV@ShortOnly,OBV,ShortOnly,(45),"{""n"": 45}",1.3826,-375.0
+2,889,894,1217,1222,1464,trend,0.3705,Clean,252.0,BOLL_RSI@LS,BOLL_RSI,LS,"(26,2.0,14,30/70)","{""n"": 26, ""p"": 2.0, ""rsi_n"": 14, ""rsi_low"": 30.0, ""rsi_high"": 70.0}",2.4727,-124.0
+3,1131,1136,1459,1464,1619,neutral,0.0438,Clean,252.0,GUPPYMA_Rev@LongOnly,GUPPYMA_Rev,LongOnly,mean(def),"{""mode"": ""mean""}",2.4799,74.0

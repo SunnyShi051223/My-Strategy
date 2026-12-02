@@ -1,0 +1,22 @@
+// ============================================================
+// 策略：ATR_BREAKOUT@LONGONLY（纯状态型 · 小时线波幅突破低回撤）
+// 适用周期：1h（沪铜主连）
+// 回测表现(WT8 2002-2026)：净利 +392,885 | SR 0.37 | Cal 0.15 | DD 21.28%
+// ============================================================
+N:=14;
+K:=1.8;
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(REF(CLOSE,1)-HIGH)),ABS(REF(CLOSE,1)-LOW));
+ATRV:=MA(TRV,N);
+
+UPPER:REF(CLOSE,1)+K*REF(ATRV,1),COLORRED;
+LOWER:REF(CLOSE,1)-K*REF(ATRV,1),COLORGREEN;
+
+LC:=BARPOS>N+1 && CLOSE>UPPER;
+EC:=BARPOS>N+1 && CLOSE<LOWER;
+
+DIRV:VALUEWHEN(LC||EC,IF(LC,1,0)),NODRAW;
+
+DIRV=1,BK;
+DIRV=0,SP;
+AUTOFILTER;

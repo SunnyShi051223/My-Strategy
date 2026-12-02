@@ -1,0 +1,15 @@
+// ============================================================
+// 策略：OBV(60)@LONGONLY（纯状态型 · 小时线量价降频抗滑点版）
+// 适用周期：1h（沪铜主连）
+// 回测表现(WT8 2002-2026)：净利 +500,507 | SR 0.43 | 02-15/16-26/Hold全正
+// ============================================================
+N:=60;
+
+OBVV:SUM(IFELSE(CLOSE>REF(CLOSE,1),VOL,IFELSE(CLOSE<REF(CLOSE,1),-VOL,0)),0),COLORWHITE;
+MAOBVV:MA(OBVV,N),COLORRED;
+
+DIRV:IFELSE(BARPOS>N && OBVV>MAOBVV,1,0),NODRAW;
+
+DIRV=1,BK;
+DIRV=0,SP;
+AUTOFILTER;

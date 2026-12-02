@@ -1,0 +1,2 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,498,501,778,781,1108,trend,1.0409,Clean,1196.02,AROON_Rev@ShortOnly,AROON_Rev,ShortOnly,"(25,50)(def)","{""n"": 25, ""thresh"": 50.0}",5.265,3.5

@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,788,793,1187,1192,1487,mr,-1.0219,Clean,252.0,OutsideBar_Rev@LS,OutsideBar_Rev,LS,default,{},1.711,-3600.0
+2,1083,1088,1482,1487,1782,neutral,-0.3222,Clean,252.0,AROON@LS,AROON,LS,"(25,50)(def)","{""n"": 25, ""thresh"": 50.0}",1.8995,-6765.0
+3,1378,1383,1777,1782,1972,neutral,-0.5714,Clean,252.0,ZScore_Revert@LS,ZScore_Revert,LS,"w=27,ent=1.8,exit=0.25","{""w"": 27, ""z_entry"": 1.8, ""z_exit"": 0.25, ""max_hold"": 10, ""hold_bars"": 3, ""max_er"": 0.35, ""atr_stop"": 2.5}",1.6401,1005.0

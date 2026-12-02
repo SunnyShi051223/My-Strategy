@@ -1,0 +1,2 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,847,850,1321,1324,1884,mr,-1.1212,Clean,1632.54,DMA@ShortOnly,DMA,ShortOnly,"(12,60,12)","{""short"": 12, ""long"": 60, ""m"": 12}",3.3187,62.0

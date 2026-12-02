@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,6219,6224,9333,9338,11670,mr,-0.3858,Clean,1745.17,RSI_ADX@LS,RSI_ADX,LS,"(10,14,18)","{""rsi_n"": 10, ""adx_n"": 14, ""adx_th"": 18.0, ""rsi_hi"": 55.0, ""rsi_lo"": 45.0}",1.5937,-1406.0
+2,8551,8556,11665,11670,14002,neutral,-0.0658,Clean,1706.04,ZScore_Fixed3@LongOnly,ZScore_Fixed3,LongOnly,"w=16,ent=1.97,h=3","{""w"": 16, ""z_entry"": 1.97, ""z_exit"": 0.25, ""max_hold"": 10, ""hold_bars"": 3, ""max_er"": 0.35, ""atr_stop"": 2.5}",2.1413,-170.0
+3,10883,10888,13997,14002,15549,neutral,-0.1389,Clean,1698.21,KDJ_Rev@LS,KDJ_Rev,LS,"(21,5,5)","{""n"": 21, ""m1"": 5, ""m2"": 5}",1.9068,-196.0

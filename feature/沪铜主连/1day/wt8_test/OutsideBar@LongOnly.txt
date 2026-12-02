@@ -1,0 +1,14 @@
+// ============================================================
+// 策略：OutsideBar@LongOnly（纯状态型 · 日线回撤最低 / Calmar第一）
+// 适用周期：1day（沪铜主连）
+// 回测表现(WT8 1996-2026)：净利 +608,932 | SR 0.49 | Cal 0.27 | DD 14.53%
+// ============================================================
+OUTSIDE:=HIGH>REF(HIGH,1) && LOW<REF(LOW,1);
+LC:=BARPOS>1 && OUTSIDE && CLOSE>OPEN;
+EC:=BARPOS>1 && OUTSIDE && CLOSE<OPEN;
+
+DIRV:VALUEWHEN(LC||EC,IF(LC,1,0)),NODRAW;
+
+DIRV=1,BK;
+DIRV=0,SP;
+AUTOFILTER;

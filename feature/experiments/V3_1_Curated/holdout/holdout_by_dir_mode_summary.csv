@@ -1,0 +1,9 @@
+﻿timeframe,primary_dir_mode,n,dev_mean_sharpe,hold_last_pos_rate,hold_last_mean_sharpe,hold_mode_mean_sharpe,hold_last_mean_calmar
+1day,Cash,4,0.0,0.0,0.0,0.0,
+1day,LS,34,0.079,0.471,-0.033,0.038,0.162
+1day,LongOnly,17,0.012,0.471,-0.003,0.396,0.115
+1day,ShortOnly,17,-0.368,0.647,0.243,0.113,0.856
+1h,Cash,2,0.0,0.0,0.0,0.0,
+1h,LS,39,-0.006,0.564,0.13,-0.247,0.46
+1h,LongOnly,14,-0.203,0.5,-0.105,0.377,0.235
+1h,ShortOnly,17,0.297,0.706,0.551,0.384,1.176

@@ -1,0 +1,2 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,212,215,333,336,472,neutral,-2.2088,Clean,252.0,MACD_Rev@LS,MACD_Rev,LS,"(11,23,8)","{""fast"": 11, ""slow"": 23, ""sig"": 8}",4.0773,20.5

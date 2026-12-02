@@ -1,0 +1,3 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,1578,1583,2372,2377,2977,mr,-0.6743,Clean,1200.55,ZScore_Fixed3@ShortOnly,ZScore_Fixed3,ShortOnly,"w=15,ent=2.08,h=3","{""w"": 15, ""z_entry"": 2.08, ""z_exit"": 0.25, ""max_hold"": 10, ""hold_bars"": 3, ""max_er"": 0.35, ""atr_stop"": 2.5}",3.2373,390.0
+2,2178,2183,2972,2977,3946,mr,-1.121,Clean,1199.72,MACD_Rev@ShortOnly,MACD_Rev,ShortOnly,"(9,20,6)","{""fast"": 9, ""slow"": 20, ""sig"": 6}",4.0298,1040.0

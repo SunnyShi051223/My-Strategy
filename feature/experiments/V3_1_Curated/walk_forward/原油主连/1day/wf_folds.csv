@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,706,711,1064,1069,1333,trend,2.439,Clean,252.0,AROON@LS,AROON,LS,"(26,60)","{""n"": 26, ""thresh"": 60.0}",1.5333,-227.5
+2,970,975,1328,1333,1597,trend,1.1326,Clean,252.0,PercentStepGrid@LS,PercentStepGrid,LS,step=2.5%,"{""n"": 35, ""step_pct"": 0.025, ""reset_steps"": 2.5}",1.4748,34.5
+3,1234,1239,1592,1597,1766,trend,0.4814,Clean,252.0,AROON@LS,AROON,LS,"(14,50)","{""n"": 14, ""thresh"": 50.0}",1.4226,23.4

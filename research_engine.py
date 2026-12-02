@@ -28,6 +28,7 @@ from strategy import (
     BEHAVIOR_TYPE_MAP,
     STRATEGY_REGISTRY_VERSION,
     get_core_strategies,
+    get_curated_strategies,
     get_full_strategy_pool,
 )
 
@@ -41,9 +42,75 @@ HOLDOUT_RATIO: float = 0.15
 
 CORE_STRATEGIES = get_core_strategies(include_reverse=True)
 CORE_BY_NAME = {s.name: s for s in CORE_STRATEGIES}
+CURATED_STRATEGIES = get_curated_strategies(include_reverse=True)
+CURATED_BY_NAME = {s.name: s for s in CURATED_STRATEGIES}
 FULL_STRATEGIES = get_full_strategy_pool(include_reverse=True)
 FULL_BY_NAME = {s.name: s for s in FULL_STRATEGIES}
 DIRECTION_MODES: Tuple[str, ...] = ("LS", "LongOnly", "ShortOnly")
+
+
+def get_strategy_pool(pool_mode: str = "curated") -> List:
+    if pool_mode == "core":
+        return CORE_STRATEGIES
+    if pool_mode == "curated":
+        return CURATED_STRATEGIES
+    if pool_mode == "full":
+        return FULL_STRATEGIES
+    raise ValueError(f"Unknown pool_mode: {pool_mode}")
+
+
+def map_futures_trading_day(dt_values) -> pd.DatetimeIndex:
+    """将中国期货夜盘 (>=20:00) 映射到所属下一交易日，消除小时线跨夜自然日撕裂。"""
+    ts = pd.DatetimeIndex(pd.to_datetime(dt_values))
+    night_mask = ts.hour >= 20
+    shift_days = np.where(night_mask & (ts.weekday == 4), 3, np.where(night_mask, 1, 0))
+    return (ts + pd.to_timedelta(shift_days, unit="D")).normalize()
+
+
+def build_strategy_spec(
+    strategy_id: str,
+    dir_mode: str,
+    params: dict,
+    train_end_idx: int,
+    timeframe: str,
+    anchor: Optional[dict] = None,
+    state_init_policy: str = "reset",
+    cost_bps_per_side: float = 0.0,
+) -> dict:
+    """构建可序列化的冻结策略规格，避免 Holdout 还原时重新推导参数或静默退回。"""
+    return {
+        "registry_version": STRATEGY_REGISTRY_VERSION,
+        "strategy_id": str(strategy_id),
+        "dir_mode": str(dir_mode),
+        "params": dict(params) if params is not None else {},
+        "train_end_idx": int(train_end_idx),
+        "timeframe": str(timeframe),
+        "anchor": dict(anchor) if anchor is not None else {},
+        "state_init_policy": str(state_init_policy),
+        "cost_bps_per_side": float(cost_bps_per_side),
+    }
+
+
+def resolve_strategy_spec(spec: dict, df_ts: pd.DataFrame) -> np.ndarray:
+    """严格按照冻结的 strategy_spec 生成持仓序列；禁止静默退回默认参数。"""
+    sid = str(spec.get("strategy_id") or "Cash_NoStrategy")
+    dmode = str(spec.get("dir_mode") or "Cash")
+    if sid == "Cash_NoStrategy" or dmode == "Cash":
+        return np.zeros(len(df_ts), dtype=np.int8)
+    if sid not in FULL_BY_NAME:
+        raise KeyError(f"Unknown strategy_id in strategy_spec: {sid}")
+    strat = FULL_BY_NAME[sid]
+    params = spec.get("params")
+    if not isinstance(params, dict):
+        raise ValueError(f"strategy_spec.params must be dict for {sid}, got {type(params)}")
+    raw_pos = strat.generate_positions(df_ts, params)
+    return apply_direction_mode(raw_pos, dmode)
+
+
+def resolve_exp_wf_dir(feature_dir: Path, sym: str, timeframe: str, exp_dir: Optional[Path] = None) -> Path:
+    if exp_dir is not None:
+        return exp_dir / "walk_forward" / sym / timeframe
+    return feature_dir / sym / timeframe
 
 
 def apply_direction_mode(pos: np.ndarray, dir_mode: str) -> np.ndarray:
@@ -527,8 +594,8 @@ def calc_bar_trade_stats(eq_df: pd.DataFrame, tr_df: pd.DataFrame, ann_factor: f
     sd = float(np.std(oos_pnls, ddof=1))
     sharpe = float((np.mean(oos_pnls) / sd) * np.sqrt(ann_factor)) if sd > 1e-12 else 0.0
 
-    # 按自然日聚合的日频 Sharpe (便于小时线与日线跨周期对齐对比)
-    dt_days = pd.to_datetime(eq_df["datetime"]).dt.normalize()
+    # 按期货交易日(夜盘>=20:00归入次交易日)聚合日频 Sharpe
+    dt_days = map_futures_trading_day(eq_df["datetime"])
     daily_pnls = pd.Series(oos_pnls).groupby(dt_days.to_numpy()).sum().to_numpy(dtype=float)
     d_sd = float(np.std(daily_pnls, ddof=1)) if len(daily_pnls) > 2 else 0.0
     daily_sharpe = float((np.mean(daily_pnls) / d_sd) * np.sqrt(252.0)) if d_sd > 1e-12 else 0.0
@@ -548,15 +615,46 @@ def calc_bar_trade_stats(eq_df: pd.DataFrame, tr_df: pd.DataFrame, ann_factor: f
         pf = float(gw / gl) if gl > 1e-9 else (np.inf if gw > 0 else np.nan)
         avg_hold = float(tr_df["hold_bars"].mean())
         breakeven_pts = float(total_pnl / (2.0 * len(tr_df))) if total_pnl > 0 else 0.0
+        notional_sum = float((tr_df["entry_px"].to_numpy(dtype=float) + tr_df["exit_px"].to_numpy(dtype=float)).sum())
+        breakeven_bps = float(10000.0 * total_pnl / notional_sum) if (total_pnl > 0 and notional_sum > 1e-9) else 0.0
     else:
         win_rate = pf = avg_hold = np.nan
         breakeven_pts = 0.0
+        breakeven_bps = 0.0
     return {
         "total_pnl": total_pnl, "ann_ret_on_500k": ann_ret, "sharpe": sharpe, "daily_sharpe": daily_sharpe,
         "calmar": calmar, "max_dd_rmb": max_dd_rmb, "max_dd_pct": max_dd_pct,
         "hac_tstat": t_hac, "hac_pval": p_hac, "n_trades": int(len(tr_df)),
         "win_rate": win_rate, "profit_factor": pf, "avg_hold_bars": avg_hold,
         "active_ratio": act_ratio, "breakeven_pts_per_side": breakeven_pts,
+        "breakeven_bps_per_side": breakeven_bps,
+    }
+
+
+def calc_dev_cost_and_liquidity(df_dev: pd.DataFrame, eq_df: pd.DataFrame, tr_df: pd.DataFrame, ann_factor: float) -> dict:
+    """严格基于开发区 [0:dev_end] 统计中位价、均成交量、准确盈亏平衡bps与万3费后参考净值。"""
+    med_c = float(df_dev["close"].median()) if len(df_dev) > 0 else np.nan
+    avg_vol = float(df_dev["volume"].mean()) if ("volume" in df_dev.columns and len(df_dev) > 0) else np.nan
+    if len(tr_df) > 0 and len(eq_df) > 0:
+        notional = float((tr_df["entry_px"].to_numpy(dtype=float) + tr_df["exit_px"].to_numpy(dtype=float)).sum())
+        gross_pnl = float(eq_df["bar_pnl"].sum())
+        cost_3bps = 0.0003 * notional
+        net_pnl_3bps = gross_pnl - cost_3bps
+        be_bps = float(10000.0 * gross_pnl / notional) if (gross_pnl > 0 and notional > 1e-9) else 0.0
+        n_bars = max(len(eq_df), 1)
+        net_ann_3bps = float(net_pnl_3bps / n_bars * ann_factor / INIT_CAPITAL)
+    else:
+        notional = 0.0
+        net_pnl_3bps = 0.0
+        be_bps = 0.0
+        net_ann_3bps = 0.0
+    return {
+        "dev_med_close": round(med_c, 4) if np.isfinite(med_c) else np.nan,
+        "dev_avg_volume": round(avg_vol, 2) if np.isfinite(avg_vol) else np.nan,
+        "dev_notional_sum": round(notional, 2),
+        "dev_be_bps": round(be_bps, 2),
+        "dev_net_pnl_3bps": round(net_pnl_3bps, 2),
+        "dev_net_ann_ret_3bps": round(net_ann_3bps, 4),
     }
 
 
@@ -660,7 +758,7 @@ def run_single_csv_walkforward(
         dq_val = window_dq_check(df_dev.iloc[val_start:val_end])
         dq_test = window_dq_check(df_dev.iloc[test_start:test_end])
 
-        prof_tr = classify_train_behavior_and_anchor(df_dev, train_end)
+        prof_tr = classify_train_behavior_and_anchor(df_dev, train_end, timeframe=timeframe)
         train_dir = prof_tr["direction"]
         anchor = prof_tr["anchor"]
 
@@ -930,18 +1028,31 @@ def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
 
 
-def write_experiment_manifest(workdir: Path, feature_dir: Path, data_dir: Path, extra_summary: dict | None = None) -> Path:
+def write_experiment_manifest(
+    workdir: Path,
+    feature_dir: Path,
+    data_dir: Path,
+    extra_summary: dict | None = None,
+    exp_id: str | None = None,
+    out_dir: Path | None = None,
+    pool_mode: str = "core",
+    selection_config: dict | None = None,
+) -> Path:
+    strats = get_strategy_pool(pool_mode)
+    target_dir = out_dir if out_dir is not None else feature_dir
+    target_dir.mkdir(parents=True, exist_ok=True)
     manifest = {
-        "experiment_id": f"WF_STEP_A_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
+        "experiment_id": exp_id or f"WF_STEP_A_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "git_commit": _get_git_commit(workdir),
         "future_list_sha256_16": _sha256_file(data_dir / "future_list.csv"),
         "strategy_registry_version": STRATEGY_REGISTRY_VERSION,
-        "candidate_count": len(CORE_STRATEGIES),
-        "core_strategy_ids": [s.name for s in CORE_STRATEGIES],
+        "pool_mode": pool_mode,
+        "candidate_count": len(strats),
+        "strategy_ids": [s.name for s in strats],
         "behavior_counts": {
-            "trend_like": sum(1 for s in CORE_STRATEGIES if s.behavior_type == "trend_like"),
-            "mr_like": sum(1 for s in CORE_STRATEGIES if s.behavior_type == "mr_like"),
+            "trend_like": sum(1 for s in strats if s.behavior_type == "trend_like"),
+            "mr_like": sum(1 for s in strats if s.behavior_type == "mr_like"),
         },
         "split_config": {
             "holdout_ratio": HOLDOUT_RATIO,
@@ -957,7 +1068,7 @@ def write_experiment_manifest(workdir: Path, feature_dir: Path, data_dir: Path, 
             "position_mode": "fixed_1lot_non_compounding",
             "fill_rule": "next_bar_open_forced_fold_eod_close",
         },
-        "selection_config": {
+        "selection_config": selection_config or {
             "prior_mode": "train_direction",
             "min_val_sharpe": 0.15,
             "min_val_nbr_sharpe": 0.0,
@@ -967,7 +1078,8 @@ def write_experiment_manifest(workdir: Path, feature_dir: Path, data_dir: Path, 
         },
         "summary": extra_summary or {},
     }
-    out_path = feature_dir / "experiment_manifest.json"
+    fn = "manifest.json" if out_dir is not None else "experiment_manifest.json"
+    out_path = target_dir / fn
     out_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return out_path
 
@@ -1063,7 +1175,7 @@ def run_csv_ablation_and_cost_sweep(
         if dq_test["dq_severity"] == "Severe":
             dq_severe_any = True
 
-        prof_tr = classify_train_behavior_and_anchor(df_dev, train_end)
+        prof_tr = classify_train_behavior_and_anchor(df_dev, train_end, timeframe=timeframe)
         train_dir = prof_tr["direction"]
         dir_counts[train_dir] += 1
         anchor = prof_tr["anchor"]
@@ -1289,12 +1401,12 @@ def compute_signal_response_for_csv(
     l_arr = df_dev["low"].to_numpy(dtype=float)
     c_arr = df_dev["close"].to_numpy(dtype=float)
     er_arr = df_dev["er_20"].to_numpy(dtype=float) if "er_20" in df_dev.columns else np.full(dev_end, np.nan)
-    train_dir_0 = classify_train_behavior_and_anchor(df_dev, train_end_0)["direction"]
+    train_dir_0 = classify_train_behavior_and_anchor(df_dev, train_end_0, timeframe=timeframe)["direction"]
 
     pos_cache = {}
     events = []
     for sname in strategy_names:
-        strat = CORE_BY_NAME[sname]
+        strat = FULL_BY_NAME[sname]
         pos_arr = get_cached_positions(strat, df_dev, strat.default_params, pos_cache)
         for t in range(first_test_start, dev_end - max_h):
             s_t = int(pos_arr[t])
@@ -1334,22 +1446,66 @@ def compute_signal_response_for_csv(
     return events
 
 
+def _restore_legacy_positions(
+    ts_df: pd.DataFrame,
+    wf_df: pd.DataFrame,
+    strat_full: str,
+    pstr: str,
+    timeframe: str,
+    use_default_params: bool = False,
+) -> np.ndarray:
+    """兼容旧版 V2/V3 未写入 strategy_spec 的产物: 精确还原策略名与 LS/LongOnly/ShortOnly。"""
+    n = len(ts_df)
+    if not strat_full or strat_full in ("Cash_NoStrategy", "None", "nan"):
+        return np.zeros(n, dtype=np.int8)
+    if "@" in strat_full:
+        base_name, dir_mode = strat_full.split("@", 1)
+    else:
+        base_name, dir_mode = strat_full, "LS"
+    if base_name not in FULL_BY_NAME:
+        raise KeyError(f"Holdout 无法识别策略 '{base_name}' (来自 '{strat_full}')")
+    strat = FULL_BY_NAME[base_name]
+    if use_default_params:
+        p_dict = dict(strat.default_params)
+    else:
+        p_dict = None
+        if pstr and pstr.strip().startswith("{"):
+            try:
+                parsed = json.loads(pstr)
+                if isinstance(parsed, dict):
+                    p_dict = parsed
+            except Exception:
+                p_dict = None
+        if p_dict is None:
+            if "train_end_idx" not in wf_df.columns or len(wf_df) == 0:
+                raise ValueError(f"缺少 strategy_spec 且 wf_folds.csv 无 train_end_idx，无法精确还原参数: {strat_full} / {pstr}")
+            tr_end_last = int(wf_df["train_end_idx"].iloc[-1])
+            anchor_last = classify_train_behavior_and_anchor(ts_df, tr_end_last, timeframe=timeframe)["anchor"]
+            variants_map = dict(strat.get_param_variants(anchor_last))
+            if pstr not in variants_map:
+                raise KeyError(f"Holdout 禁止静默退回默认参数: '{pstr}' 不在 {base_name} 候选参数中")
+            p_dict = variants_map[pstr]
+    raw = strat.generate_positions(ts_df, p_dict)
+    return apply_direction_mode(raw, dir_mode)
+
+
 def evaluate_holdout_for_csv(
     sym: str,
     timeframe: str,
     feature_dir: Path,
     cost_per_side: float = COST_PER_SIDE,
     multiplier: float = MULTIPLIER,
+    exp_dir: Optional[Path] = None,
 ) -> Optional[dict]:
     """
-    Final Holdout 盲测评估器:
-      仅使用开发期冻结的策略与参数 (latest_fold_strategy@latest_fold_params 与 primary_strategy@default),
-      在 [holdout_start : n] 上执行一次独立 1 手不复利 50w 账本回放，同步输出 Sharpe 与 Calmar (卡玛率)。
+    Final Holdout 盲测评估器 (兼容 V2/V3 与 V3.1 strategy_spec):
+      优先直接加载开发区冻结的 latest_fold_spec 与 primary_spec，
+      支持 FULL_BY_NAME 及 LS / LongOnly / ShortOnly，严格禁止静默退回默认参数。
     """
-    var_dir = feature_dir / sym / timeframe
+    var_dir = resolve_exp_wf_dir(feature_dir, sym, timeframe, exp_dir=exp_dir)
     sum_path = var_dir / "strategy_summary.json"
     wf_path = var_dir / "wf_folds.csv"
-    ts_path = var_dir / "ts_features.csv"
+    ts_path = feature_dir / sym / timeframe / "ts_features.csv"
     if not (sum_path.exists() and wf_path.exists() and ts_path.exists()):
         return None
 
@@ -1361,7 +1517,7 @@ def evaluate_holdout_for_csv(
     wf_df = pd.read_csv(wf_path)
     n = len(ts_df)
     holdout_start = int(dev_sum["holdout_start"])
-    if holdout_start >= n - 5:
+    if holdout_start >= n - 5 or int(dev_sum.get("holdout_bars", n - holdout_start)) <= 0:
         return None
 
     ann_factor = float(dev_sum.get("train_ann_factor_last") or 252.0)
@@ -1372,26 +1528,24 @@ def evaluate_holdout_for_csv(
     o_arr = ts_df["open"].to_numpy(dtype=float)
     c_arr = ts_df["close"].to_numpy(dtype=float)
 
-    # 1) 还原开发期末折冻结参数
-    last_strat = str(dev_sum.get("latest_fold_strategy") or "Cash_NoStrategy")
+    # 1) 还原开发期末折冻结策略与参数
+    last_spec = dev_sum.get("latest_fold_spec")
+    last_strat = str(dev_sum.get("latest_fold_strategy_full") or dev_sum.get("latest_fold_strategy") or "Cash_NoStrategy")
     last_pstr = str(dev_sum.get("latest_fold_params") or "flat")
-    if last_strat in CORE_BY_NAME and len(wf_df) > 0:
-        tr_end_last = int(wf_df["train_end_idx"].iloc[-1])
-        anchor_last = classify_train_behavior_and_anchor(ts_df, tr_end_last)["anchor"]
-        variants_map = dict(CORE_BY_NAME[last_strat].get_param_variants(anchor_last))
-        p_dict_last = variants_map.get(last_pstr, CORE_BY_NAME[last_strat].default_params)
-        pos_last = CORE_BY_NAME[last_strat].generate_positions(ts_df, p_dict_last)
+    if isinstance(last_spec, dict) and "strategy_id" in last_spec:
+        pos_last = resolve_strategy_spec(last_spec, ts_df)
     else:
-        pos_last = np.zeros(n, dtype=np.int8)
+        pos_last = _restore_legacy_positions(ts_df, wf_df, last_strat, last_pstr, timeframe, use_default_params=False)
 
-    # 2) 还原历史众数主策略 (默认参数)
-    prim_strat = str(dev_sum.get("primary_strategy") or "Cash_NoStrategy")
-    if prim_strat in CORE_BY_NAME:
-        pos_mode = CORE_BY_NAME[prim_strat].generate_positions(ts_df, CORE_BY_NAME[prim_strat].default_params)
+    # 2) 还原历史众数主策略 (优先 primary_spec, 兼容旧版 default_params)
+    prim_spec = dev_sum.get("primary_spec")
+    prim_strat = str(dev_sum.get("primary_strategy_full") or dev_sum.get("primary_strategy") or "Cash_NoStrategy")
+    if isinstance(prim_spec, dict) and "strategy_id" in prim_spec:
+        pos_mode = resolve_strategy_spec(prim_spec, ts_df)
     else:
-        pos_mode = np.zeros(n, dtype=np.int8)
+        pos_mode = _restore_legacy_positions(ts_df, wf_df, prim_strat, "", timeframe, use_default_params=True)
 
-    # 3) Buy & Hold 基准
+    # 3) Buy & Hold 基准 (仅作被动对照，不作单边策略淘汰门槛)
     pos_bh = np.ones(n, dtype=np.int8)
 
     eq_last, tr_last, sm_last = simulate_1lot_ledger(pos_last, dt_strs, o_arr, c_arr, holdout_start, n, ann_factor, INIT_CAPITAL, multiplier, cost_per_side, 0)
@@ -1420,6 +1574,7 @@ def evaluate_holdout_for_csv(
         "dev_oos_ann_ret_pct": _sf(dev_sum.get("oos_ann_ret_on_500k")) * 100.0 if dev_sum.get("oos_ann_ret_on_500k") is not None else np.nan,
         "dev_oos_max_dd_pct": _sf(dev_sum.get("oos_max_dd_pct")) * 100.0 if dev_sum.get("oos_max_dd_pct") is not None else np.nan,
         "dev_be_pts": _sf(dev_sum.get("oos_breakeven_pts_per_side")),
+        "dev_be_bps": _sf(dev_sum.get("dev_be_bps", dev_sum.get("oos_breakeven_bps_per_side"))),
         # Frozen latest fold policy on Holdout
         "hold_last_pnl": _sf(st_last["total_pnl"]),
         "hold_last_ann_ret_pct": _sf(st_last["ann_ret_on_500k"]) * 100.0,
@@ -1431,8 +1586,9 @@ def evaluate_holdout_for_csv(
         "hold_last_win_rate": _sf(st_last["win_rate"]),
         "hold_last_pf": _sf(st_last["profit_factor"]),
         "hold_last_be_pts": _sf(st_last["breakeven_pts_per_side"]),
+        "hold_last_be_bps": _sf(st_last["breakeven_bps_per_side"]),
         "hold_last_reconcile": float(sm_last["reconcile_err"]),
-        # Frozen primary mode policy (default) on Holdout
+        # Frozen primary mode policy on Holdout
         "hold_mode_pnl": _sf(st_mode["total_pnl"]),
         "hold_mode_ann_ret_pct": _sf(st_mode["ann_ret_on_500k"]) * 100.0,
         "hold_mode_max_dd_pct": _sf(st_mode["max_dd_pct"]) * 100.0,
@@ -1442,8 +1598,9 @@ def evaluate_holdout_for_csv(
         "hold_mode_trades": int(st_mode["n_trades"]),
         "hold_mode_win_rate": _sf(st_mode["win_rate"]),
         "hold_mode_be_pts": _sf(st_mode["breakeven_pts_per_side"]),
+        "hold_mode_be_bps": _sf(st_mode["breakeven_bps_per_side"]),
         "hold_mode_reconcile": float(sm_mode["reconcile_err"]),
-        # Buy & Hold on Holdout
+        # Buy & Hold reference
         "hold_bh_pnl": _sf(st_bh["total_pnl"]),
         "hold_bh_sharpe": _sf(st_bh["sharpe"]),
         "hold_bh_calmar": _sf(st_bh["calmar"]),
@@ -1456,6 +1613,29 @@ def evaluate_holdout_for_csv(
     }
 
 
+def _score_val_candidate(
+    v_sharpes: List[float],
+    sh_v: float,
+    pnl_v: float,
+    dd_v: float,
+    ntr_v: int,
+    min_val_trades: int,
+    plateau_std_penalty: float = 0.0,
+    require_nbr_median_pos: bool = False,
+    prior_adj: float = 0.0,
+) -> Optional[float]:
+    if ntr_v < min_val_trades or not np.isfinite(sh_v):
+        return None
+    nbr_mean = float(np.mean(v_sharpes))
+    nbr_med = float(np.median(v_sharpes))
+    nbr_std = float(np.std(v_sharpes))
+    pnl_dd_ok = (pnl_v > 0.0) and (dd_v > 1e-9 and (pnl_v / dd_v) >= 0.25)
+    med_ok = (nbr_med > 0.0) if require_nbr_median_pos else True
+    if sh_v > 0.15 and nbr_mean > 0.0 and med_ok and pnl_dd_ok:
+        return float(0.45 * sh_v + 0.55 * nbr_mean - plateau_std_penalty * nbr_std + prior_adj)
+    return None
+
+
 def run_v3_single_csv_walkforward(
     sym: str,
     code: str,
@@ -1464,23 +1644,32 @@ def run_v3_single_csv_walkforward(
     include_single_side: bool = True,
     allow_short_history: bool = True,
     save_artifacts: bool = False,
+    pool_mode: str = "full",
+    prior_mode: str = "hard",
+    soft_prior_penalty: float = 0.15,
+    plateau_std_penalty: float = 0.0,
+    require_nbr_median_pos: bool = False,
+    exp_dir: Optional[Path] = None,
 ) -> dict:
     """
-    V3 全池单边+反向+网格+短历史探索引擎:
-      - 策略池: FULL_STRATEGIES (92 个策略 ID, 含网格/实盘/经典/归档 + 全部 _Rev)
-      - 方向池: LS (多空) / LongOnly (仅多) / ShortOnly (仅空) -> 92×3 = 276 候选
+    V3 / V3.1 单 CSV 滚动 Walk-Forward 引擎:
+      - 策略池: 'full' (92) / 'curated' (V3.1 62 正交精简池) / 'core' (66)
+      - 方向池: LS (多空) / LongOnly (仅多) / ShortOnly (仅空), 单边不以 Buy&Hold 淘汰
+      - 先验模式: 'hard' (按行为截断) / 'soft' (温和软先验扣分) / 'open' (全开放)
       - 历史分级: Standard_Holdout (~85% 开发 + 15% 封存) 与 ShortHistory_Exploratory (<1.5 年缩短窗口)
-      - 大类映射: 日线融入 ER_20 状态修正后的 trend / mr / neutral 规则
+      - 产物隔离: 当传入 exp_dir 时严格写入 exp_dir/walk_forward/<品种>/<tf>/，不覆盖旧版本
     """
     ts_df = pd.read_csv(feature_dir / sym / timeframe / "ts_features.csv")
     n_total = len(ts_df)
     split_info = compute_dev_holdout_split(n_total, timeframe, allow_short_history=allow_short_history)
     data_tier = split_info["data_tier"]
+    pool_strats = get_strategy_pool(pool_mode)
 
     if not split_info["sufficient"]:
         return {
             "summary": {
                 "品种名称": sym, "主连代码": code, "timeframe": timeframe,
+                "pool_mode": pool_mode, "prior_mode": prior_mode,
                 "n_bars_total": int(n_total), "dev_bars": 0, "data_tier": data_tier,
                 "status": "Insufficient_Bars", "n_folds": 0,
                 "latest_train_direction": "Unknown",
@@ -1490,6 +1679,7 @@ def run_v3_single_csv_walkforward(
                 "oos_sharpe": np.nan, "oos_daily_sharpe": np.nan, "oos_calmar": np.nan,
                 "oos_ann_ret_on_500k": np.nan, "oos_max_dd_pct": np.nan,
                 "oos_n_trades": 0, "oos_win_rate": np.nan, "oos_breakeven_pts_per_side": np.nan,
+                "dev_be_bps": np.nan, "dev_avg_volume": np.nan,
                 "top1_default_full": "None", "top1_default_sharpe": np.nan,
                 "top2_default_full": "None", "top3_default_full": "None",
                 "test_dq_alert": "Clean", "test_validity": "Insufficient_Bars", "reconcile_diff": 0.0,
@@ -1525,6 +1715,9 @@ def run_v3_single_csv_walkforward(
     eq_parts, trade_parts, bh_parts = [], [], []
     first_test_start = None
     last_test_end = None
+    last_anchor = {}
+    last_train_end_idx = train_end
+    last_pdict = {}
 
     fold_id = 0
     while True:
@@ -1549,13 +1742,15 @@ def run_v3_single_csv_walkforward(
         prof_tr = classify_train_behavior_and_anchor(df_dev, train_end, timeframe=timeframe)
         train_dir = prof_tr["direction"]
         anchor = prof_tr["anchor"]
+        last_anchor = anchor
+        last_train_end_idx = train_end
 
-        if train_dir == "trend":
-            eligible_strats = [s for s in FULL_STRATEGIES if s.behavior_type == "trend_like"]
-        elif train_dir == "mr":
-            eligible_strats = [s for s in FULL_STRATEGIES if s.behavior_type == "mr_like"]
+        if prior_mode == "hard" and train_dir == "trend":
+            eligible_strats = [s for s in pool_strats if s.behavior_type == "trend_like"]
+        elif prior_mode == "hard" and train_dir == "mr":
+            eligible_strats = [s for s in pool_strats if s.behavior_type == "mr_like"]
         else:
-            eligible_strats = list(FULL_STRATEGIES)
+            eligible_strats = list(pool_strats)
 
         best_score = -1e9
         best_full_name = "Cash_NoStrategy"
@@ -1563,42 +1758,50 @@ def run_v3_single_csv_walkforward(
         best_dmode = "Cash"
         best_beh = "cash"
         best_pstr = "flat"
+        best_pdict: dict = {}
         best_pos = np.zeros(dev_end, dtype=np.int8)
         best_val_sharpe = 0.0
 
         if dq_train["dq_severity"] != "Severe" and dq_val["dq_severity"] != "Severe":
             for strat in eligible_strats:
+                if prior_mode == "soft" and train_dir in ("trend", "mr"):
+                    exp_beh = "trend_like" if train_dir == "trend" else "mr_like"
+                    prior_adj = 0.0 if strat.behavior_type == exp_beh else -abs(soft_prior_penalty)
+                else:
+                    prior_adj = 0.0
+
                 variants = strat.get_param_variants(anchor)
-                # 先缓存本策略 3 组变体的原始方向序列，避免重复算指标
-                raw_vars = [(pstr, get_cached_positions(strat, df_dev, p_dict, pos_cache)) for pstr, p_dict in variants]
+                raw_vars = [(pstr, p_dict, get_cached_positions(strat, df_dev, p_dict, pos_cache)) for pstr, p_dict in variants]
                 for dmode in dir_modes:
                     v_sharpes = []
                     v_stats = []
-                    for pstr, pos_raw in raw_vars:
+                    for pstr, p_dict, pos_raw in raw_vars:
                         pos_d = apply_direction_mode(pos_raw, dmode)
                         pnl_v, sh_v, dd_v, ntr_v = eval_fast_1lot_metrics(
                             pos_d, o_dev, c_dev, val_start, val_end, ann_factor, MULTIPLIER, COST_PER_SIDE
                         )
                         v_sharpes.append(sh_v if np.isfinite(sh_v) else -9.0)
-                        v_stats.append((pstr, pos_d, pnl_v, sh_v, dd_v, ntr_v))
+                        v_stats.append((pstr, p_dict, pos_d, pnl_v, sh_v, dd_v, ntr_v))
 
-                    nbr_mean = float(np.mean(v_sharpes))
-                    for pstr, pos_d, pnl_v, sh_v, dd_v, ntr_v in v_stats:
-                        if ntr_v < min_val_trades or not np.isfinite(sh_v):
-                            continue
-                        pnl_dd_ok = (pnl_v > 0.0) and (dd_v > 1e-9 and (pnl_v / dd_v) >= 0.25)
-                        if sh_v > 0.15 and nbr_mean > 0.0 and pnl_dd_ok:
-                            stab_score = 0.5 * sh_v + 0.5 * nbr_mean
-                            if stab_score > best_score:
-                                best_score = stab_score
-                                best_base_name = strat.name
-                                best_dmode = dmode
-                                best_full_name = f"{strat.name}@{dmode}"
-                                best_beh = strat.behavior_type
-                                best_pstr = pstr
-                                best_pos = pos_d
-                                best_val_sharpe = sh_v
+                    for pstr, p_dict, pos_d, pnl_v, sh_v, dd_v, ntr_v in v_stats:
+                        stab_score = _score_val_candidate(
+                            v_sharpes, sh_v, pnl_v, dd_v, ntr_v, min_val_trades,
+                            plateau_std_penalty=plateau_std_penalty,
+                            require_nbr_median_pos=require_nbr_median_pos,
+                            prior_adj=prior_adj,
+                        )
+                        if stab_score is not None and stab_score > best_score:
+                            best_score = stab_score
+                            best_base_name = strat.name
+                            best_dmode = dmode
+                            best_full_name = f"{strat.name}@{dmode}"
+                            best_beh = strat.behavior_type
+                            best_pstr = pstr
+                            best_pdict = dict(p_dict)
+                            best_pos = pos_d
+                            best_val_sharpe = sh_v
 
+        last_pdict = dict(best_pdict)
         eq_te, tr_te, sum_te = simulate_1lot_ledger(
             best_pos, dt_dev, o_dev, c_dev, test_start, test_end, ann_factor, INIT_CAPITAL, MULTIPLIER, COST_PER_SIDE, fold_id
         )
@@ -1614,6 +1817,11 @@ def run_v3_single_csv_walkforward(
 
         fold_records.append({
             "fold_id": fold_id,
+            "train_end_idx": train_end,
+            "val_start_idx": val_start,
+            "val_end_idx": val_end,
+            "test_start_idx": test_start,
+            "test_end_idx": test_end,
             "train_direction": train_dir,
             "train_trend_score": prof_tr["trend_score"],
             "dq_test": dq_test["dq_severity"],
@@ -1622,6 +1830,7 @@ def run_v3_single_csv_walkforward(
             "selected_base": best_base_name,
             "selected_dir": best_dmode,
             "selected_params": best_pstr,
+            "selected_params_json": json.dumps(best_pdict, ensure_ascii=False),
             "val_sharpe": round(float(best_val_sharpe), 4),
             "test_pnl": round(float(sum_te["total_pnl"]), 2),
         })
@@ -1637,6 +1846,7 @@ def run_v3_single_csv_walkforward(
     final_ann_factor = float(folds_df["train_ann_factor"].iloc[-1]) if len(folds_df) > 0 else 252.0
     wf_stats = calc_bar_trade_stats(oos_eq_df, oos_tr_df, final_ann_factor, nw_lags)
     bh_stats = calc_bar_trade_stats(oos_bh_df, pd.DataFrame(), final_ann_factor, nw_lags)
+    dev_cost_info = calc_dev_cost_and_liquidity(df_dev, oos_eq_df, oos_tr_df, final_ann_factor)
     reconcile_diff = abs(float(oos_tr_df["trade_pnl"].sum()) - wf_stats["total_pnl"]) if len(oos_tr_df) > 0 else 0.0
     assert reconcile_diff < 1e-5, f"V3 账本对账失败: {sym} {timeframe} {reconcile_diff}"
 
@@ -1647,12 +1857,22 @@ def run_v3_single_csv_walkforward(
         prim_base, prim_dmode = prim_full.split("@", 1)
         prim_dir_cn = format_cn_direction(prim_base, prim_dmode)
         prim_beh = FULL_BY_NAME[prim_base].behavior_type if prim_base in FULL_BY_NAME else "unknown"
+        prim_def_params = FULL_BY_NAME[prim_base].default_params if prim_base in FULL_BY_NAME else {}
     else:
-        prim_base, prim_dmode, prim_dir_cn, prim_beh = "Cash_NoStrategy", "Cash", "空仓", "cash"
+        prim_base, prim_dmode, prim_dir_cn, prim_beh, prim_def_params = "Cash_NoStrategy", "Cash", "空仓", "cash", {}
 
     last_full = str(folds_df["selected_full"].iloc[-1]) if len(folds_df) > 0 else "None"
+    last_base = str(folds_df["selected_base"].iloc[-1]) if len(folds_df) > 0 else "Cash_NoStrategy"
+    last_dmode = str(folds_df["selected_dir"].iloc[-1]) if len(folds_df) > 0 else "Cash"
     last_params = str(folds_df["selected_params"].iloc[-1]) if len(folds_df) > 0 else ""
     last_train_dir = str(folds_df["train_direction"].iloc[-1]) if len(folds_df) > 0 else "Unknown"
+
+    latest_fold_spec = build_strategy_spec(
+        last_base, last_dmode, last_pdict, last_train_end_idx, timeframe, anchor=last_anchor, cost_bps_per_side=0.0
+    )
+    primary_spec = build_strategy_spec(
+        prim_base, prim_dmode, prim_def_params, last_train_end_idx, timeframe, anchor=last_anchor, cost_bps_per_side=0.0
+    )
 
     if test_has_severe:
         test_validity = "Test_Quality_Alert"
@@ -1663,11 +1883,11 @@ def run_v3_single_csv_walkforward(
     else:
         test_validity = "Valid_OOS_Weak"
 
-    # 同开发期 OOS 区间内用 Numba 快速扫描全部 92×3=276 候选默认参数，给出 Top 3 静态推荐
+    # 同开发期 OOS 区间内用 Numba 快速扫描池内静态默认候选，给出 Top 3 静态对比
     top_cands = []
     min_static_tr = 6 if (timeframe == "1day" and data_tier == "Standard_Holdout") else (3 if timeframe == "1day" else (15 if data_tier == "Standard_Holdout" else 6))
     if first_test_start is not None and last_test_end is not None:
-        for strat in FULL_STRATEGIES:
+        for strat in pool_strats:
             pos_raw = get_cached_positions(strat, df_dev, strat.default_params, pos_cache)
             for dmode in dir_modes:
                 pos_d = apply_direction_mode(pos_raw, dmode)
@@ -1684,6 +1904,8 @@ def run_v3_single_csv_walkforward(
 
     summary = {
         "品种名称": sym, "主连代码": code, "timeframe": timeframe,
+        "pool_mode": pool_mode, "prior_mode": prior_mode,
+        "registry_version": STRATEGY_REGISTRY_VERSION,
         "n_bars_total": int(n_total), "dev_bars": int(dev_end),
         "first_test_start": int(first_test_start) if first_test_start is not None else 0,
         "last_test_end": int(last_test_end) if last_test_end is not None else dev_end,
@@ -1701,8 +1923,10 @@ def run_v3_single_csv_walkforward(
         "primary_dir_cn": prim_dir_cn,
         "primary_behavior": prim_beh,
         "latest_fold_strategy_full": last_full,
-        "latest_fold_strategy": last_full.split("@", 1)[0] if "@" in last_full else last_full,
+        "latest_fold_strategy": last_base,
         "latest_fold_params": last_params,
+        "latest_fold_spec": latest_fold_spec,
+        "primary_spec": primary_spec,
         "non_cash_fold_ratio": round(float(len(non_cash) / max(len(folds_df), 1)), 3),
         "oos_total_pnl": _sf(wf_stats["total_pnl"]),
         "oos_ann_ret_on_500k": _sf(wf_stats["ann_ret_on_500k"]),
@@ -1719,6 +1943,7 @@ def run_v3_single_csv_walkforward(
         "oos_avg_hold_bars": _sf(wf_stats["avg_hold_bars"]),
         "oos_active_ratio": _sf(wf_stats["active_ratio"]),
         "oos_breakeven_pts_per_side": _sf(wf_stats["breakeven_pts_per_side"]),
+        **dev_cost_info,
         "bh_oos_total_pnl": _sf(bh_stats["total_pnl"]),
         "bh_oos_sharpe": _sf(bh_stats["sharpe"]),
         "beat_bh_sharpe": bool(np.isfinite(wf_stats["sharpe"]) and np.isfinite(bh_stats["sharpe"]) and wf_stats["sharpe"] > bh_stats["sharpe"] and wf_stats["total_pnl"] > 0),
@@ -1737,9 +1962,8 @@ def run_v3_single_csv_walkforward(
     top3_eq_list = []
     top20_rows = []
     if save_artifacts and first_test_start is not None and last_test_end is not None:
-        out_dir = feature_dir / sym / timeframe
+        out_dir = resolve_exp_wf_dir(feature_dir, sym, timeframe, exp_dir=exp_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
-        # 1) WF_Selected 行
         top20_rows.append({
             "品种名称": sym, "主连代码": code, "timeframe": timeframe,
             "strategy_name": f"WF[{prim_full}]", "base_strategy": prim_base, "dir_mode": prim_dmode, "dir_cn": prim_dir_cn,
@@ -1747,7 +1971,6 @@ def run_v3_single_csv_walkforward(
             "oos_bars": int(len(oos_eq_df)), "reconcile_diff": float(reconcile_diff),
             **{k: _sf(v) if k != "n_trades" else int(v) for k, v in wf_stats.items()},
         })
-        # 2) Top 20 全池静态默认候选精确账本评估 (前 3 名保留曲线供直接画图)
         for idx_c, cand in enumerate(top_cands[:20]):
             full_c = cand[1]
             b_n, d_m = full_c.split("@", 1)
@@ -1769,7 +1992,6 @@ def run_v3_single_csv_walkforward(
             if idx_c < 3:
                 top3_eq_list.append((row_c, eq_c))
 
-        # 3) Buy & Hold 行
         top20_rows.append({
             "品种名称": sym, "主连代码": code, "timeframe": timeframe,
             "strategy_name": "BuyAndHold", "base_strategy": "BuyAndHold", "dir_mode": "LongOnly", "dir_cn": "持有",
@@ -1791,4 +2013,253 @@ def run_v3_single_csv_walkforward(
         "oos_bh_df": oos_bh_df,
         "top3_eq_list": top3_eq_list,
         "top20_df": pd.DataFrame(top20_rows) if top20_rows else pd.DataFrame(),
+    }
+
+
+def run_v31_single_csv_walkforward(
+    sym: str,
+    code: str,
+    timeframe: str,
+    feature_dir: Path,
+    exp_dir: Optional[Path] = None,
+    save_artifacts: bool = False,
+    allow_short_history: bool = True,
+) -> dict:
+    """V3.1 推荐入口: 62正交策略池 × 3方向 + 温和软先验(0.15) + 参数平台稳健惩罚(0.25) + 0成本Val。"""
+    return run_v3_single_csv_walkforward(
+        sym=sym, code=code, timeframe=timeframe, feature_dir=feature_dir,
+        include_single_side=True, allow_short_history=allow_short_history,
+        save_artifacts=save_artifacts, pool_mode="curated",
+        prior_mode="soft", soft_prior_penalty=0.15,
+        plateau_std_penalty=0.25, require_nbr_median_pos=True,
+        exp_dir=exp_dir,
+    )
+
+
+def run_v31_ablation_and_cost_sweep(
+    sym: str,
+    code: str,
+    timeframe: str,
+    feature_dir: Path,
+    n_random_seeds: int = 10,
+    cost_bps_list: Tuple[float, ...] = (0.0, 1.5, 3.0, 5.0),
+    soft_prior_penalty: float = 0.15,
+    plateau_std_penalty: float = 0.25,
+) -> Optional[dict]:
+    """
+    V3.1 开发区消融与费率诊断引擎 (严格 [0 : dev_end]):
+      对比 soft_prior / hard_prior / open_all / anti_dir / 10组等规模随机，
+      并输出按期货交易日聚合的截面日收益序列以消除品种同涨同跌自由度虚胖。
+    """
+    ts_df = pd.read_csv(feature_dir / sym / timeframe / "ts_features.csv")
+    split_info = compute_dev_holdout_split(len(ts_df), timeframe, allow_short_history=False)
+    if not split_info["sufficient"]:
+        return None
+    dev_end = split_info["dev_end"]
+    min_train = split_info["min_train"]
+    min_val = split_info["min_val"]
+    min_test = split_info["min_test"]
+    nw_lags = split_info["nw_lags"]
+
+    df_dev = ts_df.iloc[:dev_end].reset_index(drop=True)
+    dt_dev = ts_df["datetime"].astype(str).to_numpy()[:dev_end]
+    o_dev = ts_df["open"].to_numpy(dtype=float)[:dev_end]
+    c_dev = ts_df["close"].to_numpy(dtype=float)[:dev_end]
+
+    train_end = max(min_train, int(dev_end * 0.40))
+    val_len = max(min_val, int(dev_end * 0.20))
+    step_test = max(min_test, int(dev_end * 0.15))
+    min_val_trades = min_val_trades_rule(val_len, timeframe)
+
+    arm_names = ["soft_prior", "hard_prior", "open_all", "anti_dir"] + [f"rand_{k}" for k in range(n_random_seeds)]
+    arm_eq_parts = {a: [] for a in arm_names}
+    arm_tr_parts = {a: [] for a in arm_names}
+    arm_fold_pnls = {a: [] for a in arm_names}
+    arm_fold_cands = {a: [] for a in arm_names}
+    fold_winners_cost = {"soft_prior": [], "open_all": []}
+
+    pos_cache = {}
+    dq_severe_any = False
+    dir_counts = {"trend": 0, "mr": 0, "neutral": 0}
+    final_ann_factor = 252.0
+    fold_id = 0
+
+    all_cands = [(s.name, d) for s in CURATED_STRATEGIES for d in DIRECTION_MODES]
+    trend_cands = [(s.name, d) for s in CURATED_STRATEGIES if s.behavior_type == "trend_like" for d in DIRECTION_MODES]
+    mr_cands = [(s.name, d) for s in CURATED_STRATEGIES if s.behavior_type == "mr_like" for d in DIRECTION_MODES]
+
+    while True:
+        val_start = train_end + PURGE_BARS
+        val_end = val_start + val_len
+        test_start = val_end + PURGE_BARS
+        if test_start + min_test > dev_end:
+            break
+        test_end = min(dev_end, test_start + step_test)
+        if dev_end - test_end < min_test:
+            test_end = dev_end
+        fold_id += 1
+
+        ann_factor = estimate_train_ann_factor(df_dev, train_end, timeframe)
+        final_ann_factor = round(ann_factor, 2)
+        dq_train = window_dq_check(df_dev.iloc[:train_end])
+        dq_val = window_dq_check(df_dev.iloc[val_start:val_end])
+        dq_test = window_dq_check(df_dev.iloc[test_start:test_end])
+        if dq_test["dq_severity"] == "Severe":
+            dq_severe_any = True
+
+        prof_tr = classify_train_behavior_and_anchor(df_dev, train_end, timeframe=timeframe)
+        train_dir = prof_tr["direction"]
+        dir_counts[train_dir] += 1
+        anchor = prof_tr["anchor"]
+
+        # Base score (without prior penalty) per (strat_name, dir_mode)
+        cand_best_base = {}
+        if dq_train["dq_severity"] != "Severe" and dq_val["dq_severity"] != "Severe":
+            for strat in CURATED_STRATEGIES:
+                variants = strat.get_param_variants(anchor)
+                raw_vars = [(pstr, get_cached_positions(strat, df_dev, p_dict, pos_cache)) for pstr, p_dict in variants]
+                for dmode in DIRECTION_MODES:
+                    v_sharpes, v_stats = [], []
+                    for pstr, pos_raw in raw_vars:
+                        pos_d = apply_direction_mode(pos_raw, dmode)
+                        pnl_v, sh_v, dd_v, ntr_v = eval_fast_1lot_metrics(
+                            pos_d, o_dev, c_dev, val_start, val_end, ann_factor, MULTIPLIER, COST_PER_SIDE
+                        )
+                        v_sharpes.append(sh_v if np.isfinite(sh_v) else -9.0)
+                        v_stats.append((pstr, pos_d, pnl_v, sh_v, dd_v, ntr_v))
+                    best_b = -1e9
+                    best_tup = None
+                    for pstr, pos_d, pnl_v, sh_v, dd_v, ntr_v in v_stats:
+                        sc = _score_val_candidate(
+                            v_sharpes, sh_v, pnl_v, dd_v, ntr_v, min_val_trades,
+                            plateau_std_penalty=plateau_std_penalty, require_nbr_median_pos=True, prior_adj=0.0,
+                        )
+                        if sc is not None and sc > best_b:
+                            best_b = sc
+                            best_tup = (sc, strat.behavior_type, f"{strat.name}@{dmode}", pstr, pos_d)
+                    if best_tup is not None:
+                        cand_best_base[(strat.name, dmode)] = best_tup
+
+        if train_dir == "trend":
+            hard_sub, anti_sub, exp_beh = trend_cands, mr_cands, "trend_like"
+        elif train_dir == "mr":
+            hard_sub, anti_sub, exp_beh = mr_cands, trend_cands, "mr_like"
+        else:
+            hard_sub, anti_sub, exp_beh = all_cands, all_cands, None
+
+        arm_sub = {"soft_prior": all_cands, "hard_prior": hard_sub, "open_all": all_cands, "anti_dir": anti_sub}
+        seed_base = int(hashlib.md5(f"v31_{sym}_{timeframe}_{fold_id}".encode("utf-8")).hexdigest()[:8], 16)
+        k_sub = len(hard_sub)
+        for rk in range(n_random_seeds):
+            if k_sub >= len(all_cands):
+                arm_sub[f"rand_{rk}"] = all_cands
+            else:
+                rng = np.random.default_rng(seed_base + rk * 1009)
+                idx_c = sorted(rng.choice(len(all_cands), size=k_sub, replace=False).tolist())
+                arm_sub[f"rand_{rk}"] = [all_cands[i] for i in idx_c]
+
+        sim_cache = {}
+        for arm in arm_names:
+            b_sc = -1e9
+            b_lbl, b_pstr, b_pos = "Cash_NoStrategy", "flat", np.zeros(dev_end, dtype=np.int8)
+            for key in arm_sub[arm]:
+                tup = cand_best_base.get(key)
+                if tup is None:
+                    continue
+                sc, beh, lbl, pstr, p_arr = tup
+                if arm == "soft_prior" and exp_beh is not None and beh != exp_beh:
+                    sc = sc - abs(soft_prior_penalty)
+                if sc > b_sc:
+                    b_sc, b_lbl, b_pstr, b_pos = sc, lbl, pstr, p_arr
+
+            skey = (b_lbl, b_pstr)
+            if skey not in sim_cache:
+                sim_cache[skey] = simulate_1lot_ledger(
+                    b_pos, dt_dev, o_dev, c_dev, test_start, test_end, ann_factor, INIT_CAPITAL, MULTIPLIER, COST_PER_SIDE, fold_id
+                )
+            eq_te, tr_te, sum_te = sim_cache[skey]
+            arm_eq_parts[arm].append(eq_te)
+            if len(tr_te) > 0:
+                arm_tr_parts[arm].append(tr_te)
+            arm_fold_pnls[arm].append(float(sum_te["total_pnl"]))
+            arm_fold_cands[arm].append(b_lbl)
+            if arm in fold_winners_cost:
+                fold_winners_cost[arm].append((fold_id, test_start, test_end, ann_factor, b_pos))
+
+        if test_end >= dev_end:
+            break
+        train_end += step_test
+
+    if dq_severe_any or fold_id == 0:
+        return {"品种名称": sym, "主连代码": code, "timeframe": timeframe, "is_clean_test": False}
+
+    arm_stats, daily_series = {}, {}
+    for arm in arm_names:
+        eq_df = pd.concat(arm_eq_parts[arm], ignore_index=True) if arm_eq_parts[arm] else pd.DataFrame()
+        tr_df = pd.concat(arm_tr_parts[arm], ignore_index=True) if arm_tr_parts[arm] else pd.DataFrame()
+        st = calc_bar_trade_stats(eq_df, tr_df, final_ann_factor, nw_lags)
+        st["pos_fold_ratio"] = float(np.mean(np.array(arm_fold_pnls[arm]) > 0)) if arm_fold_pnls[arm] else 0.0
+        st["cash_fold_ratio"] = float(np.mean([s == "Cash_NoStrategy" for s in arm_fold_cands[arm]]))
+        st["valid_pos"] = bool(np.isfinite(st["sharpe"]) and st["sharpe"] > 0 and st["pos_fold_ratio"] >= 0.5 and st["cash_fold_ratio"] < 1.0)
+        arm_stats[arm] = st
+        if arm in ("soft_prior", "hard_prior", "open_all", "anti_dir") and len(eq_df) > 0:
+            t_days = map_futures_trading_day(eq_df["datetime"])
+            daily_series[arm] = pd.Series(eq_df["bar_pnl"].to_numpy(dtype=float)).groupby(t_days).sum()
+
+    rand_sharpes = [arm_stats[f"rand_{k}"]["sharpe"] for k in range(n_random_seeds)]
+    rand_pnls = [arm_stats[f"rand_{k}"]["total_pnl"] for k in range(n_random_seeds)]
+    paired_row = {
+        "品种名称": sym, "主连代码": code, "timeframe": timeframe, "is_clean_test": True,
+        "n_folds": fold_id, "n_trend_folds": dir_counts["trend"], "n_mr_folds": dir_counts["mr"], "n_neutral_folds": dir_counts["neutral"],
+        "soft_sharpe": _sf(arm_stats["soft_prior"]["sharpe"]),
+        "soft_daily_sharpe": _sf(arm_stats["soft_prior"]["daily_sharpe"]),
+        "soft_calmar": _sf(arm_stats["soft_prior"]["calmar"]),
+        "soft_pnl": _sf(arm_stats["soft_prior"]["total_pnl"]),
+        "soft_cash_ratio": _sf(arm_stats["soft_prior"]["cash_fold_ratio"]),
+        "soft_valid_pos": arm_stats["soft_prior"]["valid_pos"],
+        "hard_sharpe": _sf(arm_stats["hard_prior"]["sharpe"]),
+        "hard_daily_sharpe": _sf(arm_stats["hard_prior"]["daily_sharpe"]),
+        "hard_pnl": _sf(arm_stats["hard_prior"]["total_pnl"]),
+        "hard_valid_pos": arm_stats["hard_prior"]["valid_pos"],
+        "open_sharpe": _sf(arm_stats["open_all"]["sharpe"]),
+        "open_daily_sharpe": _sf(arm_stats["open_all"]["daily_sharpe"]),
+        "open_pnl": _sf(arm_stats["open_all"]["total_pnl"]),
+        "open_valid_pos": arm_stats["open_all"]["valid_pos"],
+        "anti_sharpe": _sf(arm_stats["anti_dir"]["sharpe"]),
+        "anti_pnl": _sf(arm_stats["anti_dir"]["total_pnl"]),
+        "anti_valid_pos": arm_stats["anti_dir"]["valid_pos"],
+        "rand_mean_sharpe": float(np.mean(rand_sharpes)),
+        "rand_mean_pnl": float(np.mean(rand_pnls)),
+        "d_sharpe_soft_vs_hard": _sf(arm_stats["soft_prior"]["sharpe"] - arm_stats["hard_prior"]["sharpe"]),
+        "d_sharpe_soft_vs_open": _sf(arm_stats["soft_prior"]["sharpe"] - arm_stats["open_all"]["sharpe"]),
+        "d_sharpe_soft_vs_rand": _sf(arm_stats["soft_prior"]["sharpe"] - np.mean(rand_sharpes)),
+        "d_sharpe_soft_vs_anti": _sf(arm_stats["soft_prior"]["sharpe"] - arm_stats["anti_dir"]["sharpe"]),
+    }
+
+    wf_cost_rows = []
+    for bps in cost_bps_list:
+        c_rate = bps * 1e-4
+        for arm_c in ["soft_prior", "open_all"]:
+            eq_cp, tr_cp, fp_c = [], [], []
+            for fid, ts_i, te_i, af_i, p_arr in fold_winners_cost[arm_c]:
+                eq_c, tr_c, sum_c = simulate_1lot_ledger(p_arr, dt_dev, o_dev, c_dev, ts_i, te_i, af_i, INIT_CAPITAL, MULTIPLIER, c_rate, fid)
+                eq_cp.append(eq_c)
+                if len(tr_c) > 0:
+                    tr_cp.append(tr_c)
+                fp_c.append(float(sum_c["total_pnl"]))
+            eq_all_c = pd.concat(eq_cp, ignore_index=True)
+            tr_all_c = pd.concat(tr_cp, ignore_index=True) if tr_cp else pd.DataFrame()
+            st_c = calc_bar_trade_stats(eq_all_c, tr_all_c, final_ann_factor, nw_lags)
+            wf_cost_rows.append({
+                "品种名称": sym, "timeframe": timeframe, "arm": arm_c, "cost_bps_per_side": bps,
+                "total_pnl": _sf(st_c["total_pnl"]), "sharpe": _sf(st_c["sharpe"]),
+                "daily_sharpe": _sf(st_c["daily_sharpe"]), "calmar": _sf(st_c["calmar"]),
+                "max_dd_pct": _sf(st_c["max_dd_pct"]), "n_trades": int(st_c["n_trades"]),
+            })
+
+    return {
+        "is_clean_test": True,
+        "paired_row": paired_row,
+        "wf_cost_rows": wf_cost_rows,
+        "daily_series": daily_series,
     }

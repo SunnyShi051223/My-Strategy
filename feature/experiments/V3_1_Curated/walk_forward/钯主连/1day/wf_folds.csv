@@ -1,0 +1,2 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,99,102,157,160,222,neutral,-0.829,Clean,252.0,BBI_Rev@ShortOnly,BBI_Rev,ShortOnly,"(3,6,12,24)(def)","{""n1"": 3, ""n2"": 6, ""n3"": 12, ""n4"": 24}",4.3513,27.5

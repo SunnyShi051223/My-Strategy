@@ -1,0 +1,16 @@
+// ============================================================
+// 策略：MA_CROSS_REV@LONGONLY（纯状态型 · 日线组合负相关震荡对冲配角）
+// 适用周期：1day（沪铜主连）
+// 回测表现：近10年 SR +0.52 / Holdout SR +0.99；与CCI_REV@LS负相关(-0.37)
+// ============================================================
+N1:=5;
+N2:=10;
+
+MA1:MA(CLOSE,N1),COLORWHITE;
+MA2:MA(CLOSE,N2),COLORYELLOW;
+
+DIRV:IFELSE(BARPOS>=N2 && MA1<MA2,1,0),NODRAW;
+
+DIRV=1,BK;
+DIRV=0,SP;
+AUTOFILTER;

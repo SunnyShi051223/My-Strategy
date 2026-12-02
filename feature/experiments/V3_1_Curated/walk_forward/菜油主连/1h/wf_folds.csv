@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,6474,6479,9716,9721,12148,mr,-0.8592,Clean,1926.12,Donchian_Filtered_Rev@LongOnly,Donchian_Filtered_Rev,LongOnly,n=25+ER/BBW,"{""n"": 25}",2.0948,-556.0
+2,8901,8906,12143,12148,14575,mr,-0.8458,Clean,1857.06,OutsideBar@LS,OutsideBar,LS,default,{},1.3911,-442.0
+3,11328,11333,14570,14575,16185,mr,-0.8188,Clean,1821.11,RSI_Rev@ShortOnly,RSI_Rev,ShortOnly,"(6,14)(def)","{""n1"": 6, ""n2"": 14}",1.553,-1740.0

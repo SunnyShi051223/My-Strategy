@@ -1,0 +1,26 @@
+// ============================================================
+// 策略：SUPERTREND(14,3.5)@LONGONLY（纯状态型 · 小时线夏普第一）
+// 适用周期：1h（沪铜主连）
+// 回测表现(WT8 2002-2026)：净利 +639,318 | SR 0.60 | Holdout SR 0.80
+// ============================================================
+N:=14;
+M:=3.5;
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(REF(CLOSE,1)-HIGH)),ABS(REF(CLOSE,1)-LOW));
+ATR1:=MA(TRV,N);
+
+HL2:=(HIGH+LOW)/2;
+BU:=HL2+M*ATR1;
+BL:=HL2-M*ATR1;
+
+UB:=IF(ISNULL(REF(ATR1,1)),BU,IF(BU<REF(UB,1)||REF(CLOSE,1)>REF(UB,1),BU,REF(UB,1)));
+LB:=IF(ISNULL(REF(ATR1,1)),BL,IF(BL>REF(LB,1)||REF(CLOSE,1)<REF(LB,1),BL,REF(LB,1)));
+
+DIRV:IF(ISNULL(REF(ATR1,1)),1,
+     IF(REF(DIRV,1)=1,IF(CLOSE<LB,0,1),IF(CLOSE>UB,1,0))),NODRAW;
+
+ST:IF(DIRV=1,LB,UB),COLORMAGENTA,LINETHICK2;
+
+ISNULL(ATR1)=0 && DIRV=1,BK;
+ISNULL(ATR1)=0 && DIRV=0,SP;
+AUTOFILTER;

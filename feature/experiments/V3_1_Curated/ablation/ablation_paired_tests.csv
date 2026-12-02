@@ -1,0 +1,9 @@
+﻿timeframe,comparison,n_clean,mean_dSharpe,median_dSharpe,win_rate_soft,t_pval,wilcoxon_pval
+1day,Soft vs Hard,72,-0.0153,0.0,0.2222,0.7309,1.0
+1day,Soft vs OpenAll,72,-0.0457,0.0,0.0417,0.0757,0.0494
+1day,Soft vs RandEqual(10x),72,-0.0459,0.0,0.4028,0.1491,0.2769
+1day,Soft vs AntiPrior,72,-0.0077,0.0,0.2222,0.9055,0.5275
+1h,Soft vs Hard,72,-0.0723,0.0,0.2083,0.1017,0.1397
+1h,Soft vs OpenAll,72,-0.0034,0.0,0.0417,0.8176,0.8438
+1h,Soft vs RandEqual(10x),72,-0.0237,0.0,0.4028,0.3368,0.37
+1h,Soft vs AntiPrior,72,0.0888,0.0,0.3333,0.1803,0.2581

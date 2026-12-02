@@ -1,0 +1,2 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,1203,1208,1809,1814,3008,trend,0.9364,Clean,1632.43,PercentStepGrid@LS,PercentStepGrid,LS,step=1.0%,"{""n"": 25, ""step_pct"": 0.01, ""reset_steps"": 2.5}",3.0119,-238.0

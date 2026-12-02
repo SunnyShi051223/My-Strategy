@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,650,655,980,985,1229,trend,1.3235,Clean,252.0,SAR_EMA120_Rev@LongOnly,SAR_EMA120_Rev,LongOnly,"(0.02,0.2,120)(def)","{""af_step"": 0.02, ""af_max"": 0.2, ""ema_n"": 120}",1.5805,-792.0
+2,894,899,1224,1229,1473,trend,0.607,Clean,252.0,ADTM_Rev@ShortOnly,ADTM_Rev,ShortOnly,"(23,8)(def)","{""n"": 23, ""m"": 8}",1.5006,10.0
+3,1138,1143,1468,1473,1627,trend,0.5175,Clean,252.0,RSI_Rev@LS,RSI_Rev,LS,"(9,21)","{""n1"": 9, ""n2"": 21}",2.1994,-524.0

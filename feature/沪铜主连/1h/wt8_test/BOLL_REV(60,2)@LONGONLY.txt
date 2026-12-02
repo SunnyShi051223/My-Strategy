@@ -1,0 +1,21 @@
+// ============================================================
+// 策略：BOLL_REV(60,2)@LONGONLY（纯状态型 · 小时线净利/Calmar第一，回撤最低）
+// 适用周期：1h（沪铜主连）
+// 回测表现(WT8 2002-2026)：净利 +640,121 | SR 0.55 | Cal 0.27 | DD 19.69%
+// ============================================================
+N:=60;
+P:=2;
+
+MID:MA(CLOSE,N);
+STDD:=STD(CLOSE,N);
+TOP:MID+P*STDD,COLORRED;
+BOTTOM:MID-P*STDD,COLORGREEN;
+
+LC:=BARPOS>N && CLOSE>TOP;
+EC:=BARPOS>N && CLOSE<BOTTOM;
+
+DIRV:VALUEWHEN(LC||EC,IF(LC,1,0)),NODRAW;
+
+DIRV=1,BK;
+DIRV=0,SP;
+AUTOFILTER;

@@ -1,0 +1,2 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,138,141,218,221,308,neutral,-0.5832,Clean,252.0,SAR@LS,SAR,LS,"step=0.0216,max=0.203","{""af_step"": 0.0216, ""af_max"": 0.203}",2.2957,1513.0

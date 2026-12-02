@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,4461,4466,6696,6701,8374,trend,0.4984,Clean,1222.34,DMI@LongOnly,DMI,LongOnly,"(14,25)","{""n"": 14, ""adx_limit"": 25.0}",1.0303,2942.0
+2,6134,6139,8369,8374,10047,trend,0.4056,Clean,1219.51,Turtle@LS,Turtle,LS,"(20,10)(def)","{""n1"": 20, ""n2"": 10}",1.7334,-1916.0
+3,7807,7812,10042,10047,11154,neutral,0.1411,Clean,1214.94,OutsideBar_Rev@ShortOnly,OutsideBar_Rev,ShortOnly,default,{},1.9378,882.0

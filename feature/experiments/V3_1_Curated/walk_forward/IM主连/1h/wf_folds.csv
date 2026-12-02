@@ -1,0 +1,3 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,1755,1760,2637,2642,3300,neutral,0.0766,Clean,1222.82,KDJ@ShortOnly,KDJ,ShortOnly,"(14,3,3)","{""n"": 14, ""m1"": 3, ""m2"": 3}",2.3603,248.4
+2,2413,2418,3295,3300,4388,neutral,-0.0016,Clean,1212.17,AMA@LS,AMA,LS,"(14,2,30)","{""n_er"": 14, ""fast_n"": 2, ""slow_n"": 30}",3.0243,-1100.8

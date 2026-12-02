@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,5354,5359,8036,8041,10048,mr,-0.4601,Clean,1466.98,TRIX_Rev@LS,TRIX_Rev,LS,"(12,20)(def)","{""n"": 12, ""m"": 20}",1.9896,1.8
+2,7361,7366,10043,10048,12055,neutral,-0.1282,Clean,1463.42,WR@LS,WR,LS,"(21,-85,-15)","{""n"": 21, ""os_lvl"": -85.0, ""ob_lvl"": -15.0}",1.5497,2.57
+3,9368,9373,12050,12055,13385,neutral,-0.2229,Clean,1457.86,ZScore_Fixed3@ShortOnly,ZScore_Fixed3,ShortOnly,"w=19,ent=1.91,h=3","{""w"": 19, ""z_entry"": 1.91, ""z_exit"": 0.25, ""max_hold"": 10, ""hold_bars"": 3, ""max_er"": 0.35, ""atr_stop"": 2.5}",1.3713,0.01

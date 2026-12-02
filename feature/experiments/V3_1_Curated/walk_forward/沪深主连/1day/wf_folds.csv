@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,890,895,1340,1345,1679,mr,-1.4958,Clean,252.0,StochRSI@LongOnly,StochRSI,LongOnly,"(10,10,20-80)","{""rsi_n"": 10, ""stoch_n"": 10, ""k_smooth"": 3, ""low_th"": 20.0, ""high_th"": 80.0}",1.6878,31.8
+2,1224,1229,1674,1679,2013,neutral,-1.3449,Clean,252.0,RSI_Rev@ShortOnly,RSI_Rev,ShortOnly,"(6,14)(def)","{""n1"": 6, ""n2"": 14}",1.522,-182.8
+3,1558,1563,2008,2013,2227,mr,-1.5615,Clean,252.0,OutsideBar_Rev@ShortOnly,OutsideBar_Rev,ShortOnly,default,{},1.3802,-247.2

@@ -1,0 +1,2 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,99,102,157,160,222,neutral,-0.1681,Clean,252.0,KDJ_Rev@ShortOnly,KDJ_Rev,ShortOnly,"(9,3,3)(def)","{""n"": 9, ""m1"": 3, ""m2"": 3}",4.1097,47.25

@@ -1,0 +1,15 @@
+﻿timeframe,arm,n_trading_days,port_daily_sharpe,port_hac_t,port_hac_pval
+1day,soft_prior,1308,-0.4539,-1.215,0.2246
+1day,hard_prior,1308,-0.5413,-1.42,0.1559
+1day,open_all,1308,-0.7238,-1.918,0.0553
+1day,anti_dir,1308,-0.1966,-0.466,0.6409
+1day,DIFF_soft_minus_hard_prior,1308,0.2297,0.522,0.6014
+1day,DIFF_soft_minus_open_all,1308,0.4093,0.846,0.3978
+1day,DIFF_soft_minus_anti_dir,1308,-0.1052,-0.26,0.7946
+1h,soft_prior,1517,0.0442,0.121,0.9034
+1h,hard_prior,1517,0.026,0.073,0.9417
+1h,open_all,1517,0.0455,0.125,0.9004
+1h,anti_dir,1517,-0.0109,-0.03,0.9762
+1h,DIFF_soft_minus_hard_prior,1517,0.0416,0.105,0.9167
+1h,DIFF_soft_minus_open_all,1517,-0.0477,-0.101,0.9196
+1h,DIFF_soft_minus_anti_dir,1517,0.0377,0.109,0.9133

@@ -1,0 +1,4 @@
+﻿fold_id,train_end_idx,val_start_idx,val_end_idx,test_start_idx,test_end_idx,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,selected_params_json,val_sharpe,test_pnl
+1,3642,3647,5468,5473,6838,trend,0.4572,Clean,1215.9,DPO_Rev@LongOnly,DPO_Rev,LongOnly,"(26,14)","{""n"": 26, ""shift"": 14}",2.1901,1782.0
+2,5007,5012,6833,6838,8203,neutral,0.0297,Clean,1211.9,SAR_EMA120_Rev@LS,SAR_EMA120_Rev,LS,"(0.02,0.2,120)(def)","{""af_step"": 0.02, ""af_max"": 0.2, ""ema_n"": 120}",2.1654,-340.0
+3,6372,6377,8198,8203,9105,neutral,-0.0203,Clean,1213.41,BollingerGrid@ShortOnly,BollingerGrid,ShortOnly,"(20,1.5)(def)","{""n"": 20, ""z_ent"": 1.5, ""z_exit"": 0.0, ""z_stop"": 3.2}",1.6103,844.0
