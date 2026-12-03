@@ -1,0 +1,34 @@
+// ============================================================
+// 策略：DMI(14,20)@LS（纯状态机 · 焦煤主连 1day 冻结候选 2 / 低相关趋势互补）
+// 机制：SUM 口径 14 日 TR/DM 计算 PDI/MDI 与 14 日均线 ADX；ADX>20 且 PDI>MDI 做多，MDI>PDI 做空，否则空仓
+// Python 验证 (3bps 单边成本):
+//   Dev (2016-2025.03): SR=0.455 (H1=0.491 / H2=0.486) | Cal=0.326 | BE=61.27bps | 164笔
+//   One-Shot Holdout (2025.03-2026.10): SR=0.096 (LongOnly=0.268) | BE=11.59bps | 36笔
+//   组合价值：与 OutsideBar_Rev 日度收益相关系数仅 0.073(Holdout)~0.179(Dev)，双核互补
+// ============================================================
+N:=14;
+ADXLIM:=20;
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+HD:=HIGH-REF(HIGH,1);
+LD:=REF(LOW,1)-LOW;
+DMP:=IFELSE(HD>0 && HD>LD,HD,0);
+DMM:=IFELSE(LD>0 && LD>HD,LD,0);
+
+TRS:=SUM(TRV,N);
+DMPS:=SUM(DMP,N)*100;
+DMMS:=SUM(DMM,N)*100;
+
+PDI:IFELSE(TRS>0.000001,DMPS/TRS,0);
+MDI:IFELSE(TRS>0.000001,DMMS/TRS,0);
+DXV:=IFELSE(PDI+MDI>0.000001,ABS(MDI-PDI)*100/(PDI+MDI),0);
+ADXV:MA(DXV,N);
+
+VALID:=BARPOS>N*2 && ISNULL(ADXV)=0;
+DIRV:IFELSE(VALID && ADXV>ADXLIM && PDI>MDI,1,IFELSE(VALID && ADXV>ADXLIM && MDI>PDI,-1,0)),NODRAW;
+
+VALID && DIRV=1,BK;
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

@@ -1,0 +1,36 @@
+// ============================================================
+// 策略：ZSCORE_FIXED3(20,2) + VOLREGIME(14,120) + MA(60,240)@LongOnly（Round 2 修复版 · 焦煤 1h）
+// 修复目标：解决 Round 1 CSV 暴露的 2013-2015 熊市连续接飞刀亏损 (-7,664 元, SR=-3.47)
+// 机制：20h 对数 ZScore < -2.0 触发后持有 3 根 K 线，仅当高波动(NATR>=MEDIAN120) 且大尺度趋势向上(MA60>MA240)时做多
+// Python Dev 验证 (3bps 单边):
+//   焦煤 Dev SR: 0.710 -> 0.742 | BE: 14.49 -> 21.31bps | 交易次数减半 263->143 | beats_rand=95%
+//   焦煤 Dev H1(前半区): +0.165 -> +0.508 (H2=+0.949) | 姊妹焦炭 H1: -0.243 -> +0.390
+// ============================================================
+W:=20;
+ZENTRY:=2.0;
+HBARS:=3;
+NATRN:=14;
+MEDWIN:=120;
+MAFAST:=60;
+MASLOW:=240;
+
+LC:=LN(CLOSE);
+Z:(LC-MA(LC,W))/IFELSE(STD(LC,W)>0.00000001,STD(LC,W),1);
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+NATRV:MA(TRV,NATRN)/IFELSE(CLOSE>0.000001,CLOSE,1);
+NATRMED:MEDIAN(NATRV,MEDWIN);
+
+MAF:MA(CLOSE,MAFAST);
+MAS:MA(CLOSE,MASLOW);
+
+HOLD_CNT:=IF(BARPOS<=W+1 || ISNULL(Z),0,
+         IF(REF(HOLD_CNT,1)=0,IF(Z<-ZENTRY,1,0),
+         IF(REF(HOLD_CNT,1)>=HBARS,0,REF(HOLD_CNT,1)+1)));
+
+VALID:=BARPOS>MASLOW+NATRN && ISNULL(NATRMED)=0 && ISNULL(MAS)=0 && ISNULL(Z)=0;
+DIRV:IFELSE(VALID && HOLD_CNT>0 && NATRV>=NATRMED && MAF>MAS,1,0),NODRAW;
+
+VALID && DIRV=1,BK;
+VALID && DIRV=0,SP;
+AUTOFILTER;

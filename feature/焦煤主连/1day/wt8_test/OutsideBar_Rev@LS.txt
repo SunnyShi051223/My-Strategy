@@ -1,12 +1,18 @@
-// 策略：OutsideBar_Rev@LS（焦煤主连 Stage 1 基石 A）
-// 适用周期：1day；仅使用经典外包线反做条件，不含调参与未来数据。
-// WT8 纯状态锁存：相反形态触发反手，期间保持最近方向。
-
+// ============================================================
+// 策略：OutsideBar_Rev@LS（纯状态机 · 焦煤主连 1day 冻结候选 1）
+// 机制：外包阴线反手做多 (LC)，外包阳线反手做空 (SC)，状态锁存 DIRV
+// Python 验证 (3bps 单边成本):
+//   Dev (2016-2025.03): SR=0.678 | Cal=0.661 | BE=145.38bps | 96笔 | WR=57.3%
+//   One-Shot Holdout (2025.03-2026.10): SR=0.280 | Cal=0.209 | BE=79.38bps | 14笔 | WR=57.1%
+//   注意：姊妹品种焦炭主连未同步通过，需结合 WT8 全上市周期(2013+)再验证并按 LS/LongOnly 分拆追踪
+// ============================================================
 OUTSIDE:=HIGH>REF(HIGH,1) && LOW<REF(LOW,1);
-LC:=BARPOS>1 && OUTSIDE && CLOSE<OPEN;
-SC:=BARPOS>1 && OUTSIDE && CLOSE>OPEN;
+
+LC:=BARPOS>2 && OUTSIDE && CLOSE<OPEN;
+SC:=BARPOS>2 && OUTSIDE && CLOSE>OPEN;
+
 DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
 
-DIRV=1,BPK;
-DIRV=-1,SPK;
+BARPOS>2 && DIRV=1,BPK;
+BARPOS>2 && DIRV=-1,SPK;
 AUTOFILTER;

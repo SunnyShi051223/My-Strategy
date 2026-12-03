@@ -1,0 +1,75 @@
+{
+  "variety_name": "锰硅主连",
+  "created_at_utc": "2026-12-03T08:24:07.713649+00:00",
+  "timeframes": {
+    "1day": {
+      "stat_profile_dev": {
+        "timeframe": "1day",
+        "as_of_date": "2025-03-07 00:00:00+0800",
+        "dev_bars": 2227,
+        "holdout_start_idx": 2232,
+        "holdout_start_time_sealed": "2025-03-17 00:00:00+0800",
+        "ann_factor_dev": 252.0,
+        "avg_volume_dev": 136979.89,
+        "avg_close_oi_dev": 130332.91,
+        "zero_vol_ratio_dev": 0.0004,
+        "ret_mean_ann_dev": 0.0592,
+        "ret_std_ann_dev": 0.2819,
+        "hurst_dfa_dev": 0.5305,
+        "vr_5_dev": 1.0997,
+        "vr_20_dev": 1.3767,
+        "acf_1_dev": -0.0044,
+        "er_10_med_dev": 0.3253,
+        "er_20_med_dev": 0.227,
+        "wick_ratio_med_dev": 0.5749,
+        "spec_ratio_med_dev": 0.9258,
+        "overnight_var_ratio_dev": 0.2505,
+        "has_night_session_dev": null,
+        "corr_ret_doi_dev": 0.1057,
+        "corr_doi_next_ret_dev": 0.0226,
+        "corr_vol_absret_dev": 0.2702,
+        "evidence_contradictions": [
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout"
+      },
+      "behavior_response_file": "behavior_response_1day.csv",
+      "behavior_events_count": 13
+    },
+    "1h": {
+      "stat_profile_dev": {
+        "timeframe": "1h",
+        "as_of_date": "2025-03-13 13:00:00+0800",
+        "dev_bars": 11154,
+        "holdout_start_idx": 11159,
+        "holdout_start_time_sealed": "2025-03-14 14:00:00+0800",
+        "ann_factor_dev": 1214.25,
+        "avg_volume_dev": 27421.15,
+        "avg_close_oi_dev": 132268.4,
+        "zero_vol_ratio_dev": 0.0057,
+        "ret_mean_ann_dev": 0.0552,
+        "ret_std_ann_dev": 0.2741,
+        "hurst_dfa_dev": 0.5174,
+        "vr_5_dev": 1.009,
+        "vr_20_dev": 1.0831,
+        "acf_1_dev": -0.0078,
+        "er_10_med_dev": 0.323,
+        "er_20_med_dev": 0.2357,
+        "wick_ratio_med_dev": 0.5753,
+        "spec_ratio_med_dev": 0.1477,
+        "overnight_var_ratio_dev": 0.2556,
+        "has_night_session_dev": false,
+        "corr_ret_doi_dev": 0.0795,
+        "corr_doi_next_ret_dev": -0.0032,
+        "corr_vol_absret_dev": 0.3683,
+        "evidence_contradictions": [
+          "线性方差比接近随机游走，趋势或均值回归均需条件收益拆解而非盲猜",
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout"
+      },
+      "behavior_response_file": "behavior_response_1h.csv",
+      "behavior_events_count": 14
+    }
+  }
+}

@@ -1,0 +1,27 @@
+// ============================================================
+// 策略：OUTSIDEBAR_REV + OBV(20) GATE@LS（Round 2 State Gate 版 · 焦煤 1day）
+// 设计依据：Round 1 WT8 显示裸 OUTSIDEBAR_REV@LS 在 2013-2018 年多次震荡磨损；
+//           加入 OBV(20) State Gate（A 信号状态保留，允许 B 延迟确认入场，由 A 反向反转平仓）
+// Python Dev 验证 (3bps 单边):
+//   焦煤 H1(前半区) 由 -0.030 大幅修复至 +0.478 (H2=+0.776, 总 SR=0.638)
+//   姊妹焦炭 Dev 由 -0.077 翻正为 +0.070；交付 WT8 与裸版本同场检验 2013-2015 与 2016-2025 换月表现
+// ============================================================
+NOBV:=20;
+
+OUTSIDE:=HIGH>REF(HIGH,1) && LOW<REF(LOW,1);
+LC_A:=BARPOS>2 && OUTSIDE && CLOSE<OPEN;
+SC_A:=BARPOS>2 && OUTSIDE && CLOSE>OPEN;
+ST_A:VALUEWHEN(LC_A||SC_A,IFELSE(LC_A,1,-1)),NODRAW;
+
+OBVV:=SUM(IFELSE(CLOSE>REF(CLOSE,1),VOL,IFELSE(CLOSE<REF(CLOSE,1),-VOL,0)),0);
+MAOBVV:=MA(OBVV,NOBV);
+
+VALID:=BARPOS>NOBV+5 && ISNULL(MAOBVV)=0;
+LC_AB:=VALID && ST_A=1 && OBVV>MAOBVV;
+SC_AB:=VALID && ST_A=-1 && OBVV<MAOBVV;
+
+DIRV:VALUEWHEN(LC_AB||SC_AB,IFELSE(LC_AB,1,-1)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

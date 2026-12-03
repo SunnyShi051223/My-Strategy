@@ -1,0 +1,37 @@
+﻿timestamp_utc,variety_name,timeframe,stage,candidate_name,gate_mode,direction_mode,status,dev_sharpe,dev_calmar,alpha_vs_exp_hold,beats_rand_prob,reason
+2026-12-03T08:29:11.869938+00:00,焦煤主连,1day,Stage2_Base,ZScore_Fixed3,none,ShortOnly,rejected_stage2,0.328,0.211,942.8,,"be=49.03bps, H1=0.534, H2=0.262"
+2026-12-03T08:29:12.666068+00:00,焦煤主连,1day,Stage2_Base,Donchian_Filtered,none,ShortOnly,rejected_stage2,0.155,0.086,744.5,,"be=36.97bps, H1=-0.236, H2=0.323"
+2026-12-03T08:29:13.063477+00:00,焦煤主连,1day,Stage2_Base,OutsideBar_Rev,none,LS,kept_for_stage3,0.678,0.661,4437.4,,"be=145.38bps, H1=-0.03, H2=1.065"
+2026-12-03T08:29:13.338240+00:00,焦煤主连,1day,Stage2_Base,BOLL_Rev,none,LS,rejected_stage2,0.195,0.076,1318.2,,"be=103.62bps, H1=0.174, H2=0.222"
+2026-12-03T08:29:13.648748+00:00,焦煤主连,1day,Stage2_Base,DMI,none,LS,kept_for_stage3,0.455,0.326,2956.2,,"be=61.27bps, H1=0.491, H2=0.486"
+2026-12-03T08:29:15.335352+00:00,焦煤主连,1h,Stage2_Base,ZScore_Fixed3,none,LongOnly,kept_for_stage3,0.412,0.246,919.0,,"be=8.4bps, H1=-0.299, H2=0.784"
+2026-12-03T08:29:16.545236+00:00,焦煤主连,1h,Stage2_Base,BOLL_Rev,none,LongOnly,rejected_stage2,-0.182,-0.039,-991.5,,"be=-12.7bps, H1=-0.092, H2=-0.241"
+2026-12-03T08:29:17.821366+00:00,焦煤主连,1h,Stage2_Base,OutsideBar_Rev,none,LongOnly,rejected_stage2,0.117,0.023,603.3,,"be=8.07bps, H1=0.508, H2=-0.053"
+2026-12-03T08:29:19.152429+00:00,焦煤主连,1h,Stage2_Base,DKX,none,LS,rejected_stage2,0.314,0.132,2607.6,,"be=12.34bps, H1=-0.211, H2=0.589"
+2026-12-03T08:29:20.465645+00:00,焦煤主连,1h,Stage2_Base,MACD,none,LongOnly,rejected_stage2,0.184,0.067,1054.0,,"be=7.67bps, H1=-0.357, H2=0.443"
+2026-12-03T08:30:15.216950+00:00,焦煤主连,1day,Stage3_OutsideBar_Rev,OutsideBar_Rev+MA_Cross,state_gate,LS,rejected_stage3,0.522,0.369,2869.2,0.4,A_sr=0.678 | sis_A=-0.077->AB=-0.093 | H1=0.272 H2=0.689
+2026-12-03T08:30:16.983600+00:00,焦煤主连,1day,Stage3_OutsideBar_Rev,OutsideBar_Rev+ADTM,state_gate,LS,rejected_stage3,0.438,0.272,2633.8,0.0,A_sr=0.678 | sis_A=-0.077->AB=-0.029 | H1=0.219 H2=0.582
+2026-12-03T08:30:18.815621+00:00,焦煤主连,1day,Stage3_OutsideBar_Rev,OutsideBar_Rev+OBV,state_gate,LS,rejected_stage3,0.638,0.547,3721.7,0.55,A_sr=0.678 | sis_A=-0.077->AB=0.07 | H1=0.478 H2=0.776
+2026-12-03T08:30:20.667736+00:00,焦煤主连,1day,Stage3_OutsideBar_Rev,OutsideBar_Rev+ER20_Low,hard_and,LS,rejected_stage3,0.587,0.585,2902.7,0.6,A_sr=0.678 | sis_A=-0.077->AB=0.186 | H1=0.189 H2=0.83
+2026-12-03T08:30:22.885776+00:00,焦煤主连,1day,Stage3_DMI,DMI+MA_Cross,state_gate,LS,rejected_stage3,0.183,0.081,1024.8,0.0,A_sr=0.455 | sis_A=0.022->AB=-0.059 | H1=0.36 H2=0.122
+2026-12-03T08:30:24.807595+00:00,焦煤主连,1day,Stage3_DMI,DMI+ADTM,state_gate,LS,rejected_stage3,0.335,0.21,2003.7,0.05,A_sr=0.455 | sis_A=0.022->AB=0.115 | H1=0.335 H2=0.37
+2026-12-03T08:30:26.794577+00:00,焦煤主连,1day,Stage3_DMI,DMI+OBV,state_gate,LS,rejected_stage3,0.351,0.22,2077.6,0.2,A_sr=0.455 | sis_A=0.022->AB=0.085 | H1=0.48 H2=0.333
+2026-12-03T08:30:28.759327+00:00,焦煤主连,1day,Stage3_DMI,DMI+VolRegime,hard_and,LS,rejected_stage3,0.467,0.271,2364.9,0.9,A_sr=0.455 | sis_A=0.022->AB=0.085 | H1=0.35 H2=0.571
+2026-12-03T08:30:38.656514+00:00,焦煤主连,1h,Stage3_ZScore_Fixed3,ZScore_Fixed3+MA_Cross,state_gate,LongOnly,rejected_stage3,0.364,0.186,382.3,0.5,A_sr=0.412 | sis_A=0.538->AB=0.764 | H1=-0.112 H2=0.595
+2026-12-03T08:30:47.041293+00:00,焦煤主连,1h,Stage3_ZScore_Fixed3,ZScore_Fixed3+ADTM,state_gate,LongOnly,rejected_stage3,0.308,0.172,177.9,0.5,A_sr=0.412 | sis_A=0.538->AB=0.572 | H1=-0.064 H2=0.526
+2026-12-03T08:30:55.197135+00:00,焦煤主连,1h,Stage3_ZScore_Fixed3,ZScore_Fixed3+VolRegime,hard_and,LongOnly,rejected_stage3,0.71,0.427,877.4,1.0,A_sr=0.412 | sis_A=0.538->AB=0.477 | H1=0.165 H2=1.017
+2026-12-03T08:31:04.646997+00:00,焦煤主连,1h,Stage3_DKX,DKX+MA_Cross,state_gate,LS,rejected_stage3,0.313,0.136,1609.6,0.5,A_sr=0.314 | sis_A=0.639->AB=0.655 | H1=-0.136 H2=0.547
+2026-12-03T08:31:13.168442+00:00,焦煤主连,1h,Stage3_DKX,DKX+ADTM,state_gate,LS,rejected_stage3,0.288,0.114,1787.9,0.25,A_sr=0.314 | sis_A=0.639->AB=0.674 | H1=-0.131 H2=0.511
+2026-12-03T08:31:22.192365+00:00,焦煤主连,1h,Stage3_DKX,DKX+VolRegime,state_gate,LS,rejected_stage3,-0.038,-0.012,-199.7,0.1,A_sr=0.314 | sis_A=0.639->AB=0.329 | H1=-0.742 H2=0.269
+2026-12-03T08:32:56.703788+00:00,焦煤主连,1day,Stage4_Holdout_Once,OutsideBar_Rev@LS,none,LS,frozen_passed,0.678,0.661,4345.2,,ONE_SHOT_HOLDOUT sr=0.28 cal=0.209 trades=14 be=79.38bps
+2026-12-03T08:32:56.882295+00:00,焦煤主连,1day,Stage4_Holdout_Once,DMI@LS,none,LS,frozen_failed_or_weak,0.455,0.326,2810.8,,ONE_SHOT_HOLDOUT sr=0.096 cal=0.054 trades=36 be=11.59bps
+2026-12-03T08:32:57.159204+00:00,焦煤主连,1day,Stage4_Holdout_Once,DMI+VolRegime@LS,VolRegime,LS,frozen_failed_or_weak,0.467,0.271,2364.9,,ONE_SHOT_HOLDOUT sr=-0.583 cal=-0.313 trades=21 be=-59.54bps
+2026-12-03T08:32:58.309404+00:00,焦煤主连,1h,Stage4_Holdout_Once,ZScore_Fixed3+VolRegime(hard)@LongOnly,VolRegime,LongOnly,frozen_failed_or_weak,0.71,0.427,877.4,,ONE_SHOT_HOLDOUT sr=-0.511 cal=-0.331 trades=41 be=-2.27bps
+2026-12-03T08:32:58.737461+00:00,焦煤主连,1h,Stage4_Holdout_Once,ZScore_Fixed3+VolRegime(state)@LongOnly,VolRegime,LongOnly,frozen_failed_or_weak,0.63,0.395,808.9,,ONE_SHOT_HOLDOUT sr=-0.737 cal=-0.404 trades=40 be=-4.93bps
+2026-12-03T09:00:59.598261+00:00,焦煤主连,1h,Round2_WT8_Fix,"ZScore_Fixed3+VolRegime+MA(60,240)",hard_and,LongOnly,exported_for_wt8_r2,0.742,0.388,811.1,0.95,"Fix 2013-2015 bear bleed; BE 14.49->21.31bps, H1 +0.165->+0.508"
+2026-12-03T09:00:59.614527+00:00,焦煤主连,1h,Round2_WT8_Fix,"DKX(20,10)_BPK_Fixed",none,LS,exported_for_wt8_r2,0.314,0.132,,,Fix BK/SK AUTOFILTER lockup in R1 WT8 CSV
+2026-12-03T09:00:59.644691+00:00,焦煤主连,1h,Round2_WT8_Opt,"DKX(60,20)",none,LS,exported_for_wt8_r2,0.292,0.158,,,"Large scale 1h trend: trades 732->298, BE 12.34->24.29bps"
+2026-12-03T09:14:02.605273+00:00,焦煤主连,1day,Stage4_WT8_Final,OUTSIDEBAR_REV@LS,none,LS,wt8_holdout_pass,0.7216,,,,WT8_13Y full_net=293305.08 full_sr=0.6757 full_dd=10.9% | ONE_SHOT_HOLDOUT net=21019.32 sr=0.4384 cal=0.4476
+2026-12-03T09:14:02.859072+00:00,焦煤主连,1day,Stage4_WT8_Final,"DMI(14,20)@LS",none,LS,wt8_holdout_weak_or_fail,0.5448,,,,WT8_13Y full_net=200382.58 full_sr=0.4867 full_dd=24.02% | ONE_SHOT_HOLDOUT net=-6424.43 sr=-0.1456 cal=-0.0988
+2026-12-03T09:14:03.754956+00:00,焦煤主连,1h,Stage4_WT8_Final,"DKX(20,10)@LS",none,LS,wt8_holdout_pass,0.4403,,,,WT8_13Y full_net=229278.6 full_sr=0.5117 full_dd=17.28% | ONE_SHOT_HOLDOUT net=54820.86 sr=1.106 cal=2.0615
+2026-12-03T09:14:04.160181+00:00,焦煤主连,1h,Stage4_WT8_Final,"ZSCORE+VR+MA(60,240)@LongOnly",VR+MA,LongOnly,wt8_holdout_weak_or_fail,0.565,,,,WT8_13Y full_net=34866.48 full_sr=0.4737 full_dd=2.04% | ONE_SHOT_HOLDOUT net=-2357.26 sr=-0.6976 cal=-0.4344

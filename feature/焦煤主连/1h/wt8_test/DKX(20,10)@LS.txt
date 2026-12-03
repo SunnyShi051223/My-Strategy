@@ -1,0 +1,23 @@
+// ============================================================
+// 策略：DKX(20,10)@LS（Round 2 反手修复版 · 焦煤 1h）
+// 修复目标：Round 1 使用 BK/SK 在 AUTOFILTER 下无法直接多空反手，导致 13 年仅靠换月全清交易 35 笔；
+//           改为全程 BPK/SPK 反手模式，严格匹配 DKX 无空仓状态机并消除死锁
+// Python Dev 验证 (3bps 单边):
+//   焦煤 Dev SR=0.314 | BE=12.34bps | 732笔 (H1=-0.211 / H2=+0.589) | 姊妹焦炭 Dev SR=0.639
+// ============================================================
+WLEN:=20;
+MLEN:=10;
+
+MID:=(3*CLOSE+LOW+OPEN+HIGH)/6;
+DKXV:EMA2(MID,WLEN);
+MADKXV:MA(DKXV,MLEN);
+
+VALID:=BARPOS>WLEN+MLEN+5 && ISNULL(DKXV)=0 && ISNULL(MADKXV)=0;
+LC:=VALID && DKXV>MADKXV;
+SC:=VALID && DKXV<MADKXV;
+
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

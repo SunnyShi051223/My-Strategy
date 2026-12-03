@@ -22,7 +22,15 @@
    - 对比 `Dev OOS` 与 `Holdout` 的一致性：如果某策略开发期好但 Holdout 大亏，不得推荐为首选，必须在 `avoid_strategies` 与 `risk_warnings` 中点出过拟合风险；反之如果 Holdout 偶然很高但开发期长期为负，也要提示样本偶然性。
 5. **抗摩擦与流动性校验**：
    - 关注 `dev_be_bps` / `hold_last_be_bps`（盈亏平衡单边费率 bps）与 `dev_avg_volume`（均成交量）。若 `be_bps < 6 bps`，必须注明“仅适合低手续费/极低滑点账户”。
-6. **输出格式**：严格输出以下 Schema 的单个合法 JSON 对象。
+6. **证据约束推理与统计防误读红线（核心）**：
+   - **`hurst_rs > 0.5` 不可孤立定性趋势**：必须同步核对 `hurst_dfa`（是否接近 `0.50`）、`vr_5 / vr_20` 及其 `p` 值（是否 `< 0.05`）、`acf_1` 与 `er_20_mean`。若多项指标互相矛盾，必须在 `evidence_audit.contradicting_evidence` 中指明“方向序列依赖证据较弱或分裂”，并将 `hypothesis_confidence` 降级为 `weak` 或 `moderate`。
+   - **`dev20_adf_p` 极显著不代表可交易均值回归**：对价格偏离滚动均线做 ADF 检验时，滚窗去趋势本身即可制造平稳性（即使底层接近随机游走），严禁仅凭 `dev20_adf_p` 接近 `0` 就认定适合均值回归。
+   - **`arch_lm5_p` 显著仅证明波动率聚集**：主要说明条件方差存在依赖，**不等于价格方向可预测**。
+   - **`ret_mean_ann > 0`（正历史漂移）不等于长期仅做多**：历史漂移是样本期 Beta，不保证未来持续。
+   - **`corr_vol_absret > 0` 不等于 OBV 预测涨跌**：同期成交量与绝对收益相关主要反映量波同步，方向预测须查看 `corr_doi_next_ret` 及条件收益检验。
+   - **`overnight_var_ratio` 较高时不可武断“规避夜盘”**：须在后续条件收益检验中区分跳空延续还是跳空回补与隔夜尾部风险。
+   - 若输入包含 `sop_stage1_dev_dossier`（严格截止开发期 `dev_end` 的无泄漏统计与 7 类事件条件收益响应），优先以此区分真实条件优势与假性统计信号。
+7. **输出格式**：严格输出以下 Schema 的单个合法 JSON 对象。
 
 ---
 
@@ -42,6 +50,18 @@
     "trend_vs_mean_reversion": "对比日线与小时线的hurst_dfa、vr_5/vr_20、er_20_mean、runs_z解释持续性与回归特征",
     "volatility_and_session": "结合vol_yz_ann、overnight_var_ratio、night_open_gap_share、wick_ratio_med说明波动、跳空与毛刺结构",
     "oi_and_volume_behavior": "结合spec_ratio_med、corr_ret_doi、corr_doi_next_ret、corr_vol_absret说明量仓博弈特性"
+  },
+  "evidence_audit": {
+    "supporting_evidence": [
+      "列出支持主要性格或方向倾向的统计/回测数值证据"
+    ],
+    "contradicting_evidence": [
+      "列出不支持或削弱该判断的反证/中性指标与数值（如 hurst_dfa≈0.50、vr_5/vr_20 p>0.05、acf_1≈0、未通过条件收益检验等）"
+    ],
+    "hypothesis_confidence": "weak | moderate | strong",
+    "key_uncertainty_notes": [
+      "明确写出尚需条件收益检验或受样本/滚动去趋势伪平稳限制的不确定性边界"
+    ]
   },
   "timeframe_profiles": {
     "1day": {

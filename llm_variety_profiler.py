@@ -254,12 +254,36 @@ def build_variety_payload(
             "v31_category_breakdown": _summarize_categories_eval(sym, tf, exp_dir),
         }
 
-    return {
+    payload = {
         "variety_name": sym,
         "main_contract": code,
         "book_tracking": book_info,
         "timeframes": tf_data,
     }
+    dossier_path = exp_dir / "sop_workspace" / sym / "dev_dossier.json"
+    if dossier_path.exists():
+        try:
+            d = json.loads(dossier_path.read_text(encoding="utf-8"))
+            sop_tfs = {}
+            for tf in ("1day", "1h"):
+                tf_entry = d.get("timeframes", {}).get(tf)
+                if not isinstance(tf_entry, dict):
+                    continue
+                beh_records = None
+                beh_name = tf_entry.get("behavior_response_file")
+                if beh_name:
+                    beh_csv = dossier_path.parent / beh_name
+                    if beh_csv.exists():
+                        beh_records = pd.read_csv(beh_csv).to_dict(orient="records")
+                sop_tfs[tf] = {
+                    "stat_profile_dev": tf_entry.get("stat_profile_dev"),
+                    "behavior_response": beh_records,
+                }
+            if sop_tfs:
+                payload["sop_stage1_dev_dossier"] = {"timeframes": sop_tfs}
+        except Exception:
+            pass
+    return payload
 
 
 def build_user_prompt(payload: dict) -> str:
@@ -336,6 +360,13 @@ def validate_portrait_schema(obj: dict) -> dict:
     for req_adv in ("priority_tier", "best_timeframe", "action_summary_for_book", "risk_warnings"):
         if req_adv not in adv:
             raise ValueError(f"Missing overall_action_advice.{req_adv}")
+    if "evidence_audit" in obj and obj["evidence_audit"] is not None:
+        ea = obj["evidence_audit"]
+        if not isinstance(ea, dict):
+            raise ValueError("evidence_audit must be an object")
+        for req_ea in ("supporting_evidence", "contradicting_evidence", "hypothesis_confidence", "key_uncertainty_notes"):
+            if req_ea not in ea:
+                raise ValueError(f"Missing evidence_audit.{req_ea}")
     return obj
 
 
@@ -472,6 +503,18 @@ def render_variety_markdown(p: dict) -> str:
     ])
     for rw in adv.get("risk_warnings", []):
         lines.append(f"- **风险提示**：{rw}")
+    ea = p.get("evidence_audit")
+    if isinstance(ea, dict):
+        lines.extend([
+            "",
+            f"## 四、证据约束审计（假设置信度：`{ea.get('hypothesis_confidence', 'unknown')}`）",
+        ])
+        for item in ea.get("supporting_evidence", []):
+            lines.append(f"- **支持证据**：{item}")
+        for item in ea.get("contradicting_evidence", []):
+            lines.append(f"- **反证 / 中性边界**：{item}")
+        for item in ea.get("key_uncertainty_notes", []):
+            lines.append(f"- **不确定性说明**：{item}")
     return "\n".join(lines) + "\n"
 
 

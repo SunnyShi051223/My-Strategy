@@ -19,7 +19,7 @@ flowchart TD
     S1 --> AI["4. AI 定量画像与四大类适配建档<br/>llm_variety_profiler.py + variety_portrait_prompt.md"]
     BC --> AI
     AI --> CARDS["ai_portraits/cards/{P1,P2,P3}/<品种>.md<br/>88 品种画像卡与四大类策略优先级"]
-    CARDS --> SOP["5. 下一步：单品种定制与实盘装配<br/>见 单品种策略研究方法流_SOP.md (WT8 换月 + GATE共振 + 多空归因)"]
+    CARDS --> SOP["5. 下一步：单品种防泄漏深度定制与实盘装配<br/>sop_toolkit.py + sop/SOP_Core.md (Dev-only档案 · 研究预算 · GATE对照 · WT8逐日MTM)"]
 ```
 
 ### 各模块职责与信息边界
@@ -29,9 +29,9 @@ flowchart TD
    * **冻结 `strategy_spec`**：记录完整 `strategy_id`、`dir_mode`（`LS / LongOnly / ShortOnly`）、参数字典与 `train_end_idx`，Holdout 严格反序列化执行并禁止静默退回默认参数。
    * **交易日与口径修复**：`1h` 夜盘（`>=20:00`）统一归入下一交易日聚合；Step C 均价、成交量与 `be_bps` 仅基于开发期 `[0:dev_end]` 计算，并在高评级门槛中直接写入流动性条件。
 3. **AI 品种画像与四大类策略适配（[llm_variety_profiler.py](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/llm_variety_profiler.py)）**：
-   * 在不引入额外外部数据的前提下，将各品种双周期 `stat_profile.json`、`V3_1_Curated` 四大类（`trend / mean_reversion / breakout / volume_combo`）表现、Holdout 实测与台账状态喂给大模型，按严格 JSON Schema 生成结构化画像与可读卡片，并自动按 `P0/P1/P2/P3` 优先级归档。
-4. **单品种深度定制规范（[单品种策略研究方法流_SOP.md](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/%E5%8D%95%E5%93%81%E7%A7%8D%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95%E6%B5%81_SOP.md)）**：
-   * 针对选出的 `P1` 重点品种，按 5 阶段 SOP（Python 基线定位 → 纯状态型 WT8 30 年换月复测 → `A+B` GATE 共振升级 → 多空双腿归因 → 跨时代/多策略相关性装配）推进实盘定制。
+   * 在不引入额外外部数据的前提下，将各品种双周期 `stat_profile.json`（及可选的 `sop_workspace/<品种>/dev_dossier.json`）、`V3_1_Curated` 四大类表现、Holdout 实测与台账状态喂给大模型，按严格 JSON Schema（含证据约束审计 `evidence_audit` 与统计防误读红线）生成画像与卡片，并自动按 `P0/P1/P2/P3` 归档。
+4. **单品种防泄漏深度定制 SOP（[单品种策略研究方法流_SOP.md](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/%E5%8D%95%E5%93%81%E7%A7%8D%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95%E6%B5%81_SOP.md) + [sop_toolkit.py](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/sop_toolkit.py)）**：
+   * 拆分为通用方法规范 [sop/SOP_Core.md](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/sop/SOP_Core.md)、可复用模板 [sop/Single_Variety_SOP_Template.md](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/sop/Single_Variety_SOP_Template.md) 与沪铜/焦煤案例（[Case_Study_SHFE_CU.md](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/sop/Case_Study_SHFE_CU.md) / [Case_Study_DCE_JM.md](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/sop/Case_Study_DCE_JM.md)）；约定 **`1day` 与 `1h` 双周期均须输出纯状态 WT8 `.txt` 源码**，支持用户回传 WT8 信号明细 CSV 后以 `evaluate_wt8_csv_by_eras()` 在不泄漏 Holdout 下分时代逐日盯市迭代。
 
 ---
 
@@ -54,18 +54,25 @@ flowchart TD
 ```text
 My Strategy/
 ├── Readme.md                          # 本文档：项目总览、流程规范与目录导航
-├── 单品种策略研究方法流_SOP.md        # 下一阶段：单品种定制与 WT8 长周期五步法 SOP
+├── 单品种策略研究方法流_SOP.md        # 下一阶段：单品种定制统一入口与 5 阶段 Agent Handover 提示词
+├── sop/
+│   ├── SOP_Core.md                    # 通用防泄漏 5 阶段研究方法规范 (四级隔离/研究预算/MTM/GATE)
+│   ├── Single_Variety_SOP_Template.md # 单品种定制可复用五步范式与作战清单
+│   ├── Case_Study_SHFE_CU.md          # 沪铜 30 年实证案例汇编 (含路径索引与避坑提示)
+│   └── Case_Study_DCE_JM.md           # 焦煤防泄漏 5 阶段定制全流程实战与双核 WT8 沉淀
 ├── 择时指标库.md                      # 指标原理与策略注册清单说明
 ├── 期货88品种实盘与策略分类.md        # 已实盘 / 待实盘 / 待回测个人追踪台账
 ├── research_engine.py                 # 核心回测引擎 (WF / 账本 / 消融 / 交易日对齐 / Holdout)
+├── sop_toolkit.py                     # 单品种 SOP 工具箱 (Dev档案/GATE同暴露对照/WT8逐日MTM/预算台账)
 ├── llm_variety_profiler.py            # AI 品种画像与四大类适配批量生成脚本 (支持 P0~P3 分目录)
 ├── notebook.ipynb                     # 研究开发笔记本
 ├── prompts/
-│   └── variety_portrait_prompt.md     # AI 品种画像提示词规范与输出 JSON Schema
+│   └── variety_portrait_prompt.md     # AI 品种画像提示词规范 (含防误读红线与 evidence_audit Schema)
 ├── data/                              # 88 品种原始行情 ({1day,1hour}.csv) 与 future_list.csv
 ├── strategy/                          # 92 个模块化择时策略 (trend / mean_reversion / breakout / volume_combo)
 ├── tests/
-│   └── test_research_engine.py        # 因果性、非零成本账本、隔离性、strategy_spec 与交易日单测
+│   ├── test_research_engine.py        # 因果性、非零成本账本、隔离性、strategy_spec 与交易日单测
+│   └── test_sop_toolkit.py            # Dev-only防泄漏、GATE对照、WT8逐日MTM、预算与画像兼容单测
 └── feature/
     ├── latest.json                    # 指向当前权威实验 (experiments/V3_1_Curated/manifest.json)
     ├── data_quality_report.csv        # 全市场数据质量审计
@@ -85,6 +92,7 @@ My Strategy/
     │       ├── ablation/              # Stage B: 5 组消融、交易日截面检验、成本阶梯及总图
     │       ├── behavior/              # Stage C: 信号前向衰减与含流动性门控分级表
     │       ├── holdout/               # Stage D: Holdout 全市场明细、按分级/方向汇总与验收总图
+    │       ├── sop_workspace/         # 单品种定制研究档案 (dev_dossier.json / behavior_response_*.csv / research_trials.csv)
     │       └── ai_portraits/          # 88 品种 AI 画像最终档案
     │           ├── ai_variety_portraits.csv   # 88 品种四大类评分、大致策略与卡片路径总表
     │           ├── ALL_VARIETIES_PORTRAIT.md  # 全市场画像手册汇总
@@ -97,11 +105,16 @@ My Strategy/
 
 ## 四、常用命令速查
 
-1. **运行全套自动化单测**（策略因果性、非零成本账本一致性、V3.1 隔离与 `strategy_spec` 校验）：
+1. **运行全套自动化单测**（策略引擎 + SOP 防泄漏与工具箱）：
    ```powershell
    D:\Anaconda3\envs\TqSDK\python.exe tests/test_research_engine.py
+   D:\Anaconda3\envs\TqSDK\python.exe tests/test_sop_toolkit.py
    ```
-2. **重跑或增量生成 AI 品种画像卡**（自动按 `P0/P1/P2/P3` 归档，支持断点续跑）：
+2. **生成单个重点品种的 Stage 1 Dev-only 行为研究档案**：
+   ```powershell
+   D:\Anaconda3\envs\TqSDK\python.exe -c "import sop_toolkit as st; st.build_dev_stage1_dossier('烧碱主连')"
+   ```
+3. **重跑或增量生成 AI 品种画像卡**（自动按 `P0/P1/P2/P3` 归档，支持断点续跑）：
    ```powershell
    $env:OPENAI_BASE_URL = "https://your-api-endpoint/v1"
    $env:OPENAI_API_KEY  = "your-api-key"

@@ -1,0 +1,75 @@
+{
+  "variety_name": "烧碱主连",
+  "created_at_utc": "2026-12-03T08:24:07.274850+00:00",
+  "timeframes": {
+    "1day": {
+      "stat_profile_dev": {
+        "timeframe": "1day",
+        "as_of_date": "2026-04-23 00:00:00+0800",
+        "dev_bars": 627,
+        "holdout_start_idx": 632,
+        "holdout_start_time_sealed": "2026-05-06 00:00:00+0800",
+        "ann_factor_dev": 252.0,
+        "avg_volume_dev": 284299.14,
+        "avg_close_oi_dev": 108043.7,
+        "zero_vol_ratio_dev": 0.0,
+        "ret_mean_ann_dev": -0.1236,
+        "ret_std_ann_dev": 0.2989,
+        "hurst_dfa_dev": 0.5558,
+        "vr_5_dev": 1.0116,
+        "vr_20_dev": 1.2453,
+        "acf_1_dev": -0.0532,
+        "er_10_med_dev": 0.3202,
+        "er_20_med_dev": 0.248,
+        "wick_ratio_med_dev": 0.5574,
+        "spec_ratio_med_dev": 2.1519,
+        "overnight_var_ratio_dev": 0.2759,
+        "has_night_session_dev": null,
+        "corr_ret_doi_dev": 0.0218,
+        "corr_doi_next_ret_dev": 0.0125,
+        "corr_vol_absret_dev": 0.237,
+        "evidence_contradictions": [
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout"
+      },
+      "behavior_response_file": "behavior_response_1day.csv",
+      "behavior_events_count": 12
+    },
+    "1h": {
+      "stat_profile_dev": {
+        "timeframe": "1h",
+        "as_of_date": "2026-05-13 22:00:00+0800",
+        "dev_bars": 4430,
+        "holdout_start_idx": 4435,
+        "holdout_start_time_sealed": "2026-05-14 21:00:00+0800",
+        "ann_factor_dev": 1665.45,
+        "avg_volume_dev": 41324.7,
+        "avg_close_oi_dev": 111880.68,
+        "zero_vol_ratio_dev": 0.0,
+        "ret_mean_ann_dev": -0.1453,
+        "ret_std_ann_dev": 0.3019,
+        "hurst_dfa_dev": 0.507,
+        "vr_5_dev": 0.9667,
+        "vr_20_dev": 0.8984,
+        "acf_1_dev": -0.012,
+        "er_10_med_dev": 0.3077,
+        "er_20_med_dev": 0.2263,
+        "wick_ratio_med_dev": 0.5833,
+        "spec_ratio_med_dev": 0.2666,
+        "overnight_var_ratio_dev": 0.2793,
+        "has_night_session_dev": true,
+        "corr_ret_doi_dev": -0.0117,
+        "corr_doi_next_ret_dev": -0.0172,
+        "corr_vol_absret_dev": 0.403,
+        "evidence_contradictions": [
+          "存在明显历史年化漂移，但 DFA 接近随机游走，需拆解 Alpha 与漂移 Beta",
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout"
+      },
+      "behavior_response_file": "behavior_response_1h.csv",
+      "behavior_events_count": 13
+    }
+  }
+}

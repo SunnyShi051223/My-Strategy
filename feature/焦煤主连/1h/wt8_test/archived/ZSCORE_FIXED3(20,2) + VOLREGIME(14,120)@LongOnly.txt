@@ -1,0 +1,32 @@
+// ============================================================
+// 策略：ZSCORE_FIXED3(20,2) + VOLREGIME(14,120)@LongOnly（纯状态机 · 焦煤 1h 均值回归探索版）
+// 适用周期：1h（焦煤主连，仅做多低吸，高波动阈值 Hard AND 门控）
+// 机制：20小时对数收盘价 ZScore < -2.0 触发后固定持有 3 根 K 线，同时要求 14小时均幅(NATR) >= 120小时中位数以屏蔽死鱼盘摩擦磨损
+// 已知 Python 验证 (3bps 单边):
+//   Dev (2016-2025.02): SR=0.710 (H1=+0.165 / H2=+1.017) | BE=14.49bps | 263笔 | beats_rand=100%
+//   Holdout (2025.02-2026.10): SR=-0.511 (比无门控裸ZScore -1.757 少亏约81%, 仍受2025+牛市切换冲击)
+// 迭代定位：待 WT8 全上市周期 (2013-2026 含真实换月) 跑完并回传信号明细 CSV 后，校验早年与真实滑点下表现再定去留或二次迭代
+// ============================================================
+W:=20;
+ZENTRY:=2.0;
+HBARS:=3;
+NATRN:=14;
+MEDWIN:=120;
+
+LC:=LN(CLOSE);
+Z:(LC-MA(LC,W))/IFELSE(STD(LC,W)>0.00000001,STD(LC,W),1);
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+NATRV:MA(TRV,NATRN)/IFELSE(CLOSE>0.000001,CLOSE,1);
+NATRMED:MEDIAN(NATRV,MEDWIN);
+
+HOLD_CNT:=IF(BARPOS<=W+1 || ISNULL(Z),0,
+         IF(REF(HOLD_CNT,1)=0,IF(Z<-ZENTRY,1,0),
+         IF(REF(HOLD_CNT,1)>=HBARS,0,REF(HOLD_CNT,1)+1)));
+
+VALID:=BARPOS>MEDWIN+NATRN && ISNULL(NATRMED)=0 && ISNULL(Z)=0;
+DIRV:IFELSE(VALID && HOLD_CNT>0 && NATRV>=NATRMED,1,0),NODRAW;
+
+VALID && DIRV=1,BK;
+VALID && DIRV=0,SP;
+AUTOFILTER;

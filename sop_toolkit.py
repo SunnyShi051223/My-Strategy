@@ -1,0 +1,755 @@
+# -*- coding: utf-8 -*-
+"""
+单品种定制策略 SOP 工具箱 (配合 sop/SOP_Core.md 使用):
+  1. Dev-only 画像与前置行为响应 (build_dev_stage1_dossier): 严格封存 Holdout
+  2. GATE 四种结构与同暴露随机对照 / Alpha-Beta 拆解 (evaluate_gate_with_exposure_control)
+  3. WT8 信号明细 CSV 解析与逐日盯市权益重建 (reconstruct_wt8_daily_mtm)
+  4. 研究预算检查与全量试验台账 (log_research_trial / check_research_budget)
+"""
+from __future__ import annotations
+
+import csv
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+
+from research_engine import (
+    INIT_CAPITAL,
+    PURGE_BARS,
+    _hurst_dfa,
+    _sf,
+    _vr_val,
+    calc_bar_trade_stats,
+    compute_dev_holdout_split,
+    estimate_train_ann_factor,
+    map_futures_trading_day,
+    simulate_1lot_ledger,
+)
+
+WORKDIR = Path(__file__).resolve().parent
+FEATURE_DIR = WORKDIR / "feature"
+SOP_WORKSPACE_DIR = FEATURE_DIR / "experiments" / "V3_1_Curated" / "sop_workspace"
+
+DEFAULT_BUDGET = {
+    "max_base_per_tf": 5,
+    "max_filters_per_base": 5,
+    "max_rounds": 3,
+    "max_frozen_per_tf": 3,
+}
+
+
+def _safe_corr(a: np.ndarray, b: np.ndarray) -> Optional[float]:
+    m = np.isfinite(a) & np.isfinite(b)
+    if np.sum(m) < 20:
+        return None
+    sa, sb = np.std(a[m]), np.std(b[m])
+    if sa <= 1e-12 or sb <= 1e-12:
+        return 0.0
+    return round(float(np.corrcoef(a[m], b[m])[0, 1]), 4)
+
+
+def compute_dev_stat_profile(ts_df: pd.DataFrame, dev_end: int, timeframe: str, holdout_start: int) -> dict:
+    """严格仅基于 [0 : dev_end] 计算品种开发期统计画像与冲突提示，禁止读取 Holdout。"""
+    df = ts_df.iloc[:dev_end].copy()
+    ann_factor = estimate_train_ann_factor(df, len(df), timeframe)
+    c = df["close"].to_numpy(dtype=float)
+    r = df["log_ret"].dropna().to_numpy(dtype=float) if "log_ret" in df.columns else np.diff(np.log(np.maximum(c, 1e-8)))
+
+    ret_mean_ann = float(np.mean(r) * ann_factor) if len(r) > 10 else 0.0
+    ret_std_ann = float(np.std(r, ddof=1) * np.sqrt(ann_factor)) if len(r) > 10 else 0.0
+    dfa = _hurst_dfa(r)
+    vr5 = _vr_val(r, 5)
+    vr20 = _vr_val(r, 20)
+    acf1 = _safe_corr(r[:-1], r[1:]) if len(r) > 25 else None
+
+    er10 = float(df["er_10"].median()) if "er_10" in df.columns and df["er_10"].notna().any() else None
+    er20 = float(df["er_20"].median()) if "er_20" in df.columns and df["er_20"].notna().any() else None
+    wick_med = float(df["wick_ratio"].median()) if "wick_ratio" in df.columns and df["wick_ratio"].notna().any() else None
+    spec_med = float(df["spec_ratio"].median()) if "spec_ratio" in df.columns and df["spec_ratio"].notna().any() else None
+
+    ov_ratio = None
+    if "overnight_ret" in df.columns and "intraday_ret" in df.columns:
+        ov_v = float(np.var(df["overnight_ret"].dropna())) if df["overnight_ret"].notna().sum() > 10 else 0.0
+        in_v = float(np.var(df["intraday_ret"].dropna())) if df["intraday_ret"].notna().sum() > 10 else 0.0
+        ov_ratio = round(ov_v / max(ov_v + in_v, 1e-12), 4)
+
+    doi = df["delta_oi"].to_numpy(dtype=float) if "delta_oi" in df.columns else np.full(len(df), np.nan)
+    lr_full = df["log_ret"].to_numpy(dtype=float) if "log_ret" in df.columns else np.concatenate(([np.nan], np.diff(np.log(np.maximum(c, 1e-8)))))
+    vol = df["volume"].to_numpy(dtype=float)
+    corr_ret_doi = _safe_corr(lr_full, doi)
+    corr_doi_next = _safe_corr(doi[:-1], lr_full[1:]) if len(df) > 25 else None
+    corr_vol_absr = _safe_corr(vol, np.abs(lr_full))
+
+    dt_idx = pd.DatetimeIndex(pd.to_datetime(df["datetime"]))
+    has_night = bool((dt_idx.hour >= 20).any()) if timeframe == "1h" else None
+
+    contradictions = []
+    if dfa is not None and np.isfinite(dfa) and abs(dfa - 0.50) < 0.04 and abs(ret_mean_ann) > 0.08:
+        contradictions.append("存在明显历史年化漂移，但 DFA 接近随机游走，需拆解 Alpha 与漂移 Beta")
+    if vr5 is not None and np.isfinite(vr5) and 0.94 <= vr5 <= 1.06 and vr20 is not None and np.isfinite(vr20) and 0.90 <= vr20 <= 1.10:
+        contradictions.append("线性方差比接近随机游走，趋势或均值回归均需条件收益拆解而非盲猜")
+    if corr_doi_next is not None and abs(corr_doi_next) < 0.03:
+        contradictions.append("持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号")
+
+    return {
+        "timeframe": timeframe,
+        "as_of_date": str(df["datetime"].iloc[-1]),
+        "dev_bars": int(dev_end),
+        "holdout_start_idx": int(holdout_start),
+        "holdout_start_time_sealed": str(ts_df["datetime"].iloc[holdout_start]) if 0 <= holdout_start < len(ts_df) else None,
+        "ann_factor_dev": round(float(ann_factor), 2),
+        "avg_volume_dev": round(float(np.mean(vol)), 2),
+        "avg_close_oi_dev": round(float(df["close_oi"].mean()), 2) if "close_oi" in df.columns else None,
+        "zero_vol_ratio_dev": round(float((vol == 0).mean()), 4),
+        "ret_mean_ann_dev": round(ret_mean_ann, 4),
+        "ret_std_ann_dev": round(ret_std_ann, 4),
+        "hurst_dfa_dev": round(float(dfa), 4) if dfa is not None and np.isfinite(dfa) else None,
+        "vr_5_dev": round(float(vr5), 4) if vr5 is not None and np.isfinite(vr5) else None,
+        "vr_20_dev": round(float(vr20), 4) if vr20 is not None and np.isfinite(vr20) else None,
+        "acf_1_dev": acf1,
+        "er_10_med_dev": round(er10, 4) if er10 is not None else None,
+        "er_20_med_dev": round(er20, 4) if er20 is not None else None,
+        "wick_ratio_med_dev": round(wick_med, 4) if wick_med is not None else None,
+        "spec_ratio_med_dev": round(spec_med, 4) if spec_med is not None else None,
+        "overnight_var_ratio_dev": ov_ratio,
+        "has_night_session_dev": has_night,
+        "corr_ret_doi_dev": corr_ret_doi,
+        "corr_doi_next_ret_dev": corr_doi_next,
+        "corr_vol_absret_dev": corr_vol_absr,
+        "evidence_contradictions": contradictions,
+    }
+
+
+def compute_dev_behavior_response(
+    ts_df: pd.DataFrame, dev_end: int, timeframe: str, horizons: Tuple[int, ...] = (1, 5, 10, 20)
+) -> pd.DataFrame:
+    """
+    严格仅在开发期 [0 : dev_end] 内统计各类市场行为/形态发生后的条件前向收益 (bps, 次根开盘入场)。
+    """
+    df = ts_df.iloc[:dev_end].reset_index(drop=True)
+    n = len(df)
+    max_h = max(horizons)
+    if n < 60 + max_h:
+        return pd.DataFrame()
+
+    o = df["open"].to_numpy(dtype=float)
+    h = df["high"].to_numpy(dtype=float)
+    l = df["low"].to_numpy(dtype=float)
+    c = df["close"].to_numpy(dtype=float)
+    v = df["volume"].to_numpy(dtype=float)
+    cs = pd.Series(c, dtype=float)
+    hs = pd.Series(h, dtype=float)
+    ls = pd.Series(l, dtype=float)
+    vs = pd.Series(v, dtype=float)
+
+    h_prev = np.concatenate(([np.nan], h[:-1]))
+    l_prev = np.concatenate(([np.nan], l[:-1]))
+    outside = (h > h_prev) & (l < l_prev)
+
+    hi20_prev = hs.rolling(20, min_periods=20).max().shift(1).to_numpy(dtype=float)
+    lo20_prev = ls.rolling(20, min_periods=20).min().shift(1).to_numpy(dtype=float)
+    ma20 = cs.rolling(20, min_periods=20).mean()
+    sd20 = cs.rolling(20, min_periods=20).std(ddof=1).replace(0, np.nan)
+    z20 = ((cs - ma20) / sd20).to_numpy(dtype=float)
+    v_ma20 = vs.rolling(20, min_periods=20).mean().shift(1).to_numpy(dtype=float)
+
+    er20 = df["er_20"].to_numpy(dtype=float) if "er_20" in df.columns else np.full(n, np.nan)
+    natr14 = df["natr_14"].to_numpy(dtype=float) if "natr_14" in df.columns else np.full(n, np.nan)
+    ov_ret = df["overnight_ret"].to_numpy(dtype=float) if "overnight_ret" in df.columns else np.full(n, np.nan)
+    oi_chg = df["oi_chg_pct"].to_numpy(dtype=float) if "oi_chg_pct" in df.columns else np.full(n, np.nan)
+    oi_q80 = pd.Series(oi_chg).rolling(120, min_periods=30).quantile(0.80).shift(1).to_numpy(dtype=float)
+
+    triggers: List[Tuple[str, np.ndarray, int]] = [
+        ("OutsideBar_Bull(+1)", outside & (c > o), 1),
+        ("OutsideBar_Bear(-1)", outside & (c < o), -1),
+        ("OutsideBar_Bull_HighER(+1)", outside & (c > o) & (er20 >= 0.25), 1),
+        ("OutsideBar_Bull_LowER(+1)", outside & (c > o) & (er20 < 0.25), 1),
+        ("Breakout20_High(+1)", c > hi20_prev, 1),
+        ("Breakout20_Low(-1)", c < lo20_prev, -1),
+        ("ZScore20_High_Revert(-1)", z20 > 2.0, -1),
+        ("ZScore20_Low_Revert(+1)", z20 < -2.0, 1),
+        ("VolSpike2x_Up(+1)", (v > 2.0 * v_ma20) & (c > o), 1),
+        ("VolSpike2x_Down(-1)", (v > 2.0 * v_ma20) & (c < o), -1),
+        ("OISurge_Up(+1)", (oi_chg > oi_q80) & (c > o), 1),
+        ("OISurge_Down(-1)", (oi_chg > oi_q80) & (c < o), -1),
+        ("GapUp_Cont(+1)", ov_ret > 1.5 * natr14, 1),
+        ("GapDown_Cont(-1)", ov_ret < -1.5 * natr14, -1),
+    ]
+
+    rows = []
+    valid_slice = slice(30, n - max_h)
+    for bname, mask, sig in triggers:
+        idxs = np.where(mask[valid_slice])[0] + 30
+        if len(idxs) < 8:
+            continue
+        entry = o[idxs + 1]
+        ok = np.isfinite(entry) & (entry > 0)
+        idxs, entry = idxs[ok], entry[ok]
+        if len(idxs) < 8:
+            continue
+
+        row = {"timeframe": timeframe, "behavior_event": bname, "eval_dir": sig, "n_events": int(len(idxs))}
+        for hz in horizons:
+            ex = c[idxs + hz]
+            ret_bps = sig * (ex - entry) / entry * 10000.0
+            row[f"mean_bps_h{hz}"] = round(float(np.mean(ret_bps)), 2)
+            row[f"hit_h{hz}"] = round(float(np.mean(ret_bps > 0)), 4)
+        # h=10 MFE/MAE ratio
+        if 10 in horizons:
+            mfes, maes = [], []
+            for ti, ep in zip(idxs, entry):
+                hi_w = np.max(h[ti + 1 : ti + 11])
+                lo_w = np.min(l[ti + 1 : ti + 11])
+                if sig > 0:
+                    mfes.append((hi_w - ep) / ep * 10000.0)
+                    maes.append((ep - lo_w) / ep * 10000.0)
+                else:
+                    mfes.append((ep - lo_w) / ep * 10000.0)
+                    maes.append((hi_w - ep) / ep * 10000.0)
+            row["mfe_mae_h10"] = round(float(np.mean(mfes) / max(np.mean(maes), 1e-6)), 3)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def build_dev_stage1_dossier(
+    sym: str, feature_dir: Path = FEATURE_DIR, out_root: Path = SOP_WORKSPACE_DIR
+) -> dict:
+    """生成严格仅含开发期数据的 Stage 1 档案 (dev_dossier.json + behavior_response_{1day,1h}.csv)。"""
+    var_out = out_root / sym
+    var_out.mkdir(parents=True, exist_ok=True)
+    dossier = {"variety_name": sym, "created_at_utc": datetime.now(timezone.utc).isoformat(), "timeframes": {}}
+
+    for tf in ("1day", "1h"):
+        ts_path = feature_dir / sym / tf / "ts_features.csv"
+        if not ts_path.exists():
+            continue
+        ts_df = pd.read_csv(ts_path)
+        split = compute_dev_holdout_split(len(ts_df), tf, allow_short_history=True)
+        if not split["sufficient"]:
+            dossier["timeframes"][tf] = {"data_tier": split["data_tier"], "sufficient": False}
+            continue
+        dev_end = int(split["dev_end"])
+        prof = compute_dev_stat_profile(ts_df, dev_end, tf, int(split["holdout_start"]))
+        prof["data_tier"] = split["data_tier"]
+        beh_df = compute_dev_behavior_response(ts_df, dev_end, tf)
+        beh_path = var_out / f"behavior_response_{tf}.csv"
+        beh_df.to_csv(beh_path, index=False, encoding="utf-8-sig")
+        dossier["timeframes"][tf] = {
+            "stat_profile_dev": prof,
+            "behavior_response_file": str(beh_path.name),
+            "behavior_events_count": int(len(beh_df)),
+        }
+
+    dos_path = var_out / "dev_dossier.json"
+    dos_path.write_text(json.dumps(dossier, ensure_ascii=False, indent=2), encoding="utf-8")
+    return dossier
+
+
+def apply_gate_structure(
+    pos_a: np.ndarray,
+    cond_long_b: np.ndarray,
+    cond_short_b: Optional[np.ndarray] = None,
+    mode: str = "state_gate",
+) -> np.ndarray:
+    """
+    统一实现 4 种 GATE 组合语义 (绝无未来函数):
+      - state_gate: A 持仓状态期间允许 B 延迟触发入场，平仓由 A 单独控制
+      - event_gate: 仅当 A 刚开仓当日/当前 Bar 检查 B，错过即放弃本次信号
+      - hard_and:   A 与 B 必须同时成立才持仓 (B 失效即提前平仓)
+      - dual_latch: 双向同向共振切换并锁存至反向共振 (要求提供 cond_short_b)
+    """
+    n = len(pos_a)
+    pa = np.asarray(pos_a, dtype=np.int8)
+    bl = np.asarray(cond_long_b, dtype=bool)
+    bs = np.asarray(cond_short_b, dtype=bool) if cond_short_b is not None else np.zeros(n, dtype=bool)
+    out = np.zeros(n, dtype=np.int8)
+
+    if mode == "hard_and":
+        out[(pa == 1) & bl] = 1
+        out[(pa == -1) & bs] = -1
+        return out
+
+    cur = 0
+    for i in range(n):
+        a_i = int(pa[i])
+        a_prev = int(pa[i - 1]) if i > 0 else 0
+        if mode == "state_gate":
+            if cur == 1 and a_i != 1:
+                cur = 0
+            elif cur == -1 and a_i != -1:
+                cur = 0
+            if cur == 0:
+                if a_i == 1 and bl[i]:
+                    cur = 1
+                elif a_i == -1 and bs[i]:
+                    cur = -1
+        elif mode == "event_gate":
+            if cur == 1 and a_i != 1:
+                cur = 0
+            elif cur == -1 and a_i != -1:
+                cur = 0
+            if cur == 0:
+                if a_i == 1 and a_prev != 1 and bl[i]:
+                    cur = 1
+                elif a_i == -1 and a_prev != -1 and bs[i]:
+                    cur = -1
+        elif mode == "dual_latch":
+            lc = (a_i == 1) and bl[i]
+            sc = (a_i == -1) and bs[i]
+            if lc and not sc:
+                cur = 1
+            elif sc and not lc:
+                cur = -1
+        else:
+            raise ValueError(f"Unknown gate mode: {mode}")
+        out[i] = cur
+    return out
+
+
+def _eval_weighted_exposure_series(
+    pos_series: np.ndarray, o_arr: np.ndarray, c_arr: np.ndarray, start_idx: int, end_idx: int, ann_factor: float
+) -> dict:
+    """计算固定暴露基线 (如 Exposure-Matched Hold E[s]) 的收益与 Sharpe，用于分离 Beta 与择时 Alpha。"""
+    n_seg = end_idx - start_idx - 1
+    if n_seg < 2:
+        return {"total_pnl": 0.0, "sharpe": 0.0}
+    pnl = np.zeros(n_seg, dtype=float)
+    for k in range(n_seg):
+        t = start_idx + k
+        p_prev = float(pos_series[t - 1]) if k > 0 else 0.0
+        p_cur = float(pos_series[t])
+        pnl[k] = p_prev * (o_arr[t + 1] - c_arr[t]) + p_cur * (c_arr[t + 1] - o_arr[t + 1])
+    sd = float(np.std(pnl, ddof=1))
+    sr = float((np.mean(pnl) / sd) * np.sqrt(ann_factor)) if sd > 1e-12 else 0.0
+    return {"total_pnl": float(np.sum(pnl)), "sharpe": sr}
+
+
+def evaluate_gate_with_exposure_control(
+    pos_a: np.ndarray,
+    cond_long_b: np.ndarray,
+    ts_df: pd.DataFrame,
+    start_idx: int,
+    end_idx: int,
+    ann_factor: float,
+    cond_short_b: Optional[np.ndarray] = None,
+    gate_mode: str = "state_gate",
+    cost_per_side: float = 0.0,
+    n_rand: int = 20,
+    seed: int = 42,
+) -> dict:
+    """
+    定量检验 A+B 门控是否提供真实择时 Alpha:
+      - 对比 Base A、A+B、Buy&Hold、Sell&Hold、Exposure-Matched Hold (剥离方向 Beta)
+      - 对比 Exposure-Matched Random Gate (匹配 A+B 在 A 内的开仓激活率与平均持仓长度)
+      - 诊断平均延迟入场步数与 A 反转后的延迟平仓盈亏
+    """
+    pos_ab = apply_gate_structure(pos_a, cond_long_b, cond_short_b, mode=gate_mode)
+    dt_s = ts_df["datetime"].astype(str).to_numpy()
+    o_arr = ts_df["open"].to_numpy(dtype=float)
+    c_arr = ts_df["close"].to_numpy(dtype=float)
+    nw_lags = 5 if ann_factor < 400 else 8
+
+    def _run_one(p_arr):
+        eq, tr, sm = simulate_1lot_ledger(p_arr, dt_s, o_arr, c_arr, start_idx, end_idx, ann_factor, INIT_CAPITAL, 1.0, cost_per_side, 0)
+        st = calc_bar_trade_stats(eq, tr, ann_factor, nw_lags)
+        return st, eq
+
+    st_a, eq_a = _run_one(pos_a)
+    st_ab, eq_ab = _run_one(pos_ab)
+    st_bh, _ = _run_one(np.ones(len(ts_df), dtype=np.int8))
+    st_sh, _ = _run_one(-np.ones(len(ts_df), dtype=np.int8))
+
+    # 剥离净方向暴露 Beta: 常数暴露 = mean(pos_ab[start:end])
+    signed_exp = float(np.mean(pos_ab[start_idx : end_idx - 1]))
+    exp_hold = _eval_weighted_exposure_series(np.full(len(ts_df), signed_exp), o_arr, c_arr, start_idx, end_idx, ann_factor)
+
+    # 门控延迟诊断
+    pa_w = pos_a[start_idx : end_idx - 1]
+    pab_w = pos_ab[start_idx : end_idx - 1]
+    delay_hold_mask = (pab_w != 0) & (pa_w != pab_w)
+    bars_after_a_flip = int(np.sum(delay_hold_mask))
+    pnl_during_delay = float(np.sum(eq_ab["bar_pnl"].to_numpy()[delay_hold_mask])) if len(eq_ab) == len(delay_hold_mask) else 0.0
+
+    # Exposure-Matched Random Gate: 随机保留与 A+B 近似相同比例的 A 交易分段
+    rng = np.random.default_rng(seed)
+    a_seg = pos_a[start_idx : end_idx - 1]
+    ab_seg = pos_ab[start_idx : end_idx - 1]
+    target_keep = float(np.sum(ab_seg != 0) / max(np.sum(a_seg != 0), 1))
+
+    # 识别 A 在窗口内的连续同向波段
+    runs = []
+    cur_s, cur_start = 0, 0
+    for idx_k, s_val in enumerate(pos_a):
+        sv = int(s_val)
+        if sv != cur_s:
+            if cur_s != 0:
+                runs.append((cur_start, idx_k, cur_s))
+            cur_s, cur_start = sv, idx_k
+    if cur_s != 0:
+        runs.append((cur_start, len(pos_a), cur_s))
+
+    rand_sharpes, rand_pnls, rand_dds = [], [], []
+    for _ in range(n_rand):
+        p_rnd = np.zeros(len(pos_a), dtype=np.int8)
+        for rs, re_i, sv in runs:
+            if rng.random() <= target_keep:
+                p_rnd[rs:re_i] = sv
+        st_r, _ = _run_one(p_rnd)
+        rand_sharpes.append(_sf(st_r["sharpe"]))
+        rand_pnls.append(_sf(st_r["total_pnl"]))
+        rand_dds.append(_sf(st_r["max_dd_pct"]))
+
+    valid_r_sr = [x for x in rand_sharpes if np.isfinite(x)]
+    mean_r_sr = float(np.mean(valid_r_sr)) if valid_r_sr else np.nan
+    beats_rand_prob = float(np.mean([st_ab["sharpe"] > x for x in valid_r_sr])) if valid_r_sr and np.isfinite(st_ab["sharpe"]) else np.nan
+
+    return {
+        "gate_mode": gate_mode,
+        "base_a": {"sharpe": _sf(st_a["sharpe"]), "calmar": _sf(st_a["calmar"]), "total_pnl": _sf(st_a["total_pnl"]), "max_dd_pct": _sf(st_a["max_dd_pct"]), "active_ratio": _sf(st_a["active_ratio"]), "n_trades": int(st_a["n_trades"])},
+        "gated_ab": {"sharpe": _sf(st_ab["sharpe"]), "calmar": _sf(st_ab["calmar"]), "total_pnl": _sf(st_ab["total_pnl"]), "max_dd_pct": _sf(st_ab["max_dd_pct"]), "active_ratio": _sf(st_ab["active_ratio"]), "n_trades": int(st_ab["n_trades"])},
+        "benchmarks": {
+            "buy_and_hold_sharpe": _sf(st_bh["sharpe"]),
+            "sell_and_hold_sharpe": _sf(st_sh["sharpe"]),
+            "mean_signed_exposure": round(signed_exp, 4),
+            "exposure_matched_hold_pnl": round(exp_hold["total_pnl"], 2),
+            "exposure_matched_hold_sharpe": round(exp_hold["sharpe"], 4),
+            "timing_alpha_pnl_vs_exp_hold": round(_sf(st_ab["total_pnl"]) - exp_hold["total_pnl"], 2),
+        },
+        "random_gate_control": {
+            "n_rand": n_rand,
+            "target_keep_ratio": round(target_keep, 3),
+            "rand_mean_sharpe": round(mean_r_sr, 4) if np.isfinite(mean_r_sr) else None,
+            "rand_mean_pnl": round(float(np.nanmean(rand_pnls)), 2),
+            "rand_mean_max_dd_pct": round(float(np.nanmean(rand_dds)), 5),
+            "ab_beats_rand_prob": round(beats_rand_prob, 3) if np.isfinite(beats_rand_prob) else None,
+        },
+        "gate_diagnostics": {
+            "bars_held_after_a_flip": bars_after_a_flip,
+            "pnl_during_a_flip_delay": round(pnl_during_delay, 2),
+        },
+    }
+
+
+def _parse_wt8_signal_rows(wt8_csv_path: Path) -> pd.DataFrame:
+    """兼容 GB18030/GBK/UTF-8 及 WT8 `手数(平,开)` 内置逗号错位问题。"""
+    raw_bytes = wt8_csv_path.read_bytes()
+    text = None
+    for enc in ("utf-8-sig", "gb18030", "gbk"):
+        try:
+            text = raw_bytes.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    if text is None:
+        text = raw_bytes.decode("gb18030", errors="replace")
+
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    rows_raw = list(csv.reader(lines))
+    header = [h.strip() for h in rows_raw[0]]
+    idx_map = {h: i for i, h in enumerate(header)}
+
+    def _find_col(cands: Tuple[str, ...]) -> Optional[int]:
+        for c_name in cands:
+            for k, v in idx_map.items():
+                if c_name in k:
+                    return v
+        return None
+
+    i_time = _find_col(("时间", "日期", "datetime"))
+    i_sig = _find_col(("信号",))
+    i_side = _find_col(("买卖", "方向"))
+    i_oc = _find_col(("平开",))
+    i_px = _find_col(("成交价", "价格", "price"))
+    i_lots = _find_col(("手数",))
+    i_fee = _find_col(("手续费", "fee"))
+    i_pnl = _find_col(("平仓盈亏",))
+    assert i_time is not None and i_px is not None and (i_sig is not None or i_oc is not None), f"WT8 CSV 缺少必要列: {header}"
+
+    parsed = []
+    for raw in rows_raw[1:]:
+        if len(raw) < len(header):
+            continue
+        # 若因未加引号导致 `手数(平,开)` 多出一列 (例如 ...,0,1,...), 自动对 i_lots 后索引补齐偏移
+        extra = len(raw) - len(header)
+        def _val(idx: Optional[int]) -> str:
+            if idx is None:
+                return ""
+            adj = idx + extra if (i_lots is not None and idx > i_lots and extra > 0) else idx
+            return raw[adj].strip() if 0 <= adj < len(raw) else ""
+
+        dt_str = _val(i_time)
+        sig_parts = [x for x in (_val(i_sig), _val(i_side), _val(i_oc)) if x]
+        sig_str = " ".join(sig_parts)
+        if not sig_str:
+            continue
+        px_str = _val(i_px).replace(",", "")
+        fee_str = _val(i_fee).replace(",", "") if i_fee is not None else "0"
+        pnl_str = _val(i_pnl).replace(",", "") if i_pnl is not None else ""
+        lots_str = _val(i_lots)
+        if extra > 0 and i_lots is not None:
+            lots_str = ",".join(raw[i_lots : i_lots + 1 + extra]).strip()
+        try:
+            dt_val = pd.to_datetime(dt_str)
+            px_val = float(px_str)
+            fee_val = float(fee_str) if fee_str and fee_str != "---" else 0.0
+            realized_pnl = float(pnl_str) if pnl_str and pnl_str != "---" else np.nan
+        except (ValueError, TypeError):
+            continue
+        parsed.append({
+            "datetime": dt_val,
+            "signal": sig_str,
+            "price": px_val,
+            "lots": lots_str,
+            "fee": fee_val,
+            "wt8_realized_pnl": realized_pnl,
+        })
+    if not parsed:
+        return pd.DataFrame(columns=["datetime", "signal", "price", "lots", "fee", "wt8_realized_pnl"])
+    df_out = pd.DataFrame(parsed).sort_values("datetime").reset_index(drop=True)
+    return df_out
+
+
+def _target_pos_after_wt8_signal(cur_pos: int, sig: str) -> int:
+    s = sig.strip()
+    if "全清" in s or "强平" in s:
+        return 0
+    if "反手" in s or "BPK" in s or "SPK" in s or "平开" in s:
+        if "卖" in s or "空" in s or "SPK" in s:
+            return -1
+        if "买" in s or "多" in s or "BPK" in s:
+            return 1
+    if "开多" in s or "买开" in s or "BK" in s or ("买" in s and "开" in s):
+        return 1
+    if "开空" in s or "卖开" in s or "SK" in s or ("卖" in s and "开" in s):
+        return -1
+    if "平多" in s or "卖平" in s or "SP" in s or "平空" in s or "买平" in s or "BP" in s or "平" in s:
+        return 0
+    return cur_pos
+
+
+def reconstruct_wt8_daily_mtm(
+    wt8_csv_path: Path,
+    daily_ohlc: pd.DataFrame | Path,
+    multiplier: float = 5.0,
+    init_capital: float = INIT_CAPITAL,
+) -> dict:
+    """
+    结合 WT8 信号成交明细与日线收盘价重建逐交易日盯市权益 (Daily MTM)，
+    暴露持仓期未实现浮亏与真实最大回撤。
+    """
+    sig_df = _parse_wt8_signal_rows(Path(wt8_csv_path))
+    ohlc = pd.read_csv(daily_ohlc) if isinstance(daily_ohlc, (str, Path)) else daily_ohlc.copy()
+    ohlc_dt = pd.DatetimeIndex(pd.to_datetime(ohlc["datetime"]))
+    if ohlc_dt.tz is not None:
+        ohlc_dt = ohlc_dt.tz_localize(None)
+    ohlc["trade_date"] = ohlc_dt.normalize()
+    ohlc = ohlc.sort_values("trade_date").drop_duplicates("trade_date", keep="last").reset_index(drop=True)
+
+    sig_dt = map_futures_trading_day(sig_df["datetime"]) if len(sig_df) else pd.DatetimeIndex([])
+    if getattr(sig_dt, "tz", None) is not None:
+        sig_dt = sig_dt.tz_localize(None)
+    sig_df["trade_date"] = sig_dt
+    sig_by_date: Dict[pd.Timestamp, List[dict]] = {}
+    for _, r in sig_df.iterrows():
+        sig_by_date.setdefault(r["trade_date"], []).append(r.to_dict())
+
+    start_d = sig_df["trade_date"].min()
+    end_d = sig_df["trade_date"].max()
+    ohlc_map = {r["trade_date"]: float(r["close"]) for _, r in ohlc.iterrows()}
+    all_dates = sorted(set(ohlc[(ohlc["trade_date"] >= start_d) & (ohlc["trade_date"] <= end_d)]["trade_date"]) | set(sig_by_date.keys()))
+
+    pos = 0
+    avg_entry = 0.0
+    cash_realized = 0.0
+    prev_total_eq = init_capital
+    last_px = float(sig_df["price"].iloc[0])
+    rows = []
+
+    for td in all_dates:
+        day_events = sig_by_date.get(td, [])
+        day_realized = 0.0
+        day_fee = 0.0
+        for ev in day_events:
+            new_pos = _target_pos_after_wt8_signal(pos, ev["signal"])
+            px = float(ev["price"])
+            last_px = px
+            fee = float(ev["fee"])
+            day_fee += fee
+            wt8_rpnl = ev.get("wt8_realized_pnl", np.nan)
+            if new_pos != pos:
+                if pos != 0:
+                    if np.isfinite(wt8_rpnl):
+                        day_realized += float(wt8_rpnl)
+                    else:
+                        day_realized += pos * multiplier * (px - avg_entry)
+                if new_pos != 0:
+                    avg_entry = px
+                else:
+                    avg_entry = 0.0
+                pos = new_pos
+        c_px = ohlc_map.get(td, last_px)
+        cash_realized += day_realized - day_fee
+        unrealized = pos * multiplier * (c_px - avg_entry) if pos != 0 else 0.0
+        total_eq = init_capital + cash_realized + unrealized
+        daily_mtm_pnl = total_eq - prev_total_eq
+        prev_total_eq = total_eq
+        rows.append({
+            "trade_date": td.strftime("%Y-%m-%d"),
+            "close": c_px,
+            "eod_pos": int(pos),
+            "day_realized_pnl": round(day_realized, 2),
+            "day_fee": round(day_fee, 2),
+            "unrealized_pnl": round(unrealized, 2),
+            "daily_mtm_pnl": round(daily_mtm_pnl, 2),
+            "total_equity": round(total_eq, 2),
+        })
+
+    mtm_df = pd.DataFrame(rows)
+    if len(mtm_df) < 2:
+        return {"mtm_df": mtm_df, "summary": {}}
+    pnls = mtm_df["daily_mtm_pnl"].to_numpy(dtype=float)
+    sd = float(np.std(pnls, ddof=1))
+    sharpe = float((np.mean(pnls) / sd) * np.sqrt(252.0)) if sd > 1e-12 else 0.0
+    eq_arr = mtm_df["total_equity"].to_numpy(dtype=float)
+    peak = np.maximum.accumulate(np.concatenate(([init_capital], eq_arr)))[1:]
+    max_dd_rmb = float(np.max(peak - eq_arr))
+    max_dd_pct = float(max_dd_rmb / init_capital)
+    ann_ret = float((eq_arr[-1] - init_capital) / init_capital / max(len(mtm_df) / 252.0, 1.0 / 252.0))
+    calmar = float(ann_ret / max_dd_pct) if max_dd_pct > 1e-12 else np.nan
+    return {
+        "mtm_df": mtm_df,
+        "summary": {
+            "n_days": len(mtm_df),
+            "net_pnl": round(float(eq_arr[-1] - init_capital), 2),
+            "ann_ret_pct": round(ann_ret * 100.0, 2),
+            "max_dd_rmb": round(max_dd_rmb, 2),
+            "max_dd_pct": round(max_dd_pct * 100.0, 2),
+            "daily_mtm_sharpe": round(sharpe, 4),
+            "daily_mtm_calmar": round(calmar, 4) if np.isfinite(calmar) else None,
+        },
+    }
+
+
+def _summarize_mtm_slice(sub_df: pd.DataFrame, init_capital: float) -> dict:
+    if len(sub_df) < 2:
+        return {"n_days": int(len(sub_df)), "net_pnl": 0.0, "max_dd_pct": 0.0, "daily_mtm_sharpe": None, "daily_mtm_calmar": None}
+    pnls = sub_df["daily_mtm_pnl"].to_numpy(dtype=float)
+    sd = float(np.std(pnls, ddof=1))
+    sr = float((np.mean(pnls) / sd) * np.sqrt(252.0)) if sd > 1e-12 else 0.0
+    cum = np.cumsum(pnls)
+    eq = init_capital + cum
+    pk = np.maximum.accumulate(np.concatenate(([init_capital], eq)))[1:]
+    max_dd = float(np.max(pk - eq))
+    dd_pct = float(max_dd / init_capital)
+    ann_ret = float((cum[-1] / init_capital) / max(len(sub_df) / 252.0, 1.0 / 252.0))
+    cal = float(ann_ret / dd_pct) if dd_pct > 1e-12 else np.nan
+    return {
+        "start": str(sub_df["trade_date"].iloc[0]),
+        "end": str(sub_df["trade_date"].iloc[-1]),
+        "n_days": int(len(sub_df)),
+        "net_pnl": round(float(cum[-1]), 2),
+        "ann_ret_pct": round(ann_ret * 100.0, 2),
+        "max_dd_rmb": round(max_dd, 2),
+        "max_dd_pct": round(dd_pct * 100.0, 2),
+        "daily_mtm_sharpe": round(sr, 4),
+        "daily_mtm_calmar": round(cal, 4) if np.isfinite(cal) else None,
+    }
+
+
+def evaluate_wt8_csv_by_eras(
+    wt8_csv_path: Path,
+    daily_ohlc: pd.DataFrame | Path,
+    dev_end_date: str,
+    early_cutoff_date: str = "2016-01-01",
+    multiplier: float = 5.0,
+    init_capital: float = INIT_CAPITAL,
+    reveal_holdout: bool = False,
+) -> dict:
+    """
+    分时代评估 WT8 信号明细的逐日盯市表现 (Early / Pre-2016 vs Dev vs 封存 Holdout):
+      - Stage 2~3 人机迭代期默认 `reveal_holdout=False`，仅返回 Early 与 Dev 绩效，防止 WT8 迭代泄漏 Holdout。
+      - Stage 4 规则完全冻结后设置 `reveal_holdout=True`，执行唯一一次 Holdout 终审。
+    """
+    res = reconstruct_wt8_daily_mtm(wt8_csv_path, daily_ohlc, multiplier=multiplier, init_capital=init_capital)
+    mtm = res["mtm_df"]
+    if len(mtm) == 0:
+        return {"eras": {}, "mtm_df": mtm}
+    td = pd.to_datetime(mtm["trade_date"])
+    early_dt = pd.to_datetime(early_cutoff_date)
+    dev_dt = pd.to_datetime(dev_end_date)
+
+    eras = {
+        "early_pre_cutoff": _summarize_mtm_slice(mtm[td < early_dt], init_capital),
+        "dev_window": _summarize_mtm_slice(mtm[(td >= early_dt) & (td <= dev_dt)], init_capital),
+        "early_plus_dev": _summarize_mtm_slice(mtm[td <= dev_dt], init_capital),
+    }
+    if reveal_holdout:
+        eras["holdout_once"] = _summarize_mtm_slice(mtm[td > dev_dt], init_capital)
+        eras["full_history"] = res["summary"]
+    return {"eras": eras, "mtm_df": mtm[td <= dev_dt].copy() if not reveal_holdout else mtm}
+
+
+def log_research_trial(
+    sym: str,
+    timeframe: str,
+    stage: str,
+    candidate_name: str,
+    gate_mode: str,
+    direction_mode: str,
+    status: str,
+    dev_sharpe: Optional[float] = None,
+    dev_calmar: Optional[float] = None,
+    alpha_vs_exp_hold: Optional[float] = None,
+    beats_rand_prob: Optional[float] = None,
+    reason: str = "",
+    out_root: Path = SOP_WORKSPACE_DIR,
+) -> Path:
+    """记录单品种所有成功与失败试验至 research_trials.csv，防止只报冠军的选择偏差。"""
+    tpath = out_root / sym / "research_trials.csv"
+    tpath.parent.mkdir(parents=True, exist_ok=True)
+    row = {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "variety_name": sym,
+        "timeframe": timeframe,
+        "stage": stage,
+        "candidate_name": candidate_name,
+        "gate_mode": gate_mode,
+        "direction_mode": direction_mode,
+        "status": status,
+        "dev_sharpe": dev_sharpe,
+        "dev_calmar": dev_calmar,
+        "alpha_vs_exp_hold": alpha_vs_exp_hold,
+        "beats_rand_prob": beats_rand_prob,
+        "reason": reason,
+    }
+    df_new = pd.DataFrame([row])
+    if tpath.exists():
+        df_old = pd.read_csv(tpath)
+        df_all = pd.concat([df_old, df_new], ignore_index=True)
+    else:
+        df_all = df_new
+    df_all.to_csv(tpath, index=False, encoding="utf-8-sig")
+    return tpath
+
+
+def check_research_budget(sym: str, timeframe: str, out_root: Path = SOP_WORKSPACE_DIR) -> dict:
+    """核算某品种-周期已消耗研究预算，防止结构搜索无限膨胀。"""
+    tpath = out_root / sym / "research_trials.csv"
+    if not tpath.exists():
+        return {"timeframe": timeframe, "total_trials": 0, "stage1_bases": 0, "stage3_filters": 0, "within_budget": True}
+    df = pd.read_csv(tpath)
+    sub = df[df["timeframe"] == timeframe]
+    s1 = int((sub["stage"].astype(str).str.contains("Stage1", case=False)).sum())
+    s3 = int((sub["stage"].astype(str).str.contains("Stage3", case=False)).sum())
+    max_s3 = DEFAULT_BUDGET["max_base_per_tf"] * DEFAULT_BUDGET["max_filters_per_base"]
+    return {
+        "timeframe": timeframe,
+        "total_trials": int(len(sub)),
+        "stage1_bases": s1,
+        "stage3_filters": s3,
+        "within_budget": bool(s1 <= DEFAULT_BUDGET["max_base_per_tf"] and s3 <= max_s3),
+    }

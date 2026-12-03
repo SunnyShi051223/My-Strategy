@@ -1,0 +1,23 @@
+// ============================================================
+// 策略：DKX(60,20)@LS（Round 2 大尺度趋势版 · 焦煤 1h）
+// 设计依据：SOP Stage 2 成体系大尺度切换（非微调参数），降低 1h 高频换手磨损并改善早年 H1 稳定性
+// Python Dev 验证 (3bps 单边):
+//   焦煤 Dev SR=0.292 | Cal=0.158(>0.132) | MaxDD 降至 0.26% | BE 翻倍至 24.29bps | 298笔 | H1 转正 +0.019
+//   姊妹焦炭 Dev SR=0.567 (H1=+0.360)
+// ============================================================
+WLEN:=60;
+MLEN:=20;
+
+MID:=(3*CLOSE+LOW+OPEN+HIGH)/6;
+DKXV:EMA2(MID,WLEN);
+MADKXV:MA(DKXV,MLEN);
+
+VALID:=BARPOS>WLEN+MLEN+5 && ISNULL(DKXV)=0 && ISNULL(MADKXV)=0;
+LC:=VALID && DKXV>MADKXV;
+SC:=VALID && DKXV<MADKXV;
+
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;
