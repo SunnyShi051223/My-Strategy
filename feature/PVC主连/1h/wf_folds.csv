@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.0412,Clean,1309.81,RobustZ_Revert_Rev@LongOnly,RobustZ_Revert_Rev,LongOnly,"w=18,ent=1.97,exit=0.25",1.7805,-365.0
-2,neutral,-0.0506,Clean,1393.74,StochRSI@LS,StochRSI,LS,"(14,14,25-75)(def)",2.8452,290.0
-3,neutral,0.1186,Clean,1445.17,OutsideBar@LS,OutsideBar,LS,default,1.2842,-819.0

@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.6712,Clean,1926.12,BOLL@LS,BOLL,LS,"(26,2.0)",1.5162,-1019.0
-2,mr,-0.6261,Clean,1857.06,RobustZ_Revert@LongOnly,RobustZ_Revert,LongOnly,"w=19,ent=2.09,exit=0.25",1.4336,497.0
-3,mr,-0.5262,Clean,1821.11,SAR_Rev@LS,SAR_Rev,LS,"step=0.0166,max=0.167",1.9393,631.0

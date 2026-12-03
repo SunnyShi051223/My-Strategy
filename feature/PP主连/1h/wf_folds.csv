@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.2052,Clean,1309.81,OutsideBar@LS,OutsideBar,LS,default,1.3021,-372.0
-2,mr,-0.2528,Clean,1393.74,TRIX_Rev@LS,TRIX_Rev,LS,"(12,20)(def)",1.7434,-264.0
-3,mr,-0.3982,Clean,1445.17,ZScore_Revert@LongOnly,ZScore_Revert,LongOnly,"w=20,ent=1.86,exit=0.25",1.0626,-62.0

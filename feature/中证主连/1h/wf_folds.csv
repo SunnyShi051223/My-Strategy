@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.2057,Clean,1222.34,RSI_ADX_Rev@LongOnly,RSI_ADX_Rev,LongOnly,"(14,14,20)(def)",2.0269,-1009.8
-2,neutral,-0.1363,Clean,1219.51,OutsideBar@LS,OutsideBar,LS,default,1.0962,253.0
-3,neutral,-0.1256,Clean,1214.94,BarUpDn@LS,BarUpDn,LS,default,1.7386,2143.0

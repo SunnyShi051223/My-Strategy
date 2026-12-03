@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,0.7797,Clean,252.0,BarUpDn@LS,BarUpDn,LS,default,1.1512,-551.0
-2,trend,0.2837,Clean,252.0,OBV@LS,OBV,LS,(20),1.6352,-670.0
-3,neutral,0.0982,Clean,252.0,SAR_EMA120_Rev@ShortOnly,SAR_EMA120_Rev,ShortOnly,"(0.02,0.2,80)",1.841,821.0

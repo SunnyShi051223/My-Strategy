@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.0494,Clean,1222.34,MACD@LS,MACD,LS,"(12,26,9)",1.9832,-163.8
-2,neutral,0.1084,Clean,1219.51,OBV_Rev@ShortOnly,OBV_Rev,ShortOnly,(20),2.0858,491.6
-3,neutral,-0.1426,Clean,1214.94,SAR_Rev@ShortOnly,SAR_Rev,ShortOnly,"step=0.02,max=0.20(def)",1.6966,-391.4

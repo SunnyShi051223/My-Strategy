@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.3134,Clean,2163.53,ADTM@LS,ADTM,LS,"(30,10)",1.4346,-793.0
-2,mr,-0.2895,Clean,2162.05,StochRSI@ShortOnly,StochRSI,ShortOnly,"(10,10,20-80)",2.3274,276.0
-3,neutral,-0.117,Clean,2145.94,BarUpDn@LS,BarUpDn,LS,default,2.4444,-7.0

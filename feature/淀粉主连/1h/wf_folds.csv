@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.4347,Clean,1309.81,OutsideBar_Rev@LS,OutsideBar_Rev,LS,default,1.6404,696.0
-2,mr,-0.6444,Clean,1393.74,KDJ_Rev@LS,KDJ_Rev,LS,"(14,3,3)",1.4988,227.0
-3,mr,-0.6544,Clean,1445.17,SAR_EMA120_Rev@LS,SAR_EMA120_Rev,LS,"(0.02,0.2,80)",1.5648,119.0

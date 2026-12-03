@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.1902,Clean,1646.65,RobustZ_Fixed3_Rev@LS,RobustZ_Fixed3_Rev,LS,"w=19,ent=2.12,h=3",2.4598,50.0
-2,trend,0.4694,Clean,1656.05,ZScore_Revert_Rev@LS,ZScore_Revert_Rev,LS,"w=25,ent=2.04,exit=0.25",1.9651,-568.0
-3,trend,0.4181,Clean,1662.8,ADTM_Rev@LS,ADTM_Rev,LS,"(30,10)",1.6314,544.0

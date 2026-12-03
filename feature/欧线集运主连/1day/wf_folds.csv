@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,5.5949,Clean,252.0,DMA@LS,DMA,LS,"(10,50,10)(def)",3.4823,-191.1
-2,trend,3.7103,Clean,252.0,PercentStepGrid_Rev@ShortOnly,PercentStepGrid_Rev,ShortOnly,step=1.0%,3.7774,-566.5

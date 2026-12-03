@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.7184,Clean,252.0,AROON_Rev@LongOnly,AROON_Rev,LongOnly,"(22,60)",2.0158,-6.0
-2,neutral,-0.0338,Clean,252.0,DKX_Rev@LS,DKX_Rev,LS,"(20,10)(def)",1.7569,-876.0
-3,neutral,-0.6563,Clean,252.0,SAR@ShortOnly,SAR,ShortOnly,"step=0.02,max=0.20(def)",2.2568,-51.0

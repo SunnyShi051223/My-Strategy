@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,0.291,Clean,252.0,ADTM_Rev@LS,ADTM_Rev,LS,"(23,8)(def)",0.8721,960.0
-2,neutral,-0.2719,Clean,252.0,BollingerGrid@LS,BollingerGrid,LS,"(22,1.25)",2.4067,-1485.0
-3,mr,-0.7673,Clean,252.0,MA_Cross_Rev@LongOnly,MA_Cross_Rev,LongOnly,"(10,30)",1.9825,-1495.0

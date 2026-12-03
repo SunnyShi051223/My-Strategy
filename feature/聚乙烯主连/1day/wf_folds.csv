@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.3351,Clean,252.0,OutsideBar_Rev@LS,OutsideBar_Rev,LS,default,1.5044,-104.0
-2,mr,-1.1019,Clean,252.0,RobustZ_Revert@LongOnly,RobustZ_Revert,LongOnly,"w=15,ent=1.8,exit=0.25",1.6874,-32.0
-3,mr,-1.1679,Clean,252.0,ATRBandGrid@ShortOnly,ATRBandGrid,ShortOnly,"(19,1.2,0.0)",1.6469,381.0

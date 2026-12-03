@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.4601,Clean,1466.98,TRIX_Rev@LS,TRIX_Rev,LS,"(12,20)(def)",1.9896,1.8
-2,neutral,-0.1282,Clean,1463.42,BarUpDn_Rev@LS,BarUpDn_Rev,LS,default,1.6675,0.94
-3,neutral,-0.2229,Clean,1457.86,DMI_Rev@LongOnly,DMI_Rev,LongOnly,"(14,18)",1.478,1.03

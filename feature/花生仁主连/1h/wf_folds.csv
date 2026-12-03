@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.3077,Clean,1214.61,DMA_Rev@ShortOnly,DMA_Rev,ShortOnly,"(8,34,8)",1.9943,158.0
-2,neutral,-0.0418,Clean,1207.02,BOLL@ShortOnly,BOLL,ShortOnly,"(20,2.0)(def)",3.0549,1100.0

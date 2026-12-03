@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.8693,Clean,252.0,StochRSI@LongOnly,StochRSI,LongOnly,"(10,10,20-80)",3.3199,-1066.0
-2,neutral,-1.1203,Clean,252.0,RSI@LS,RSI,LS,"(9,21)",2.397,-886.0

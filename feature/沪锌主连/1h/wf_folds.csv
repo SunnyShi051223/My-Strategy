@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.7369,Clean,2172.89,GUPPYMA_Rev@LongOnly,GUPPYMA_Rev,LongOnly,fast_3_15_vs_30_45,1.2219,3240.0
-2,mr,-0.5715,Clean,2122.01,DKX_Rev@LongOnly,DKX_Rev,LongOnly,"(20,10)(def)",1.1982,-1565.0
-3,mr,-0.7825,Clean,2123.57,HULLMA_Rev@LS,HULLMA_Rev,LS,"(14,28,5)",1.2806,4150.0

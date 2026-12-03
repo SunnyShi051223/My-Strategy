@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.8152,Clean,2236.61,RSI_ADX_Rev@LS,RSI_ADX_Rev,LS,"(10,14,18)",4.1924,355.0
-2,mr,-1.4935,Clean,2155.32,OBV_Rev@LS,OBV_Rev,LS,(20),4.1658,1430.0

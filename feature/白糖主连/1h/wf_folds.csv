@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.4302,Clean,1926.12,PercentStepGrid@LS,PercentStepGrid,LS,step=1.5%(def),1.7997,864.0
-2,mr,-0.502,Clean,1857.06,KDJ_Rev@LS,KDJ_Rev,LS,"(9,3,3)(def)",1.8389,350.0
-3,mr,-0.6916,Clean,1821.11,RobustZ_Revert@ShortOnly,RobustZ_Revert,ShortOnly,"w=19,ent=1.93,exit=0.25",1.8095,-46.0

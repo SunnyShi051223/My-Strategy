@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.8196,Clean,1918.67,Turtle_Rev@LongOnly,Turtle_Rev,LongOnly,"(15,8)",1.462,-309.0
-2,mr,-0.8844,Clean,1823.21,ZScore_Fixed3@LongOnly,ZScore_Fixed3,LongOnly,"w=24,ent=2.01,h=3",1.7254,176.5
-3,mr,-0.5521,Clean,1791.0,BarUpDn_Rev@ShortOnly,BarUpDn_Rev,ShortOnly,default,1.6173,509.5

@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,1.267,Clean,252.0,ADTM_Rev@LongOnly,ADTM_Rev,LongOnly,"(23,8)(def)",1.5424,-540.5
-2,trend,0.6574,Clean,252.0,PercentStepGrid_Rev@ShortOnly,PercentStepGrid_Rev,ShortOnly,step=1.5%(def),1.434,-289.0
-3,neutral,0.1736,Clean,252.0,RobustZ_Fixed3@LS,RobustZ_Fixed3,LS,"w=25,ent=1.8,h=3",1.467,223.0

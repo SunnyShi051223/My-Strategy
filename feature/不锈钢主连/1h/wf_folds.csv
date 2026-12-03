@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,0.5612,Clean,2049.97,Supertrend_Filtered@ShortOnly,Supertrend_Filtered,ShortOnly,mult=3.43(wide)+ER/BBW,1.4671,175.0
-2,neutral,0.1766,Clean,2075.38,DMI_Rev@ShortOnly,DMI_Rev,ShortOnly,"(14,18)",2.0447,835.0
-3,neutral,0.191,Clean,2099.72,RobustZ_Revert_Rev@ShortOnly,RobustZ_Revert_Rev,ShortOnly,"w=21,ent=1.96,exit=0.25",1.5796,190.0

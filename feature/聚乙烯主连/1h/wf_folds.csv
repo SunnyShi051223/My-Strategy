@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.1575,Clean,1309.81,OBV_Rev@LongOnly,OBV_Rev,LongOnly,(30)(def),1.5508,-938.0
-2,mr,-1.0326,Clean,1393.74,TRIX_Rev@LS,TRIX_Rev,LS,"(9,15)",1.4743,99.0
-3,mr,-0.9671,Clean,1445.17,Keltner_Rev@LS,Keltner_Rev,LS,"(15,1.6)",1.7147,-568.0

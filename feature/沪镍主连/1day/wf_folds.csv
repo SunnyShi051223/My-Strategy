@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.1756,Clean,252.0,StochRSI@LS,StochRSI,LS,"(21,14,30-70)",1.8026,-29060.0
-2,neutral,-0.1226,Clean,252.0,PercentStepGrid@LS,PercentStepGrid,LS,step=1.0%,2.291,-3220.0
-3,mr,-1.4918,Clean,252.0,ROC_Rev@ShortOnly,ROC_Rev,ShortOnly,(12)(def),1.6837,18900.0

@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.4695,Clean,1625.46,ADTM@LS,ADTM,LS,"(23,8)(def)",1.5128,452.0
-2,mr,-1.2219,Clean,1649.83,SAR_EMA120_Rev@LS,SAR_EMA120_Rev,LS,"(0.015,0.18,120)",1.7887,-94.0
-3,mr,-1.058,Clean,1655.53,ZScore_Fixed3@LS,ZScore_Fixed3,LS,"w=16,ent=2.25,h=3",2.3046,110.0

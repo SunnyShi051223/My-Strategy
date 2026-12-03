@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.5113,Clean,252.0,MACD_Rev@LS,MACD_Rev,LS,"(10,22,8)",2.4535,2010.0
-2,mr,-1.2679,Clean,252.0,OBV_Rev@ShortOnly,OBV_Rev,ShortOnly,(45),2.2604,2250.0
-3,mr,-1.1593,Clean,252.0,ATRBandGrid@LS,ATRBandGrid,LS,"(20,1.5,0.0)(def)",2.9364,1210.0

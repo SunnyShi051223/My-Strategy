@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.0613,Clean,1222.34,MACD@LongOnly,MACD,LongOnly,"(12,26,9)(def)",2.0013,-604.0
-2,neutral,0.0831,Clean,1219.51,CCI@ShortOnly,CCI,ShortOnly,"(20,100)",1.8379,98.4
-3,neutral,-0.0216,Clean,1214.94,BarUpDn@LS,BarUpDn,LS,default,1.5994,359.4

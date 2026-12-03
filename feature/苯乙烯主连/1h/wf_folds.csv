@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,0.5083,Clean,1625.62,RobustZ_Fixed3_Rev@ShortOnly,RobustZ_Fixed3_Rev,ShortOnly,"w=18,ent=1.89,h=3",2.1913,-190.0
-2,trend,0.4504,Clean,1640.22,Donchian_Filtered@LS,Donchian_Filtered,LS,n=17+ER/BBW,2.3415,1371.0
-3,trend,0.4233,Clean,1655.92,TRIX@LS,TRIX,LS,"(15,25)",1.7792,648.0

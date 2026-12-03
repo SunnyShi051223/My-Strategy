@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.8234,Clean,252.0,ROC_Rev@LongOnly,ROC_Rev,LongOnly,(10),4.564,-2.7
-2,neutral,-1.4833,Clean,252.0,PercentStepGrid@LS,PercentStepGrid,LS,step=1.0%,2.2231,-0.98

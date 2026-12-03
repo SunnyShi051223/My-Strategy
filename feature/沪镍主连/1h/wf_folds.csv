@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.3894,Clean,2172.89,RobustZ_Fixed3@LS,RobustZ_Fixed3,LS,"w=16,ent=1.88,h=3",1.8229,1570.0
-2,mr,-0.4151,Clean,2122.01,ADTM@LS,ADTM,LS,"(23,8)(def)",2.2555,-139760.0
-3,mr,-0.2997,Clean,2123.57,AMA_Rev@LS,AMA_Rev,LS,"(10,2,30)",2.233,-17450.0

@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.4958,Clean,252.0,MA_Cross_Rev@LongOnly,MA_Cross_Rev,LongOnly,"(5,20)",1.8598,-1178.0
-2,neutral,-1.3449,Clean,252.0,StochRSI@ShortOnly,StochRSI,ShortOnly,"(10,10,20-80)",1.72,144.6
-3,mr,-1.5615,Clean,252.0,OutsideBar_Rev@ShortOnly,OutsideBar_Rev,ShortOnly,default,1.3802,-247.2

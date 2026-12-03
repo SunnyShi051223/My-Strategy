@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,2.6044,Clean,252.0,OutsideBar@LS,OutsideBar,LS,default,1.3732,4770.0
-2,trend,2.2775,Clean,252.0,OutsideBar@LS,OutsideBar,LS,default,1.8822,4605.0

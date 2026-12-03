@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,0.2903,Clean,1630.89,PercentStepGrid_Rev@ShortOnly,PercentStepGrid_Rev,ShortOnly,step=1.5%(def),1.8444,85.0
-2,neutral,0.0677,Clean,1645.41,ZScore_Fixed3_Rev@LongOnly,ZScore_Fixed3_Rev,LongOnly,"w=16,ent=1.89,h=3",2.4638,-85.0
-3,trend,0.2989,Clean,1657.9,OutsideBar@LS,OutsideBar,LS,default,2.2781,232.0

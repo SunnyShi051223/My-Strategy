@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.7221,Clean,252.0,BarUpDn@LongOnly,BarUpDn,LongOnly,default,1.6319,-86.0
-2,neutral,-0.5834,Clean,252.0,OutsideBar@LS,OutsideBar,LS,default,1.3942,-278.0
-3,neutral,-0.653,Clean,252.0,KDJ@ShortOnly,KDJ,ShortOnly,"(14,3,3)",1.5164,122.0

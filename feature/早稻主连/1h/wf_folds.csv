@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.5565,Severe,1220.76,Cash_NoStrategy,Cash_NoStrategy,Cash,flat,0.0,0.0
-2,mr,-1.7991,Severe,1217.54,Cash_NoStrategy,Cash_NoStrategy,Cash,flat,0.0,0.0
-3,mr,-2.3269,Severe,1214.15,Cash_NoStrategy,Cash_NoStrategy,Cash,flat,0.0,0.0

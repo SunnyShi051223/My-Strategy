@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-2.048,Clean,252.0,BOLL_RSI@LS,BOLL_RSI,LS,"(20,2.0,14,30/70)(def)",3.0564,-2085.0
-2,mr,-2.047,Clean,252.0,StochRSI@LongOnly,StochRSI,LongOnly,"(21,14,30-70)",2.4306,2320.0
-3,mr,-1.8964,Clean,252.0,Donchian_Filtered_Rev@LongOnly,Donchian_Filtered_Rev,LongOnly,n=20+ER/BBW,2.7241,-715.0

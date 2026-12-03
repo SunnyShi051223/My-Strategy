@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.0856,Clean,252.0,DMI_Rev@LongOnly,DMI_Rev,LongOnly,"(14,25)",1.6665,-1399.5
-2,neutral,-0.2429,Clean,252.0,OutsideBar_Rev@LS,OutsideBar_Rev,LS,default,1.7004,514.5
-3,neutral,-0.1419,Clean,252.0,Donchian_Filtered_Rev@ShortOnly,Donchian_Filtered_Rev,ShortOnly,n=16+ER/BBW,1.3446,255.0

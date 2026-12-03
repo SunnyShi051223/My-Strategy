@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.0476,Clean,1666.2,DPO_Rev@ShortOnly,DPO_Rev,ShortOnly,"(14,8)",2.8848,936.0
-2,neutral,-0.1517,Clean,1676.71,ATRBandGrid@LS,ATRBandGrid,LS,"(21,1.2,0.0)",2.6306,418.0
-3,neutral,-0.1446,Clean,1674.31,Keltner_Rev@LS,Keltner_Rev,LS,"(20,2.0)(def)",2.1554,-218.0

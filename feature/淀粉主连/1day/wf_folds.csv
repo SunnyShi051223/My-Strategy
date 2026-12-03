@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.1921,Clean,252.0,OBV_Rev@LongOnly,OBV_Rev,LongOnly,(20),2.0893,169.0
-2,neutral,-0.0444,Clean,252.0,RSI_ADX_Rev@LS,RSI_ADX_Rev,LS,"(14,14,25)",1.6962,298.0
-3,neutral,-0.4146,Clean,252.0,Supertrend_Filtered_Rev@ShortOnly,Supertrend_Filtered_Rev,ShortOnly,mult=2.7(anchor)+ER/BBW,2.2316,73.0

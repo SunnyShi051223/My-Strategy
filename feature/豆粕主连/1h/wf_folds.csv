@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.1645,Clean,1918.67,OutsideBar_Rev@LS,OutsideBar_Rev,LS,default,1.8569,393.0
-2,neutral,-0.2153,Clean,1823.21,TRIX@LongOnly,TRIX,LongOnly,"(12,20)(def)",1.5856,-1489.0
-3,mr,-0.3746,Clean,1791.0,SAR_EMA120_Rev@LS,SAR_EMA120_Rev,LS,"(0.02,0.2,80)",1.9982,51.0

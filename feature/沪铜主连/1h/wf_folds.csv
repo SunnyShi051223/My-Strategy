@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.5987,Clean,2172.89,StochRSI@LongOnly,StochRSI,LongOnly,"(21,14,30-70)",1.8734,5410.0
-2,neutral,-0.227,Clean,2122.01,ZScore_Fixed3_Rev@LS,ZScore_Fixed3_Rev,LS,"w=25,ent=2.04,h=3",1.1492,-2720.0
-3,neutral,-0.1471,Clean,2123.57,Supertrend@LongOnly,Supertrend,LongOnly,mult=2.7(tight),1.4092,4220.0

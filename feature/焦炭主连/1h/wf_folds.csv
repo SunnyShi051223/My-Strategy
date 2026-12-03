@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.1341,Clean,1918.67,KDJ@LS,KDJ,LS,"(14,3,3)",1.9031,1199.5
-2,neutral,0.1064,Clean,1823.21,RSI@LS,RSI,LS,"(9,21)",1.6485,-1470.0
-3,neutral,0.0536,Clean,1791.0,SAR_Rev@ShortOnly,SAR_Rev,ShortOnly,"step=0.02,max=0.20(def)",1.7099,33.5

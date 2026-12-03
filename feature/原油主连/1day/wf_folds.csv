@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,2.439,Clean,252.0,AROON@LS,AROON,LS,"(26,60)",1.5333,-227.5
-2,trend,1.1326,Clean,252.0,Supertrend_Filtered@LongOnly,Supertrend_Filtered,LongOnly,mult=3.17(wide)+ER/BBW,0.8034,-110.3
-3,trend,0.4814,Clean,252.0,AROON@LS,AROON,LS,"(14,50)",1.4226,23.4

@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.4788,Clean,1918.67,Donchian_Filtered_Rev@LongOnly,Donchian_Filtered_Rev,LongOnly,n=15+ER/BBW,2.1734,728.0
-2,neutral,-0.1944,Clean,1823.21,RSI_ADX_Rev@LongOnly,RSI_ADX_Rev,LongOnly,"(14,14,20)(def)",1.3331,-246.0
-3,neutral,-0.2415,Clean,1791.0,TRIX_Rev@ShortOnly,TRIX_Rev,ShortOnly,"(15,25)",2.048,-155.0

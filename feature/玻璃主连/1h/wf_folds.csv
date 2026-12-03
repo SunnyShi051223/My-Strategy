@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.2409,Clean,1926.12,MACD_Rev@LongOnly,MACD_Rev,LongOnly,"(12,26,9)(def)",1.4273,-464.0
-2,mr,-0.8978,Clean,1857.06,RobustZ_Revert@ShortOnly,RobustZ_Revert,ShortOnly,"w=25,ent=2.06,exit=0.25",1.1459,-35.0
-3,mr,-0.6102,Clean,1821.11,ATR_Breakout_Rev@LS,ATR_Breakout_Rev,LS,"(14,1.5)",1.162,-670.0

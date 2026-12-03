@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.6282,Clean,252.0,Channel5_Rev@LongOnly,Channel5_Rev,LongOnly,(8),2.1322,-418.0
-2,neutral,-0.4588,Clean,252.0,AMA_Rev@LS,AMA_Rev,LS,"(10,2,30)",2.1144,-749.0
-3,neutral,-0.7988,Clean,252.0,MACD@ShortOnly,MACD,ShortOnly,"(9,20,6)",2.4987,72.0

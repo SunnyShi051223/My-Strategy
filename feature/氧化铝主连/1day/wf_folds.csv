@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.8602,Clean,252.0,OBV@LS,OBV,LS,(45),4.241,-868.0
-2,trend,2.3943,Clean,252.0,ROC@ShortOnly,ROC,ShortOnly,(12)(def),2.4088,-137.0

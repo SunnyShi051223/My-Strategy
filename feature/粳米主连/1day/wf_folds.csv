@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-2.2605,Clean,252.0,GUPPYMA_Rev@LS,GUPPYMA_Rev,LS,fast_3_15_vs_30_45,1.9565,40.0
-2,mr,-1.8054,Clean,252.0,ATRBandGrid@LS,ATRBandGrid,LS,"(21,1.8,0.2)",2.4545,-47.0
-3,mr,-2.0128,Clean,252.0,VWAP_Revert@LS,VWAP_Revert,LS,"(20,1.6)(def)",1.3704,52.0

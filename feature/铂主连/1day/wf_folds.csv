@@ -1,2 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.1681,Clean,252.0,KDJ_Rev@ShortOnly,KDJ_Rev,ShortOnly,"(9,3,3)(def)",4.1097,47.25

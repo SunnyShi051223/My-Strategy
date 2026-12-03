@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,1.579,Clean,1215.39,ATR_Breakout@LS,ATR_Breakout,LS,"(14,1.5)",2.2226,7960.0
-2,trend,0.7806,Clean,1199.58,GUPPYMA@LS,GUPPYMA,LS,strict,2.0204,61300.0

@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-1.037,Clean,252.0,SAR_EMA120_Rev@LongOnly,SAR_EMA120_Rev,LongOnly,"(0.02,0.2,80)",1.1785,30.0
-2,trend,1.2093,Clean,252.0,ADTM_Rev@LS,ADTM_Rev,LS,"(23,8)(def)",0.8425,466.0
-3,trend,0.3651,Clean,252.0,DMA@LongOnly,DMA,LongOnly,"(10,50,10)(def)",1.4822,-820.0

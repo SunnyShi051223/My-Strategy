@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.5134,Clean,252.0,ZScore_Fixed3@LS,ZScore_Fixed3,LS,"w=19,ent=1.8,h=3",1.6679,3745.0
-2,mr,-1.2897,Clean,252.0,OBV_Rev@LongOnly,OBV_Rev,LongOnly,(30)(def),1.5156,-1625.0
-3,mr,-1.6314,Clean,252.0,GUPPYMA_Rev@ShortOnly,GUPPYMA_Rev,ShortOnly,strict,1.8875,1365.0

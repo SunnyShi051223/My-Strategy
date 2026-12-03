@@ -1,2 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,0.6762,Clean,1196.02,MACD@ShortOnly,MACD,ShortOnly,"(12,26,9)(def)",4.7247,45.0

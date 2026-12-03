@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,trend,1.8434,Clean,1213.77,RobustZ_Fixed3_Rev@ShortOnly,RobustZ_Fixed3_Rev,ShortOnly,"w=18,ent=2.01,h=3",2.7746,-665.0
-2,trend,1.6209,Clean,1217.24,KDJ@LS,KDJ,LS,"(21,5,5)",2.1811,4190.0

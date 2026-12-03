@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.5232,Clean,252.0,DPO_Rev@LongOnly,DPO_Rev,LongOnly,"(26,14)",2.5116,-220.0
-2,mr,-1.0868,Clean,252.0,PercentStepGrid@LongOnly,PercentStepGrid,LongOnly,step=1.5%(def),1.8129,67.0
-3,neutral,-0.8723,Clean,252.0,ATRBandGrid_Rev@ShortOnly,ATRBandGrid_Rev,ShortOnly,"(18,1.2,0.0)",1.287,-40.0

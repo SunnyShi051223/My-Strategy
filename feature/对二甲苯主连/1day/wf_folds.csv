@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.2676,Clean,252.0,PercentStepGrid_Rev@ShortOnly,PercentStepGrid_Rev,ShortOnly,step=1.5%(def),2.9963,94.0
-2,neutral,-0.1294,Clean,252.0,SAR_EMA120_Rev@LS,SAR_EMA120_Rev,LS,"(0.02,0.2,80)",3.1942,-2782.0

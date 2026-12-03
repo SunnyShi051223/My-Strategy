@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.5766,Clean,1925.72,BarUpDn_Rev@LongOnly,BarUpDn_Rev,LongOnly,default,0.7482,-0.2
-2,mr,-0.5489,Severe,1856.77,ZScore_Fixed3@LongOnly,ZScore_Fixed3,LongOnly,"w=24,ent=2.07,h=3",1.6245,127.2
-3,trend,0.282,Severe,1821.05,Cash_NoStrategy,Cash_NoStrategy,Cash,flat,0.0,0.0

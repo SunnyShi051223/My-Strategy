@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.8064,Clean,252.0,DPO_Rev@LongOnly,DPO_Rev,LongOnly,"(20,11)(def)",1.9087,480.2
-2,mr,-0.7384,Severe,252.0,ADTM@LS,ADTM,LS,"(30,10)",2.331,0.2
-3,trend,1.5673,Severe,252.0,Cash_NoStrategy,Cash_NoStrategy,Cash,flat,0.0,0.0

@@ -1,101 +1,118 @@
-# My-Strategy：单 CSV 中国期货品种级择时策略发现与验证框架
+# My-Strategy：中国期货品种定量画像、策略初筛与定制研究框架
 
-本项目定位为一个**品种级择时策略发现与样本外验证框架**，围绕核心问题展开：**给定单一期货品种的一份日线（`1day`）或小时线（`1hour`）CSV 行情，能否依据其自身历史统计特征，稳定筛选出具备样本外择时优势与抗摩擦空间的技术指标策略？**
+本项目围绕 **88 个中国期货主连品种 × 双周期（`1day` / `1h`，行情截至 `2026-10-29`）**，打通了一条从**底层微结构特征 → V3.1 样本外策略初筛 → AI 品种定量画像建档 → 单品种策略深度定制**的完整投研工作流。
 
-* **当前版本与策略池**：`3.1.0-curated`（`STRATEGY_REGISTRY` 共注册 **92** 个策略含 `_Rev` 反做与**单手区间网格择时 Single-position Grid Timing**，V3.1 核心实验采用正交精简池 **62** 个策略 × `LS / LongOnly / ShortOnly` = **186** 候选；实验产物按 `exp_id` 完全隔离在 `feature/experiments/V3_1_Curated/`）。
-* **研究边界**：日线与小时线完全独立评估；仓位限定为**固定 1 手多头 / 空仓 / 1 手空头（不复利，50w 基准资金，`MULTIPLIER = 1.0`，Val 维持 `COST_PER_SIDE = 0.0` 且保留全部单边策略不以 `Buy&Hold` 淘汰）**；抗摩擦与流动性（`be_bps`、`dev_avg_volume`、`3 bps` 参考净值）在结果表中并列披露供实盘人工筛选。
-* **数据范围**：覆盖 `data/` 下全部 **88 个**中国期货主连品种 × 双周期（`176` 份 CSV），行情数据截至 **`2026-10-29`**；短历史新品种（`<1.5` 年）自动启用 `ShortHistory_Exploratory` 缩短窗口探索。
+* **当前版本与策略库**：`3.1.0-curated`（[strategy/](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/strategy/__init__.py) 共注册 **92** 个策略含 `_Rev` 反做与单手区间网格择时；V3.1 实证核心池为 **62** 个正交精简策略 × `LS / LongOnly / ShortOnly` = **186** 候选）。
+* **初筛研究边界**：日线与小时线独立评估；固定 **1 手**不复利 50w 基准（`MULTIPLIER = 1.0`、`Val COST_PER_SIDE = 0.0`），完整保留单边策略不以 `Buy&Hold` 淘汰；抗摩擦空间（`be_bps`、`3 bps` 参考净值）与流动性（`dev_avg_volume`）作为独立参考并列披露。
+* **当前里程碑**：已完成 **88 品种 × 双周期 V3.1 隔离回测与 Holdout 验收**，并完成全部 **88 / 88 品种 AI 画像卡建档**（按推进优先级归档为 `P1: 25` / `P2: 20` / `P3: 43`）；**下一步**已具备直接切入单品种深度定制与 WT8 真实换月验证的条件（工作流规范见 [单品种策略研究方法流_SOP.md](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/%E5%8D%95%E5%93%81%E7%A7%8D%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95%E6%B5%81_SOP.md)）。
 
 ---
 
-## 一、整体研究流程（V3.1 隔离架构）
+## 一、整体投研流水线
 
 ```mermaid
 flowchart TD
-    D["data/<品种>/{1day,1hour}.csv<br/>88 品种原始行情 (截至 2026-10-29)"] --> S1["Steps 1–4: 数据质检与不可变基础特征<br/>feature/<品种>/<tf>/ts_features.csv"]
-    S1 --> SP["单 CSV 区间切分<br/>Standard_Holdout: 前 85% 开发 + 末尾 15% Holdout | ShortHistory: 缩短探索窗口"]
-    SP --> WF["Stage A: V3.1 滚动 Walk-Forward (exp_dir 隔离)<br/>62 正交池×3方向 | 温和软先验(0.15) | 参数平台惩罚(0.25) | 冻结 strategy_spec"]
-    STRAT["strategy/ 策略库 (92 注册 / 62 正交精简 V3.1)"] --> WF
-    WF --> SB["Stage B: 开发期 5 组消融 + 交易日截面组合检验 + 0~5 bps 成本阶梯"]
-    WF --> SC["Stage C: 纯开发期口径 Signal Response + 含流动性门控分级"]
-    SB --> FH["Stage D: 历史 OOT 诊断验收 (Holdout via strategy_spec: Sharpe + Calmar)"]
-    SC --> FH
+    D["data/<品种>/{1day,1hour}.csv<br/>88 品种原始行情 (截至 2026-10-29)"] --> S1["1. 行情质检与 90+ 维统计画像<br/>ts_features.csv · stat_profile.json · profile_summary"]
+    S1 --> WF["2. V3.1 隔离滚动回测 (experiments/V3_1_Curated/)<br/>62 正交池×3方向 | 软先验(0.15) | 参数平台惩罚(0.25) | strategy_spec"]
+    STRAT["strategy/ 策略库 (92 注册 / 62 正交池)"] --> WF
+    WF --> BC["3. 开发期消融与分级 + Holdout 诊断验收<br/>ablation/ · behavior/ · holdout/ · 三类收益曲线图"]
+    S1 --> AI["4. AI 定量画像与四大类适配建档<br/>llm_variety_profiler.py + variety_portrait_prompt.md"]
+    BC --> AI
+    AI --> CARDS["ai_portraits/cards/{P1,P2,P3}/<品种>.md<br/>88 品种画像卡与四大类策略优先级"]
+    CARDS --> SOP["5. 下一步：单品种定制与实盘装配<br/>见 单品种策略研究方法流_SOP.md (WT8 换月 + GATE共振 + 多空归因)"]
 ```
 
-### V3.1 关键工程与研究改进
-1. **实验版本彻底隔离与 `strategy_spec` 序列化**：所有 Walk-Forward 折表、账本、消融、分级与 Holdout 验收结果按实验 ID 归档于 `feature/experiments/V3_1_Curated/`（配合 `feature/latest.json` 指针），不再覆盖共享特征目录或混用 V2/V3 产物；每折与 Holdout 均冻结完整 `strategy_spec`（`strategy_id`、`dir_mode`、`params` 字典、`train_end_idx`），彻底支持 `LS / LongOnly / ShortOnly` 并禁止静默退回默认参数。
-2. **修复历史口径泄漏与时间切分一致性**：统一所有流程向 `classify_train_behavior_and_anchor(..., timeframe=timeframe)` 显式传参；Step C 均价、成交量与盈亏平衡 `be_bps` 严格仅由开发期 `[0 : dev_end]` 成交额计算，流动性过滤直接写入 `A_Strong_3bps_Liq` 布尔门槛；小时线 `daily_sharpe` 与组合检验按中国期货交易日（夜盘 `>=20:00` 归入次交易日）聚合。
-3. **控制选择偏差而不牺牲单边机会**：V3（`92×3=276` 全池硬过滤）曾在 `1day` Holdout 跌至 `-0.097`。V3.1 改为 **62 正交精简池 + 参数平台惩罚**（要求邻域中位数 Sharpe `> 0` 并对参数方差惩罚 `0.25*std`）+ **温和软先验（`-0.15`）**，在维持 `Val` `0` 成本和完整保留单边策略的前提下显著缓解过拟合。
-4. **检验口径说明**：由于同一 2025–2026-10 Holdout 已跨 V2/V3/V3.1 多轮检验，该区间应客观定位为**历史外推诊断基准（Diagnostic OOT）**，真正的新样本外盲测以 2026-12 起的实盘/模拟前瞻跟踪为准。
+### 各模块职责与信息边界
+1. **底层特征与统计画像（不可变底座）**：逐 Bar 计算 `ts_features.csv`（夜盘映射、跳空标记、效率比 `er_10/er_20`、波动率、`delta_oi`、投机度 `spec_ratio` 等 25 维特征）与 `stat_profile.json`（流动性、尾部肥厚、Hurst/VR/ADF 持续性、夜盘/开盘跳空占比、量仓相关性等 90+ 项指标）。
+2. **V3.1 隔离回测与 Holdout 验收（[research_engine.py](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/research_engine.py)）**：
+   * **完全实验隔离**：所有开发期折表、账本、消融、分级与 Holdout 结果统一保存在 `feature/experiments/V3_1_Curated/`（配合 `feature/latest.json` 指针），不覆盖原始特征且不与旧版结果混用。
+   * **冻结 `strategy_spec`**：记录完整 `strategy_id`、`dir_mode`（`LS / LongOnly / ShortOnly`）、参数字典与 `train_end_idx`，Holdout 严格反序列化执行并禁止静默退回默认参数。
+   * **交易日与口径修复**：`1h` 夜盘（`>=20:00`）统一归入下一交易日聚合；Step C 均价、成交量与 `be_bps` 仅基于开发期 `[0:dev_end]` 计算，并在高评级门槛中直接写入流动性条件。
+3. **AI 品种画像与四大类策略适配（[llm_variety_profiler.py](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/llm_variety_profiler.py)）**：
+   * 在不引入额外外部数据的前提下，将各品种双周期 `stat_profile.json`、`V3_1_Curated` 四大类（`trend / mean_reversion / breakout / volume_combo`）表现、Holdout 实测与台账状态喂给大模型，按严格 JSON Schema 生成结构化画像与可读卡片，并自动按 `P0/P1/P2/P3` 优先级归档。
+4. **单品种深度定制规范（[单品种策略研究方法流_SOP.md](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/%E5%8D%95%E5%93%81%E7%A7%8D%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6%E6%96%B9%E6%B3%95%E6%B5%81_SOP.md)）**：
+   * 针对选出的 `P1` 重点品种，按 5 阶段 SOP（Python 基线定位 → 纯状态型 WT8 30 年换月复测 → `A+B` GATE 共振升级 → 多空双腿归因 → 跨时代/多策略相关性装配）推进实盘定制。
 
 ---
 
-## 二、V3.1 核心研究结论（客观实证）
+## 二、V3.1 与 AI 画像关键实证结论
 
-* **V3.1 显著扭转了 V3 的过拟合滑坡（`n=72` 洁净 `Standard_Holdout`）**：
-  * `1day`：Holdout 末折平均 Sharpe 从 V3 的 `-0.097` 回升至 **`+0.041`**，开发期众数策略均值达 **`+0.138`**。
-  * `1h`：Holdout 末折平均 Sharpe 从 V3 的 `+0.137` 提升至 **`+0.180`**（亦高于 V2 的 `+0.174`）。
-* **单边策略（`ShortOnly` / `LongOnly`）表现大幅领先双向（`LS`）**：
-  * `1h` Holdout：`ShortOnly`（`n=17`）正收益占比 **`70.6%`**、平均 Sharpe **`+0.551`**、平均 Calmar **`+1.176`**；`LongOnly`（`n=14`）众数版平均 Sharpe **`+0.377`**；同期 `LS`（`n=39`）末折均值为 `+0.130`。
-  * `1day` Holdout：`ShortOnly`（`n=17`）正收益占比 **`64.7%`**、平均 Sharpe **`+0.243`**、平均 Calmar **`+0.856`**。
-* **方向先验的统计界限（诚实结论）**：Stage B 配对消融与交易日截面组合检验均表明，`soft_prior` / `hard_prior` 在全市场开发期尚未以统计显著性稳定战胜 `open_all`（尤其日线全组别组合 Sharpe 仍负，小时线 `hard_prior` 均 Sharpe `0.100` 高于 `anti_dir` `-0.061` 但组间差值 `p > 0.10`）；因此方向先验目前仅作**弱启发式偏置**，选品仍需依赖成本空间、回撤比与流动性综合复核。
-* **小时线分级有效性显著优于日线**：在 `1h` 上，通过开发期 `B_Survive_3bps` + `A_Strong_3bps_Liq`（共 `n=12`）的标的在 Holdout 上 **`11/12`（`91.7%`）取得正收益**（`B` 组均值 Sharpe `+0.777` / Calmar `+1.528`）；而 `1day` 高夏普开发期名单在 Holdout 上仍存在明显均值回归，单品种挑选时日线切忌只看历史极值 Sharpe。
-* **双期一致（Dev + Holdout 均正且抗摩擦、高流动性）重点实盘参考名单（`0` 成本，`MULTIPLIER=1.0`）**：
-  * **首推一致性主力（众数策略 == 末折策略）**：`烧碱主连 1h`（`KDJ_Rev@ShortOnly`，Holdout Sharpe **`4.22`** / Calmar **`7.62`** / `be_bps=24.6` / 均量 `4.1万`）、`花生仁主连 1h`（`BOLL@ShortOnly`，Holdout Sharpe **`0.86`** / Calmar **`1.05`** / `be_bps=17.3`）、`工业硅主连 1h`（`MACD_Rev@ShortOnly`，Holdout Sharpe **`0.86`** / Calmar **`1.24`** / `dev_be_bps=12.3` / `hold_be_bps=7.0`）。
-  * **待实盘对照高匹配标的**：`沪铜主连 1day`（`ADTM@LongOnly`，`B_Survive_3bps`，Holdout Sharpe **`0.87`** / Calmar **`0.78`** / `be_bps=36.3`）、`烧碱主连 1day`（`A_Strong_3bps_Liq`，`KDJ@LS` `0.70` / `DMA@LS` `1.97`）、`低硫燃料油主连 1h`（`A_Strong_3bps_Liq`，`Supertrend_Rev@ShortOnly` `0.37` / `BOLL@LS` `0.52` / `be_bps=25~39`）、`沪银主连 1h`（`RSI@LongOnly` `1.04` / `KDJ@LS` `0.90`）。
+* **V3.1 显著修复 V3 过拟合滑坡（`n=72` 洁净 `Standard_Holdout`）**：
+  * `1day` Holdout 末折平均 Sharpe 从 V3 的 `-0.097` 回升至 **`+0.041`**，开发期众数策略均值达 **`+0.138`**。
+  * `1h` Holdout 末折平均 Sharpe 从 V3 的 `+0.137` 提升至 **`+0.180`**。
+* **单边策略明显优于双向对称**：`1h` 上 `ShortOnly`（`n=17`）Holdout 正收益占比 **`70.6%`**、均 Sharpe **`+0.551`** / 均 Calmar **`+1.176`**；`LongOnly`（`n=14`）众数版均 Sharpe **`+0.377`**（`1day` 上 `ShortOnly` 均 Sharpe **`+0.243`**、`LongOnly` 众数 **`+0.396`**）。
+* **方向先验与周期可靠性**：`1h` 经过 `A/B`（抗万 3 摩擦+流动性）分级筛选的 `12` 个标的中 **`11/12`（`91.7%`）在 Holdout 取得正收益**；而 `1day` 存在较强均值回归，方向先验在全市场层面仍属弱启发式偏置。
+* **88 品种 AI 画像优先级分布**（截至 `V3_1_Curated`）：
+  * **`P1 稳健观察`（25 个）**：如 `烧碱主连`、`工业硅主连`、`花生仁主连`、`碳酸锂主连`、`沪铜主连`、`锰硅主连`、`硅铁主连`、`欧线集运主连`、`尿素主连`、`纯苯主连`、`多晶硅主连`、`钯主连` 等（存放于 `ai_portraits/cards/P1/`）。
+  * **`P2 低费率备选`（20 个）**：如 `低硫燃料油主连`、`沪银主连`、`不锈钢主连`、`对二甲苯主连`、`甲醇主连`、`债五主连`、`债十主连` 等（存放于 `ai_portraits/cards/P2/`）。
+  * **`P3 暂缓/避雷`（43 个）**：包含僵尸/停盘合约及开发期高分但 Holdout 显著失效品种（存放于 `ai_portraits/cards/P3/`）。
 
 ---
 
-## 三、项目目录结构与产物路径说明
+## 三、项目目录结构（已清理归档版）
 
 ```text
 My Strategy/
-├── Readme.md                          # 本文档：V3.1 研究流程、客观结论与产物路径总览
-├── research_engine.py                 # 核心引擎 (V3.1 正交WF / strategy_spec / 账本 / 交易日对齐 / Holdout)
-├── notebook.ipynb                     # 主研究笔记本
+├── Readme.md                          # 本文档：项目总览、流程规范与目录导航
+├── 单品种策略研究方法流_SOP.md        # 下一阶段：单品种定制与 WT8 长周期五步法 SOP
 ├── 择时指标库.md                      # 指标原理与策略注册清单说明
-├── 期货88品种实盘与策略分类.md        # 已实盘 / 待实盘 / 待回测品种追踪清单
+├── 期货88品种实盘与策略分类.md        # 已实盘 / 待实盘 / 待回测个人追踪台账
+├── research_engine.py                 # 核心回测引擎 (WF / 账本 / 消融 / 交易日对齐 / Holdout)
+├── llm_variety_profiler.py            # AI 品种画像与四大类适配批量生成脚本 (支持 P0~P3 分目录)
+├── notebook.ipynb                     # 研究开发笔记本
+├── prompts/
+│   └── variety_portrait_prompt.md     # AI 品种画像提示词规范与输出 JSON Schema
 ├── data/                              # 88 品种原始行情 ({1day,1hour}.csv) 与 future_list.csv
-├── strategy/                          # 92 个模块化择时策略源码与注册表 (V3.1 含 62 正交精简子集)
-│   ├── __init__.py                    # STRATEGY_REGISTRY_VERSION = "3.1.0-curated"
-│   ├── base.py                        # BaseStrategy / ReversedStrategy / Numba 算子
-│   ├── trend/                         # 趋势类 (SAR, Supertrend, MACD, AMA, BBI, DKX, TRIX...)
-│   ├── mean_reversion/                # 均值回归与单手区间网格择时 (ZScore, KDJ, BOLL, ATRBandGrid...)
-│   ├── breakout/                      # 突破类 (Donchian_Filtered, Turtle, OutsideBar, HCL...)
-│   └── volume_combo/                  # 量价/共振类 (BOLL_RSI, SAR_EMA120, RSI_ADX, OBV)
+├── strategy/                          # 92 个模块化择时策略 (trend / mean_reversion / breakout / volume_combo)
 ├── tests/
-│   └── test_research_engine.py        # 因果性、非零成本账本、隔离性、strategy_spec与夜盘日对齐全套单测
+│   └── test_research_engine.py        # 因果性、非零成本账本、隔离性、strategy_spec 与交易日单测
 └── feature/
-    ├── latest.json                    # 指向当前最新权威实验 (experiments/V3_1_Curated)
-    ├── <品种名>主连/<1day|1h>/       # 不可变 ts_features.csv / stat_profile.json 及最新 V3.1 三类图表镜像
+    ├── latest.json                    # 指向当前权威实验 (experiments/V3_1_Curated/manifest.json)
+    ├── data_quality_report.csv        # 全市场数据质量审计
+    ├── profile_summary_{1day,1h}.csv  # 全市场 88 品种统计画像汇总表
+    ├── profile_overview.png           # 全市场统计画像总览图
+    ├── <品种名>主连/<1day|1h>/       # 不可变基础特征与最新 V3.1 三类图表镜像
+    │   ├── ts_features.csv            # Bar 级特征与微结构序列
+    │   ├── stat_profile.json          # 单品种 90+ 维统计画像
     │   ├── equity_curve_<胜出策略>_<方向>.png  # 开发期 OOS 收益与回撤曲线
     │   ├── multi_strategy_curves.png          # WF 胜出 + Top 3 默认静态 + Buy&Hold 对比图
-    │   └── holdout_curve_<末折策略>_<方向>.png # Dev OOS -> 至 2026-10-29 Holdout 全接力及放大图
-    └── experiments/
-        └── V3_1_Curated/              # V3.1 完全隔离实验产物根目录
-            ├── manifest.json          # 策略池、软先验/平台参数、Git Commit 与数据哈希快照
-            ├── v31_playbook_{1day,1h,all}.csv
-            ├── walk_forward/<品种>/<tf>/     # 单品种 wf_folds.csv / oos_equity.csv / oos_trades.csv / strategy_summary.json / 三类图表
-            ├── ablation/              # Stage B: 5组配对消融 + 交易日截面组合检验 + 成本阶梯 + step_b_ablation_and_cost.png
-            ├── behavior/              # Stage C: 纯开发期口径信号衰减 + 含流动性门控分级表
-            └── holdout/               # Stage D: Holdout 全市场明细、汇总推荐表 + holdout_acceptance_report.png
+    │   └── holdout_curve_<末折策略>_<方向>.png # Dev OOS -> 至 2026-10-29 Holdout 全接力图
+    ├── experiments/
+    │   └── V3_1_Curated/              # V3.1 权威实验产物 (与历史版本彻底隔离)
+    │       ├── manifest.json          # 实验快照 (策略池 / 软先验参数 / Git Commit / 数据哈希)
+    │       ├── v31_playbook_{1day,1h,all}.csv # 88 品种 × 双周期开发期主结果总表
+    │       ├── walk_forward/<品种>/<tf>/     # 单品种 wf_folds / oos_equity / oos_trades / all_strategies_eval / summary / 图表
+    │       ├── ablation/              # Stage B: 5 组消融、交易日截面检验、成本阶梯及总图
+    │       ├── behavior/              # Stage C: 信号前向衰减与含流动性门控分级表
+    │       ├── holdout/               # Stage D: Holdout 全市场明细、按分级/方向汇总与验收总图
+    │       └── ai_portraits/          # 88 品种 AI 画像最终档案
+    │           ├── ai_variety_portraits.csv   # 88 品种四大类评分、大致策略与卡片路径总表
+    │           ├── ALL_VARIETIES_PORTRAIT.md  # 全市场画像手册汇总
+    │           ├── json/<品种>.json           # 严格 Schema 校验后的结构化画像
+    │           └── cards/<P1|P2|P3>/<品种>.md # 按推进优先级分目录归档的阅读卡片
+    └── _archive_v2_v3/                # 已归档的历史 V2 / V3 旧版产物快照 (供追溯，不参与新流程)
 ```
 
 ---
 
-## 四、快速验证与调用
+## 四、常用命令速查
 
-```python
-import pandas as pd
-from strategy import get_strategy, list_strategies
+1. **运行全套自动化单测**（策略因果性、非零成本账本一致性、V3.1 隔离与 `strategy_spec` 校验）：
+   ```powershell
+   D:\Anaconda3\envs\TqSDK\python.exe tests/test_research_engine.py
+   ```
+2. **重跑或增量生成 AI 品种画像卡**（自动按 `P0/P1/P2/P3` 归档，支持断点续跑）：
+   ```powershell
+   $env:OPENAI_BASE_URL = "https://your-api-endpoint/v1"
+   $env:OPENAI_API_KEY  = "your-api-key"
+   D:\Anaconda3\envs\TqSDK\python.exe -u llm_variety_profiler.py --model gpt-6.1-sol --reasoning-effort high --workers 1
+   ```
+3. **直接调用策略库**：
+   ```python
+   import pandas as pd
+   from strategy import get_strategy, list_strategies
 
-bars = pd.read_csv("data/硅铁主连/1hour.csv")
-mr_candidates = list_strategies(behavior_type="mr_like")
-positions = get_strategy("OutsideBar_Rev").generate_positions(bars)
-```
-
-运行全套自动化单测（因果性、账本对账、Train 年化边界、Holdout 封存及评估器校验）：
-
-```bash
-python tests/test_research_engine.py
-```
+   bars = pd.read_csv("data/硅铁主连/1hour.csv")
+   mr_candidates = list_strategies(behavior_type="mr_like")
+   positions = get_strategy("OutsideBar_Rev").generate_positions(bars)
+   ```

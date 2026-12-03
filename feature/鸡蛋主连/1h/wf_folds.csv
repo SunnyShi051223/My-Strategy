@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.1573,Clean,1222.34,RSI_Rev@LS,RSI_Rev,LS,"(6,12)",1.534,1499.0
-2,neutral,-0.095,Clean,1219.51,RobustZ_Fixed3@LS,RobustZ_Fixed3,LS,"w=19,ent=2.25,h=3",2.7726,12.0
-3,mr,-0.3308,Clean,1214.94,ROC_Rev@ShortOnly,ROC_Rev,ShortOnly,(12)(def),1.8227,892.0

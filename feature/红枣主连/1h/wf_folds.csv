@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.1602,Clean,1212.68,ZScore_Fixed3_Rev@ShortOnly,ZScore_Fixed3_Rev,ShortOnly,"w=25,ent=2.34,h=3",2.558,300.0
-2,neutral,-0.0801,Clean,1211.6,Donchian_Rev@LS,Donchian_Rev,LS,n=15,2.5036,-135.0
-3,neutral,-0.2452,Clean,1213.04,KDJ@ShortOnly,KDJ,ShortOnly,"(14,3,3)",2.2323,-1780.0

@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.4928,Clean,252.0,DMA@LongOnly,DMA,LongOnly,"(8,34,8)",2.1722,-5520.0
-2,neutral,0.02,Clean,252.0,RobustZ_Revert@LS,RobustZ_Revert,LS,"w=23,ent=1.8,exit=0.25",2.542,-3500.0
-3,neutral,-0.0908,Clean,252.0,ADTM@LongOnly,ADTM,LongOnly,"(30,10)",1.2685,2900.0

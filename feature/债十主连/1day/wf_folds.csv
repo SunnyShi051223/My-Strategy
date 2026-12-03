@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.4338,Clean,252.0,OBV_Rev@LS,OBV_Rev,LS,(30)(def),2.0969,0.98
-2,neutral,-0.3069,Clean,252.0,DMI@LongOnly,DMI,LongOnly,"(14,25)",1.209,0.14
-3,neutral,-0.4611,Clean,252.0,ADTM_Rev@LongOnly,ADTM_Rev,LongOnly,"(23,8)(def)",2.3827,2.8

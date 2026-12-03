@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,0.1226,Clean,252.0,BarUpDn_Rev@ShortOnly,BarUpDn_Rev,ShortOnly,default,1.9446,728.0
-2,neutral,0.198,Clean,252.0,OBV_Rev@ShortOnly,OBV_Rev,ShortOnly,(30)(def),3.3561,224.0

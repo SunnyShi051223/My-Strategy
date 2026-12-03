@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.6145,Clean,1724.84,DMA_Rev@LongOnly,DMA_Rev,LongOnly,"(8,34,8)",5.1676,50.0
-2,mr,-1.7838,Clean,1672.01,OutsideBar_Rev@LongOnly,OutsideBar_Rev,LongOnly,default,3.5108,1281.0

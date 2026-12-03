@@ -1,3 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.8656,Clean,252.0,DKX_Rev@LS,DKX_Rev,LS,"(20,8)",2.0939,514.0
-2,neutral,-1.1571,Clean,252.0,SAR_EMA120_Rev@LS,SAR_EMA120_Rev,LS,"(0.015,0.18,120)",1.9795,936.0

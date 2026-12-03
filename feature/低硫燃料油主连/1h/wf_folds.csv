@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.8308,Clean,1691.37,BOLL@LS,BOLL,LS,"(20,1.5)",2.0848,1736.0
-2,mr,-0.7151,Clean,1687.65,Donchian_Rev@LS,Donchian_Rev,LS,n=19,3.1085,1727.0
-3,mr,-0.8463,Clean,1687.99,ADTM@ShortOnly,ADTM,ShortOnly,"(23,8)(def)",3.2923,-221.0

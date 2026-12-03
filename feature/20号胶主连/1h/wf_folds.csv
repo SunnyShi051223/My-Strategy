@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.1101,Clean,1630.94,BollingerGrid@ShortOnly,BollingerGrid,ShortOnly,"(19,1.25)",3.1454,-2035.0
-2,mr,-1.2365,Clean,1651.05,KDJ_Rev@LS,KDJ_Rev,LS,"(14,3,3)",3.1585,3085.0
-3,mr,-1.3226,Clean,1658.9,SAR_EMA120_Rev@LongOnly,SAR_EMA120_Rev,LongOnly,"(0.02,0.2,120)(def)",2.7549,-235.0

@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,neutral,-0.3156,Clean,252.0,GUPPYMA_Rev@ShortOnly,GUPPYMA_Rev,ShortOnly,mean(def),3.0597,60.0
-2,neutral,-0.2387,Clean,252.0,OutsideBar_Rev@LS,OutsideBar_Rev,LS,default,2.2502,-431.0
-3,trend,0.3136,Clean,252.0,ADTM_Rev@LS,ADTM_Rev,LS,"(30,10)",1.5525,-1155.0

@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.988,Clean,2172.89,KDJ_Rev@LongOnly,KDJ_Rev,LongOnly,"(9,3,3)(def)",1.5013,-76210.0
-2,mr,-0.8445,Clean,2122.01,WR@LS,WR,LS,"(14,-80,-20)(def)",2.0333,-109270.0
-3,mr,-0.8765,Clean,2123.57,ZScore_Revert@LS,ZScore_Revert,LS,"w=20,ent=2.19,exit=0.25",1.8315,26590.0

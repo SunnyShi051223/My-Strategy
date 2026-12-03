@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-1.3876,Clean,252.0,PercentStepGrid@LongOnly,PercentStepGrid,LongOnly,step=1.0%,2.5896,-182.6
-2,mr,-1.5418,Clean,252.0,RobustZ_Fixed3@ShortOnly,RobustZ_Fixed3,ShortOnly,"w=17,ent=1.96,h=3",1.0838,150.4
-3,mr,-1.4947,Clean,252.0,WR@ShortOnly,WR,ShortOnly,"(10,-80,-20)",1.4466,-1118.2

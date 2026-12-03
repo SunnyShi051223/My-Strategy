@@ -1,4 +1,0 @@
-﻿fold_id,train_direction,train_trend_score,dq_test,train_ann_factor,selected_full,selected_base,selected_dir,selected_params,val_sharpe,test_pnl
-1,mr,-0.8473,Clean,252.0,StochRSI@LongOnly,StochRSI,LongOnly,"(21,14,30-70)",1.7901,-1011.0
-2,neutral,-0.7829,Clean,252.0,StochRSI@LS,StochRSI,LS,"(21,14,30-70)",1.3219,55.0
-3,mr,-0.6033,Clean,252.0,OBV_Rev@ShortOnly,OBV_Rev,ShortOnly,(30)(def),0.9983,184.0

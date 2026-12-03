@@ -7,7 +7,7 @@
       3) 期货88品种实盘与策略分类.md (已实盘 / 待实盘 / 待回测追踪台账)
   - 通过标准 OpenAI-compatible 接口 (base_url + api_key + model) 输出:
       - json/<品种>.json (严格校验的四大类适配与性格画像 JSON)
-      - cards/<品种>.md (单品种可读画像卡)
+      - cards/<P0|P1|P2|P3>/<品种>.md (按推进优先级分目录归档的单品种可读画像卡)
       - ai_variety_portraits.csv (88 品种汇总总表)
       - ALL_VARIETIES_PORTRAIT.md (全市场汇总档案手册)
 """
@@ -475,6 +475,31 @@ def render_variety_markdown(p: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _get_priority_dir_name(priority_tier: str) -> str:
+    m = re.match(r"^(P\d+)", str(priority_tier or "").strip(), flags=re.I)
+    return m.group(1).upper() if m else "Other"
+
+
+def _get_card_output_path(out_root: Path, sym: str, priority_tier: str) -> Path:
+    return out_root / "cards" / _get_priority_dir_name(priority_tier) / f"{sym}.md"
+
+
+def _save_card_by_priority(out_root: Path, sym: str, portrait: dict) -> Path:
+    p_tier = portrait.get("overall_action_advice", {}).get("priority_tier", "")
+    target = _get_card_output_path(out_root, sym, p_tier)
+    cards_root = out_root / "cards"
+    if cards_root.exists():
+        root_old = cards_root / f"{sym}.md"
+        if root_old.exists() and root_old != target:
+            root_old.unlink(missing_ok=True)
+        for sub_old in cards_root.glob(f"P*/{sym}.md"):
+            if sub_old != target:
+                sub_old.unlink(missing_ok=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(render_variety_markdown(portrait), encoding="utf-8")
+    return target
+
+
 def export_consolidated_outputs(out_root: Path = OUT_ROOT) -> Tuple[Path, Path]:
     json_dir = out_root / "json"
     rows = []
@@ -487,11 +512,13 @@ def export_consolidated_outputs(out_root: Path = OUT_ROOT) -> Tuple[Path, Path]:
         t1h = p["timeframe_profiles"]["1h"]
         s1d = t1d["category_fit_scores"]
         s1h = t1h["category_fit_scores"]
+        p_dir = _get_priority_dir_name(adv["priority_tier"])
         rows.append({
             "品种名称": p["variety_name"],
             "主连代码": p["main_contract"],
             "台账分类": p["current_status_category"],
             "优先级": adv["priority_tier"],
+            "卡片路径": f"cards/{p_dir}/{p['variety_name']}.md",
             "优选周期": adv["best_timeframe"],
             "性格标签": " | ".join(p["personality_tags"]),
             "一句话结论": p["one_line_summary"],
@@ -526,12 +553,14 @@ def process_one(
     reasoning_effort: Optional[str] = None, timeout: int = 180,
 ) -> Tuple[str, str]:
     json_out = out_root / "json" / f"{sym}.json"
-    card_out = out_root / "cards" / f"{sym}.md"
     payload_out = out_root / "payloads" / f"{sym}_payload.json"
 
     if resume and not dry_run and json_out.exists():
         try:
-            validate_portrait_schema(json.loads(json_out.read_text(encoding="utf-8")))
+            existing = validate_portrait_schema(json.loads(json_out.read_text(encoding="utf-8")))
+            card_path = _get_card_output_path(out_root, sym, existing["overall_action_advice"]["priority_tier"])
+            if not card_path.exists():
+                _save_card_by_priority(out_root, sym, existing)
             return sym, "SKIPPED_EXISTS"
         except Exception:
             pass
@@ -552,9 +581,8 @@ def process_one(
         temperature=temperature, reasoning_effort=reasoning_effort, timeout=timeout,
     )
     json_out.parent.mkdir(parents=True, exist_ok=True)
-    card_out.parent.mkdir(parents=True, exist_ok=True)
     json_out.write_text(json.dumps(portrait, ensure_ascii=False, indent=2), encoding="utf-8")
-    card_out.write_text(render_variety_markdown(portrait), encoding="utf-8")
+    _save_card_by_priority(out_root, sym, portrait)
     return sym, f"OK({portrait['overall_action_advice']['priority_tier']})"
 
 
