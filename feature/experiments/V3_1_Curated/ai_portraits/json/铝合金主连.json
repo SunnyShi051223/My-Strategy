@@ -1,0 +1,70 @@
+{
+  "variety_name": "铝合金主连",
+  "main_contract": "KQ.m@SHFE.ad",
+  "current_status_category": "已实盘",
+  "personality_tags": [
+    "短历史探索型",
+    "短周期均值回归倾向",
+    "夜盘开盘跳空主导型",
+    "量仓驱动较弱",
+    "反向策略占优"
+  ],
+  "one_line_summary": "铝合金日线与小时线均呈低效率、偏反转的统计特征，当前开发期结果以_Rev策略占优，其中1h的RSI_Rev与OBV_Rev更具交易样本和成本优势，但因尚无独立Holdout应以扩指标和模拟跟踪为主。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线338根、小时线3004根，两个周期zero_vol_ratio均为0，说明样本内无零成交断层；日均成交量7144.22、平均收盘持仓量12828.12，小时均成交量803.84、平均收盘持仓量12917.17，小时线成交连续性较好但单根成交量明显低于日线。两个周期has_quality_alert均为false，test_validity均为Valid_OOS_Positive且test_dq_alert为Clean，但data_tier均为ShortHistory_Exploratory，当前仅有开发期探索样本，尚缺独立Holdout检验。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4357、vr_5为0.8675、vr_20为0.5799，er_20_mean仅0.1791，runs_z为0.3657且runs_p为0.7146，整体不支持强趋势持续，20期尺度存在较明显反持续和均值回归倾向。小时线hurst_dfa为0.4462、vr_5为0.8726且p值为0.0256、vr_20为0.7618且p值为0.0812，er_20_mean为0.2170、acf_1为-0.0611；runs_z为4.48且runs_p为0，说明序列结构显著偏离随机，但结合VR低于1和负一阶自相关，更适合优先考察反转型策略而非直接追趋势。两个周期dev20_adf_p均为0.0，也支持价格偏离存在回归建模空间。",
+    "volatility_and_session": "日线vol_yz_ann为0.1697，vol_intraday_ann为0.1315，vol_gap_ann为0.0565，overnight_var_ratio为0.1558，night_open_gap_share未提供且jump_flag_count为1，整体波动中日内波动占主导但仍存在跳空。日线wick_ratio_med为0.6066，存在一定上下影线和毛刺。小时线vol_yz_ann为0.1758、vol_intraday_ann为0.1488、vol_gap_ann为0.0672，overnight_var_ratio为0.1695；night_cc_var_share为0.4316而night_open_gap_share达到0.6227，说明夜盘开盘跳空对小时线风险贡献突出。小时线jump_flag_count为2、wick_ratio_med为0.5556，需防范夜盘开盘和影线造成的反向信号磨损；两个周期arch_lm5_p均为0.0，波动存在显著聚集性。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.4632，corr_ret_doi为0.1147、corr_doi_next_ret为0.1383，量仓变化与收益及下一期收益均为弱正相关；corr_vol_absret为0.4484，成交量变化与绝对收益的联动较明显。小时线spec_ratio_med仅为0.0423，corr_ret_doi为0.0882、corr_doi_next_ret为0.0016，量仓对下一期收益几乎没有预测关联，但corr_vol_absret为0.4963，成交量更像是波动放大器而非方向信号。综合看，日线量仓信息相对更有解释力，小时线不宜仅依靠持仓变化做方向判断。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "ShortHistory_Exploratory / U_Short_or_Alert",
+      "category_fit_scores": {
+        "trend": 65,
+        "mean_reversion": 76,
+        "breakout": 67,
+        "volume_combo": 28
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "breakout"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "优先回测和小规模模拟SAR_Rev@LS，开发期primary_strategy_full即为该策略，OOS Sharpe为2.0951、Calmar为6.5155、胜率70%、交易10笔、dev_be_bps为42.42；分类结果中ATRBandGrid@LS的Sharpe为2.724、Calmar为7.485，Donchian_Filtered_Rev@LongOnly的Sharpe为3.081、Calmar为10.345，但对应交易数仅4至5笔，证据有限。日线Buy&Hold OOS Sharpe为-0.058、Calmar为-0.111、total_pnl为-55.0，不能据此否定反向或单边反转策略，但目前仅有1个Walk-Forward fold，且尚缺独立Holdout，建议先模拟跟踪。",
+      "avoid_strategies": "避免把正向趋势跟踪、正向突破和volume_combo作为日线首选；开发期Top20中trend虽有11个、mean_reversion有6个、breakout有3个，但高排名示例几乎均为behavior为mr_like的_Rev策略，volume_combo进入Top20数量为0。Donchian_Filtered_Rev@LongOnly和Turtle_Rev@LS虽然Sharpe分别为3.081和2.855，但交易数分别仅5笔和4笔，不宜直接据此实盘扩仓。"
+    },
+    "1h": {
+      "data_tier_and_grade": "ShortHistory_Exploratory / U_Short_or_Alert",
+      "category_fit_scores": {
+        "trend": 78,
+        "mean_reversion": 90,
+        "breakout": 68,
+        "volume_combo": 84
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "volume_combo"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "优先围绕OBV_Rev@LS和RSI_Rev@LS扩指标。OBV_Rev@LS为primary_strategy_full，OOS Sharpe为2.3378、daily Sharpe为2.2584、Calmar为6.8589、交易94笔、胜率75.53%、最大回撤0.20%，dev_be_bps为6.54；category_top中RSI_Rev@LS开发期Sharpe为3.392、Calmar为8.827、交易218笔、胜率69.7%、be_bps为4.28，OBV_Rev@LS分类表现Sharpe为3.053、Calmar为10.106、交易107笔。RSI_Rev的be_bps低于6，明确仅适合低手续费/极低滑点账户。小时线Buy&Hold OOS Sharpe为-0.012、Calmar为-0.028、total_pnl为-15.0，反向LS方向仍有独立研究价值，但因仅有2个Walk-Forward folds且尚缺独立Holdout，当前仅有开发期探索样本，尚缺独立Holdout检验，建议先模拟跟踪。",
+      "avoid_strategies": "避免将普通正向趋势或正向突破作为默认首选，也避免仅凭少量交易的网格结果直接放大仓位。小时线Top20中trend有8个、mean_reversion有6个、breakout有3个、volume_combo有3个，代表性高分策略主要为behavior为mr_like的_Rev版本；PercentStepGrid@LS虽Sharpe为2.432，但仅8笔交易且be_bps为65.55。对于RSI_Rev@LS及RSI_Rev@LongOnly的be_bps分别为4.28和4.23，应避免在普通手续费或较高滑点账户中直接采用。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P2低费率备选",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "当前台账状态为已实盘，建议按“已实盘扩指标”处理而非立即替换。优先在1h保留并对照现有反BBI多空、反RSI多空，扩展OBV_Rev@LS和RSI_Rev@LS；其中OBV_Rev拥有94笔开发期OOS交易，RSI_Rev拥有218笔分类样本，但RSI_Rev的be_bps低于6，仅适合低手续费/极低滑点账户。日线SAR_Rev@LS、ATRBandGrid@LS及Donchian_Filtered_Rev可作为低频模拟候选，不宜因单个fold的高Sharpe直接提拔为实盘核心。两个周期均仅有开发期探索样本，尚缺独立Holdout检验，先模拟跟踪并等待更长历史或盲测结果。",
+    "risk_warnings": [
+      "1day和1h的data_tier均为ShortHistory_Exploratory，且holdout_to_2026-10-29均为空；当前仅有开发期探索样本，尚缺独立Holdout检验，不应将开发期Sharpe直接视为稳健实盘收益。",
+      "日线仅有1个Walk-Forward fold，SAR_Rev@LS OOS交易数为10、HAC p值为0.1279；日线分类高分策略也多仅有4至15笔交易，参数和方向稳定性不足。",
+      "小时线虽有2个Walk-Forward folds，OBV_Rev@LS OOS交易94笔、胜率75.53%，但HAC p值为0.0984，仍未形成强统计显著性证据。",
+      "小时线RSI_Rev@LS和RSI_Rev@LongOnly的开发期be_bps分别为4.28和4.23，低于6 bps，仅适合低手续费/极低滑点账户；OBV_Rev@LS的分类be_bps为7.52，成本优势也并非特别宽裕。",
+      "小时线night_open_gap_share为0.6227、night_cc_var_share为0.4316，且jump_flag_count为2；夜盘开盘跳空可能造成反向信号滑移和止损跳过，需单独评估夜盘执行。",
+      "两个周期arch_lm5_p均为0.0，波动聚集显著；小时线corr_vol_absret为0.4963，成交量放大常伴随绝对收益上升，极端波动阶段应控制仓位和交易频率。",
+      "两个周期主要胜出策略的behavior均为mr_like，若后续市场状态转为趋势持续，_Rev策略可能出现连续反向止损；不得仅依据当前反向策略占优就排除趋势和突破状态切换风险。",
+      "日线和小时线Buy&Hold OOS total_pnl分别为-55.0和-15.0，说明样本期单纯持有并不占优，但这不是放大反向策略仓位或忽略Holdout缺失的充分理由。"
+    ]
+  }
+}

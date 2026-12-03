@@ -1,0 +1,67 @@
+{
+  "variety_name": "纯碱主连",
+  "main_contract": "KQ.m@CZCE.SA",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "日线开发期弱、Holdout反转改善",
+    "小时线趋势候选集中",
+    "空头候选偏多",
+    "夜盘开盘跳空占比高",
+    "手续费敏感的小时线策略"
+  ],
+  "one_line_summary": "纯碱日线 DMA_Rev 在独立 Holdout 表现转正但开发期证据偏弱，小时线趋势类候选较集中却存在开发与 Holdout 分化，整体宜先回测复核而非直接提拔。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量 1004632.95、均收盘持仓量 695063.11；小时线均成交量 146220.76、均收盘持仓量 707014.17。两周期 has_quality_alert 均为 false，Walk-Forward 与 Holdout 的数据质量标记均为 Clean；未见输入所示停盘或零成交质量告警。小时线 zero_vol_ratio 为 0.0002，日线为 0.0。",
+    "trend_vs_mean_reversion": "日线 hurst_dfa 为 0.5084，vr_5 为 0.9932、vr_20 为 1.0369，er_20_mean 为 0.2606，runs_z 为 1.6889；小时线 hurst_dfa 为 0.5139，vr_5 为 1.0228、vr_20 为 1.03，er_20_mean 为 0.2569，runs_z 为 2.6377（runs_p 为 0.0083）。两周期 Hurst 均仅略高于 0.5，VR 接近 1，ER 偏低，显示持续性与均值回归信号都不强；小时线 runs 统计提示序列结构值得关注，但不能单凭该值断言趋势优势。静态候选中小时线趋势类占 top20 的 14 个，日线四类各占 5 个；KDJ、RSI 等候选的 behavior 标为 trend_like，不应因库分类而误判为均值回归证据。",
+    "volatility_and_session": "日线 vol_yz_ann 为 0.3814、vol_intraday_ann 为 0.3301、vol_gap_ann 为 0.2015，overnight_var_ratio 为 0.2715，natr_14_med 为 0.0284，wick_ratio_med 为 0.5532。小时线对应 vol_yz_ann 为 0.3864、vol_intraday_ann 为 0.3096、vol_gap_ann 为 0.2039，overnight_var_ratio 为 0.3027，natr_14_med 为 0.0101，wick_ratio_med 为 0.5833；夜盘方差占比 night_cc_var_share 为 0.4882，night_open_gap_share 为 0.9082，显示小时线夜盘开盘跳空贡献突出，且影线占比不低，需防范毛刺与跳空导致的进出场偏差。",
+    "oi_and_volume_behavior": "日线 spec_ratio_med 为 1.4808，corr_ret_doi 为 0.0145、corr_doi_next_ret 为 -0.0222、corr_vol_absret 为 0.229；小时线 spec_ratio_med 为 0.1824，corr_ret_doi 为 0.0424、corr_doi_next_ret 为 -0.0212、corr_vol_absret 为 0.3222。同期收益与持仓变化相关性均较弱，持仓变化对下一期收益的相关性也略为负；成交量与绝对收益的相关性小时线高于日线，但仍不足以单独证明稳定的量价优势。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge（Valid_OOS_Weak；Holdout Clean）",
+      "category_fit_scores": {
+        "trend": 52,
+        "mean_reversion": 56,
+        "breakout": 49,
+        "volume_combo": 48
+      },
+      "recommended_top_categories": [
+        "均值回归与单手区间网格",
+        "趋势跟踪"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "优先将 DMA_Rev@LS 作为待复核候选：开发期 OOS Sharpe 为 -0.0501、Calmar 为 -0.0369，证据等级 D_No_Edge；但同策略 Holdout Sharpe 为 1.0593、Calmar 为 1.391，年化收益为 5.87%，最大回撤为 4.22%，19 笔交易胜率 68.42%，且 is_consistent_last_eq_mode 为 true。该结果支持进入进一步滚动复核，不足以直接视为稳定优势。静态候选可对照 MA_Cross@ShortOnly（Sharpe 0.847、Calmar 0.864）及 SAR_EMA120_Rev@LS（Sharpe 0.862），但其样本表现不能替代独立验证。",
+      "avoid_strategies": "避免把开发期 top 候选直接当作已验证首选：SAR_EMA120_Rev@LS、MA_Cross@ShortOnly、ATR_Breakout_Rev@LS 的默认候选 Sharpe 分别为 0.86、0.85、0.81，但整体开发期 OOS Sharpe 为负且 HAC p 值为 0.9428。尤其突破类反做候选 ATR_Breakout_Rev@LS 仅 9 笔交易、盈亏平衡单边费率 472.14 bps，样本有限，不能据此推广。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / C_Thin_or_ZeroCost（Valid_OOS_Positive；Holdout Clean）",
+      "category_fit_scores": {
+        "trend": 58,
+        "mean_reversion": 48,
+        "breakout": 25,
+        "volume_combo": 36
+      },
+      "recommended_top_categories": [
+        "趋势跟踪",
+        "均值回归与单手区间网格"
+      ],
+      "preferred_reverse_mode": "正向",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "趋势类静态候选最集中，BBI@LS、KDJ@LS、HULLMA@LS 的开发期 Sharpe 分别为 1.179、1.172、1.149；但主策略 BBI@ShortOnly 的开发期总体 OOS Sharpe 仅 0.0125，且 is_consistent_last_eq_mode 为 false。Holdout 最后一策略 OutsideBar@LS Sharpe 为 -0.5182、Calmar 为 -0.567，年化收益为 -2.89%；Holdout mode Sharpe 为 0.6039、Calmar 为 0.7469，但盈亏平衡单边费率仅 3.2883 bps。可把趋势类作为低成本条件下的研究候选，先做滚动复核，不宜直接实盘提拔。",
+      "avoid_strategies": "避免将 OutsideBar@LS 作为首选：开发期最新折策略与 Holdout 最后一策略对应的 Holdout Sharpe 为 -0.5182，存在开发与 Holdout 分化风险。突破类 top20 中没有候选（count_in_top20 为 0），暂不优先配置。开发期 dev_be_bps 为 0.15 bps、Holdout 最后一策略 hold_last_be_bps 为 0.0、Holdout mode 为 3.2883 bps，均低于 6 bps，仅适合低手续费/极低滑点账户；实际交易摩擦可能改变结果。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1day",
+    "action_summary_for_book": "台账状态为待回测，建议维持待回测：优先针对日线 DMA_Rev@LS 做扩展滚动验证，并核对 Holdout 结果对参数与样本区间的敏感性；小时线趋势候选仅作为低成本研究备选，暂不提拔为实盘策略。",
+    "risk_warnings": [
+      "日线开发期 OOS Sharpe 为 -0.0501、Calmar 为 -0.0369、HAC p 值为 0.9428，尽管 DMA_Rev@LS 的 Holdout Sharpe 为 1.0593、Calmar 为 1.391，开发期与 Holdout 表现反差明显，需警惕样本区间依赖。",
+      "小时线开发期 OOS Sharpe 为 0.0125、Calmar 为 0.0053，Holdout 最后一策略 Sharpe 为 -0.5182；Holdout mode Sharpe 虽为 0.6039，但 is_consistent_last_eq_mode 为 false，不能据较好的 mode 结果忽略不一致性。",
+      "小时线 dev_be_bps 为 0.15、hold_last_be_bps 为 0.0、hold_mode_be_bps 为 3.2883，均低于 6 bps，仅适合低手续费/极低滑点账户。",
+      "小时线 night_open_gap_share 为 0.9082，night_cc_var_share 为 0.4882，夜盘开盘跳空相关波动突出，需重点复核跳空时段的信号执行与回撤表现。",
+      "日线 MA_Cross@ShortOnly 等空头候选表现较好，但日线主策略 Holdout 为 LS；不应仅依据偏空候选或 Buy-and-Hold 表现决定方向，需按策略自身的独立验证结果评估。"
+    ]
+  }
+}

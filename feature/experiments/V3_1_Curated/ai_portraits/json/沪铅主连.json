@@ -1,0 +1,66 @@
+{
+  "variety_name": "沪铅主连",
+  "main_contract": "KQ.m@SHFE.pb",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "低效率震荡偏回归",
+    "反向信号占优",
+    "夜盘开盘跳空显著",
+    "策略样本外稳定性不足"
+  ],
+  "one_line_summary": "沪铅统计上呈弱持续、偏反转特征，开发期反向均值回归候选较突出，但日线与小时线主策略均未通过样本外检验，当前应继续回测而非提拔实盘。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量为43841.27、平均收盘持仓量为40967.44；小时线均成交量为4984.08、平均收盘持仓量为41694.98。两个周期均无质量警报，日线零成交占比为0.0%，小时线为0.0005%，数据质量整体干净；小时线零收益占比为0.0682%，高于日线的0.0175%。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4782，小时线为0.4838，均略低于0.5；vr_5/vr_20分别为0.887/0.8868与0.945/0.931，呈一定反持续性。er_20_mean为日线0.2086、小时线0.2462，显示路径效率偏低；日线runs_z为1.3656、runs_p为0.1721，小时线runs_z为6.538、runs_p为0.0，小时线存在显著序列结构，但Walk-Forward与Holdout结果未证实可稳定转化为收益。开发期类别候选主要由反向版本构成，均值回归方向可作为研究重点，不宜视为已验证优势。",
+    "volatility_and_session": "年化Yang-Zhang波动率日线为0.1836、小时线为0.1878；隔夜方差占比分别为0.1611和0.1654。日线wick_ratio_med为0.5752，小时线为0.5714，均显示影线波动不可忽略。小时线夜盘收盘收益方差占比为0.4908，night_open_gap_share为0.722，开盘跳空贡献突出；日线jump_flag_count为8，小时线也为8。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.9836，小时线为0.0897；日线corr_ret_doi为0.0216、corr_doi_next_ret为0.022，小时线分别为0.0197和-0.0001，量仓变化与当期及下一期收益的线性相关均弱。corr_vol_absret日线为0.1437、小时线为0.34，小时线成交量与绝对收益的关联更明显，但不能单独据此认定量价策略有稳定优势。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge",
+      "category_fit_scores": {
+        "trend": 38,
+        "mean_reversion": 54,
+        "breakout": 27,
+        "volume_combo": 43
+      },
+      "recommended_top_categories": [
+        "均值回归与单手区间网格",
+        "量价与共振"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "仅把LS反向均值回归作为后续验证方向：开发期mean_reversion类别Top20有8个，RSI_Rev@LS Sharpe为0.916、Calmar为0.506、201笔交易、盈亏平衡单边费率为12.02 bps；但开发期主策略BollingerGrid@LS的OOS Sharpe为-0.1486，Holdout最后策略MA_Cross_Rev@LongOnly的Sharpe为-0.0313、Calmar为-0.0251，且仅7笔交易。Holdout模式指标Sharpe为0.9832、Calmar为1.5779，但与开发期主策略不一致，且模式盈亏平衡单边费率为30.4448 bps，尚不足以支持提拔。",
+      "avoid_strategies": "避免把开发期高Sharpe反向量价候选直接作为实盘首选：SAR_EMA120_Rev@LongOnly开发期Sharpe为1.145，但盈亏平衡单边费率为75.04 bps；同时主策略OOS Sharpe为负、Holdout最后策略也为负，存在开发期候选筛选偏差及样本外不稳定风险。突破类Top20仅3个，且代表性ATR_Breakout_Rev@LS仅15笔交易、盈亏平衡单边费率126.3 bps，不宜优先。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge",
+      "category_fit_scores": {
+        "trend": 47,
+        "mean_reversion": 56,
+        "breakout": 18,
+        "volume_combo": 40
+      },
+      "recommended_top_categories": [
+        "均值回归与单手区间网格",
+        "趋势跟踪"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "若继续研究，优先检验LS反向均值回归，并将交易成本作为首要约束：开发期RSI_Rev@LS Sharpe为1.235、Calmar为0.664、1587笔交易、盈亏平衡单边费率为2.05 bps；KDJ_Rev@LS Sharpe为1.196、Calmar为1.036、1382笔交易、盈亏平衡单边费率为2.26 bps。上述开发期候选的盈亏平衡费率低于6 bps，仅适合低手续费/极低滑点账户。但WF主策略HCL_Rev@LS的OOS Sharpe为-1.284，Holdout最后策略MACD_Rev@LongOnly的Sharpe为-0.3071、Calmar为-0.2182；Holdout模式Sharpe为0.3836、Calmar为0.4324、盈亏平衡单边费率为1.5856 bps，尚未消除开发期与样本外表现不一致的问题。",
+      "avoid_strategies": "避免突破类作为当前主方向：开发期breakout类别Top20数量为0。也不应依据反向RSI、KDJ的开发期高Sharpe直接实盘；小时线主策略OOS Sharpe为-1.284、791笔交易胜率为0.4033，Holdout最后策略Sharpe为-0.3071且最大回撤为0.354，显示策略及参数选择的样本外风险。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "均暂不推荐",
+    "action_summary_for_book": "台账状态为待回测，建议维持待回测，不提拔为待实盘或实盘策略。两个周期均为Standard_Holdout且数据质量干净，但证据等级均为D_No_Edge；先对LS反向均值回归候选进行独立复核、交易成本压力测试和滚动样本外检验，再决定是否进入模拟跟踪。",
+    "risk_warnings": [
+      "日线WF OOS Sharpe为-0.1486、Calmar为-0.043；Holdout最后策略Sharpe为-0.0313、Calmar为-0.0251，开发期主策略与Holdout最后策略不一致。",
+      "小时线WF OOS Sharpe为-1.284、Calmar为-0.2297；Holdout最后策略年化收益为-0.0772、最大回撤为0.354，不能因Holdout模式Sharpe为0.3836而忽略主策略与最后策略的负表现。",
+      "小时线代表性RSI_Rev@LS与KDJ_Rev@LS开发期盈亏平衡单边费率分别为2.05和2.26 bps，低于6 bps，仅适合低手续费/极低滑点账户；Holdout模式盈亏平衡单边费率为1.5856 bps，也对交易摩擦敏感。",
+      "日线Holdout模式盈亏平衡单边费率为30.4448 bps，但该模式未与开发期主策略保持一致；日线开发期与Holdout最后策略的盈亏平衡单边费率均为0.0，结合其负收益表现不能据此解读为可承受成本高。",
+      "小时线night_open_gap_share为0.722、夜盘收盘收益方差占比为0.4908，夜盘开盘跳空对风险贡献较大；持仓变化与下一期收益相关性接近零，量仓方向信号缺少明显线性支持。"
+    ]
+  }
+}

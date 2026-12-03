@@ -1,0 +1,69 @@
+{
+  "variety_name": "20号胶主连",
+  "main_contract": "KQ.m@INE.nr",
+  "current_status_category": "已实盘",
+  "personality_tags": [
+    "低效率均值回归",
+    "小时反向共振占优",
+    "多头候选证据较强",
+    "夜盘风险不可忽视",
+    "滚动择优稳定性不足"
+  ],
+  "one_line_summary": "20号胶日线与小时线均偏低效率回归，小时SAR_EMA120_Rev@LongOnly的静态开发表现与独立Holdout方向一致，是已实盘策略优化的优先验证对象，但两周期滚动WF均为D_No_Edge，不宜将单一候选的亮眼表现外推为全策略池有效。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线1748根、小时线12013根，平均成交量分别为49301.81和7173.86，平均收盘持仓量分别为43322.68和44104.04；开发期平均成交量分别为44650.43和6535.33，具备持续交易基础，但这些汇总数据不能替代盘口深度与实盘冲击成本检验。日线和小时零成交比例分别为0.0和0.0003，has_quality_alert均为false，开发与Holdout数据质量均为Clean；Valid_OOS_Weak表示策略证据偏弱，并非停盘或零成交质量警报。",
+    "trend_vs_mean_reversion": "日线hurst_dfa=0.446、vr_5=0.9028且p=0.1459、vr_20=0.7016且p=0.0304，说明中期回归证据强于短期；er_20_mean=0.1975，方向效率偏低，runs_z=0.5544且p=0.5793，涨跌游程未显著偏离随机。小时hurst_dfa=0.4607、vr_5=0.9223且p=0.0013、vr_20=0.8398且p=0.0034，多个尺度均支持反持续性；er_20_mean=0.2294仍低，runs_z=4.8328且p=0.0提示符号切换较频繁。两周期hurst_rs分别为0.5292和0.5227，与DFA判断并不完全一致，不宜概括为强单边趋势品种。",
+    "volatility_and_session": "日线与小时vol_yz_ann分别为0.2819和0.2866，overnight_var_ratio分别为0.1501和0.1643；小时存在夜盘，night_cc_var_share=0.3644、night_open_gap_share=0.3347，夜盘收益方差占比与夜盘开盘跳空指标均不可忽视，但不能解读为全部风险由夜盘主导。日线和小时wick_ratio_med分别为0.5789和0.5625，影线占比较高，追涨杀跌易受往返波动干扰；两周期arch_lm5_p均为0.0，提示波动聚集。小时tail_kurt_winsor=1.8726，也要求关注尾部行情下反向策略的止损与仓位约束。",
+    "oi_and_volume_behavior": "日线与小时spec_ratio_med分别为0.9029和0.1103，属于不同采样周期的量仓周转画像，不能直接据此判定某一周期投机性更强。corr_ret_doi分别为0.0508和0.0759，增仓与当期收益仅弱正相关；corr_doi_next_ret分别为-0.0031和-0.008，几乎不提供下一期方向预测依据。corr_vol_absret日线为0.0602、小时为0.2523，小时成交量与波动幅度的联系更明显，但不代表成交量能够稳定预测涨跌；量价组合仍须依据具体策略样本外表现筛选。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge / Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 42,
+        "mean_reversion": 49,
+        "breakout": 54,
+        "volume_combo": 25
+      },
+      "recommended_top_categories": [
+        "breakout",
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "LongOnly",
+      "rough_strategy_recommendation": "仅作为观察候选，不建议新增日线实盘。优先跟踪breakout库中的反向多头Donchian_Filtered_Rev@LongOnly，其实际行为为mr_like，而非顺势追突破：静态开发Sharpe=0.907、15笔交易、盈亏平衡单边费率81.79bps；作为末折冻结策略，Holdout Sharpe=1.2598、Calmar=3.0414、盈亏平衡单边费率112.3275bps，但仅5笔交易。Turtle_Rev@LongOnly静态Sharpe=1.065但仅8笔，可作为同类研究备选；mean_reversion库的ADTM@LongOnly静态Sharpe=0.858、49笔，可作对照。上述候选不能掩盖滚动WF Sharpe=-0.1、HAC p=0.872的整体弱证据。评分为策略库适配的研究判断，不代表收益概率。",
+      "avoid_strategies": "避免将日线顺势突破或正向趋势跟踪作为默认方案，较好候选主要是反向、mr_like行为。避免继续以BOLL_RSI@LS作为实盘首选：它是开发期主策略，但Holdout主策略模式Sharpe=-0.0969、盈亏平衡单边费率0.0bps。不要因Turtle_Rev或ZScore_Revert的小样本高Sharpe、高胜率直接放大仓位；也不要把Donchian末折的5笔Holdout交易视为稳定优势已确立。量价共振类静态证据较弱，不宜优先扩展。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge / Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 49,
+        "mean_reversion": 62,
+        "breakout": 54,
+        "volume_combo": 78
+      },
+      "recommended_top_categories": [
+        "volume_combo",
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "LongOnly",
+      "rough_strategy_recommendation": "优先将SAR_EMA120_Rev@LongOnly列为已实盘体系的限额验证对象：静态开发Sharpe=1.361、Calmar=0.825、78笔交易、盈亏平衡单边费率33.64bps；末折冻结策略在1802根小时Holdout中Sharpe=2.5437、Calmar=4.1148、37笔交易、胜率0.8649、盈亏平衡单边费率45.7101bps，开发候选与Holdout方向一致，且行为为mr_like。现有SAR_EMA120_Rev@LS静态Sharpe=1.292、155笔、盈亏平衡单边费率26.11bps，可保留作对照，但输入未提供其对应Holdout。次选ATRBandGrid@LongOnly，静态Sharpe=1.066、77笔、盈亏平衡单边费率18.64bps，尚需独立验证。mean_reversion库虽有11个Top20席位，其中ADTM_Rev@LS实际为trend_like，不能将其Sharpe=1.253解释成纯回归优势。",
+      "avoid_strategies": "避免因静态候选亮眼而继续无差别扩展反向指标。滚动WF Sharpe仅0.1179、HAC p=0.8523，不能证明择优流程稳定有效。BollingerGrid@ShortOnly的Holdout主策略模式Sharpe=0.0504、盈亏平衡单边费率0.7704bps，不宜作为首选；问题在其绝对优势与抗摩擦不足，而不是ShortOnly方向或未跑赢Buy&Hold。ADTM_Rev@LS盈亏平衡单边费率5.83bps，仅适合低手续费/极低滑点账户，且缺少该候选独立Holdout。反BBI多空没有输入中的直接候选验证，OBV_Rev@LongOnly的证据也不能直接外推到台账中的反OBV多空。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "当前已实盘，建议优化既有小时指标而非直接扩品种或扩大总风险预算。将SAR_EMA120_Rev@LongOnly加入模拟或小规模受控实盘，与台账中的反SAR+EMA120多空并行比较方向贡献、滑点和回撤，再决定是否替换或调整方向权重；不将LongOnly优势机械等同于LS无效。对反BBI多空和反OBV多空补齐同口径冻结参数Holdout及实盘归因，暂不据缺失证据武断淘汰，也不据相近策略名称追加仓位。ATRBandGrid@LongOnly可作为第二研究候选，日线反向突破策略仅模拟跟踪。整体维持P1观察，不因小时单个冻结候选表现突出而升级为全面推荐。",
+    "risk_warnings": [
+      "两周期均为D_No_Edge：日线滚动WF Sharpe=-0.1、HAC p=0.872、13笔交易；小时滚动WF Sharpe=0.1179、HAC p=0.8523、304笔交易。当前没有充分证据证明滚动选择机制能够持续产生显著优势。",
+      "策略身份必须分开：两周期is_consistent_last_eq_mode均为false。小时SAR_EMA120_Rev@LongOnly的Holdout Sharpe=2.5437，并不属于开发主策略BollingerGrid@ShortOnly；后者Holdout主策略模式Sharpe仅0.0504。日线Donchian末折的Sharpe=1.2598也不能归给BOLL_RSI@LS。",
+      "警惕选择偏差与样本偶然性：日线Donchian末折Holdout仅5笔、胜率0.8；开发静态Turtle_Rev@LongOnly仅8笔。小时优选虽有37笔Holdout交易且静态开发表现同向，仍不足以消除参数筛选及行情阶段依赖风险。",
+      "摩擦红线：日线dev_be_bps=0.0，小时dev_be_bps=1.04，小时主策略Holdout模式盈亏平衡单边费率仅0.7704bps；这些低于6bps的配置仅适合低手续费/极低滑点账户，其中零费率下已无优势的配置并不能靠降费修复。开发期按3bps计，日线和小时净盈亏分别为-578.26和-1526.77。",
+      "小时ADTM_Rev@LS静态Sharpe=1.253，但盈亏平衡单边费率仅5.83bps，仅适合低手续费/极低滑点账户；不能将高交易频率下的毛收益直接视为可实现净收益。",
+      "小时night_cc_var_share=0.3644、night_open_gap_share=0.3347，且wick_ratio_med=0.5625；反向策略可能遭遇跳空和持续单边行情，需单独设置夜盘风险、止损和成交偏差监控。",
+      "台账中的反BBI多空、反OBV多空没有输入所示的对应独立Holdout证据；OBV_Rev@LongOnly静态Sharpe=1.104、盈亏平衡单边费率9.28bps，只能支持该具体方向的开发候选判断，不能证明多空版本已获得验证。"
+    ]
+  }
+}

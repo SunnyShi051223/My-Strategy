@@ -1,0 +1,68 @@
+{
+  "variety_name": "豆粕主连",
+  "main_contract": "KQ.m@DCE.m",
+  "current_status_category": "已实盘",
+  "personality_tags": [
+    "高流动性低效率",
+    "小时反转频繁",
+    "夜盘跳空敏感",
+    "日线空头突破可观察",
+    "静态回归优势难兑现"
+  ],
+  "one_line_summary": "豆粕双周期均缺乏显著长记忆趋势，小时线虽有反转统计特征但滚动与盲测均未兑现；实盘扩指标宜优先观察日线正向空头OutsideBar，均值回归候选仅作补充验证。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线2626根、小时线18880根，均为Standard_Holdout，has_quality_alert均为false，开发与Holdout质量标记均为Clean，无短历史或异常停盘降级依据。日线平均成交量983662.99、平均收盘持仓1360195.72；小时线分别为136816.68和1349550.52，整体成交活跃。开发期平均成交量分别为956623.63和131380.61。日线零成交比例0.0，小时线0.0004，未触发质量警报；但成交活跃不能替代盘口深度、实际滑点与容量验证。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4983，vr_5/vr_20为0.9774/0.9745，对应p值0.5969/0.7965，不能据此认定显著均值回归；er_20_mean为0.2506，runs_z为1.5833、p值0.1133，体现路径效率有限但反转证据不强。小时线hurst_dfa为0.4977，vr_5/vr_20为0.9798/0.9647，对应p值0.2769/0.3909，同样接近随机游走；er_20_mean为0.2604，runs_z为4.7606、runs_p记录为0.0，显示涨跌符号交替较明显，但不等于存在可交易的净收益。两周期dev20_adf_p均为0.0，只支持该偏离序列的平稳性，不能直接推出所有回归策略有效。",
+    "volatility_and_session": "日线与小时线vol_yz_ann分别为0.2168和0.2212，overnight_var_ratio分别为0.3331和0.4576，跳空贡献不可忽视。小时线存在夜盘，night_cc_var_share为0.4405、night_open_gap_share为0.5421，夜盘及其开盘跳空是重要风险来源。日线与小时线wick_ratio_med分别为0.5556和0.5714，影线占比偏高，追价突破和紧止损容易受到往返扰动。收益偏度分别为-1.6135和-3.6432，提示应特别防范负向尾部冲击。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.6792，小时线为0.082；周期聚合尺度不同，不宜据此直接判定哪个周期投机更强。corr_ret_doi分别为-0.071和-0.0885，收益与持仓变化仅呈弱负相关；corr_doi_next_ret分别为0.0088和-0.0051，未显示稳定的持仓变化领先方向优势。corr_vol_absret分别为0.2981和0.4249，放量更适合作为波动及执行风险提示，而非直接买卖方向信号。量价共振类仍需策略自身的样本外证据。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps",
+      "category_fit_scores": {
+        "trend": 52,
+        "mean_reversion": 63,
+        "breakout": 73,
+        "volume_combo": 40
+      },
+      "recommended_top_categories": [
+        "breakout",
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "正向",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "首选观察突破类OutsideBar@ShortOnly，而非泛化为所有趋势指标做空有效。其静态候选Sharpe为0.811、Calmar为1.063、21笔交易、be_bps为121.21；它也是最新折策略，Holdout Sharpe为0.2834、Calmar为0.2341、11笔交易、盈亏平衡单边费率25.4273 bps，方向上保持正收益且有一定摩擦空间。滚动WF整体Sharpe仅0.2268、Calmar为0.0922，主策略为mr_like的CCI@LS，因此不能把整段WF业绩全部归于OutsideBar。第二梯队为均值回归类KDJ_Rev@LS和ZScore_Revert@LongOnly，静态Sharpe分别为0.711和0.62，但缺少各自独立Holdout结果，只宜补做冻结参数验证。趋势库中的SAR_Rev实际为mr_like，不能作为正向趋势持续性的证据；各类评分为证据适配判断，并非收益预测。",
+      "avoid_strategies": "避免将静态OutsideBar@LS的Sharpe 0.898直接视为已完成独立盲测的首选，也不要照搬开发期主策略或众数路径：hold_mode_sharpe为-0.9723、Calmar为-0.4853，反映选择不稳定及过拟合风险；该模式路径与最新折策略路径并不一致，不能归因于OutsideBar@ShortOnly。现有DKX多头、TRIX多空、HCL多头、MACD多头缺少本次输入中的逐项WF与Holdout表现，既不直接否定，也不据此扩仓。OBV@ShortOnly仅有静态Sharpe 0.488，量价类证据较薄。经典KDJ、DPO、RSI交叉版不能与其_Rev版本混同；区间网格亦无直接候选证据，不宜自动推广。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge",
+      "category_fit_scores": {
+        "trend": 23,
+        "mean_reversion": 34,
+        "breakout": 25,
+        "volume_combo": 8
+      },
+      "recommended_top_categories": [
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "当前不建议上线小时策略，仅保留均值回归方向的模拟研究。滚动WF以OutsideBar_Rev@LS为主、最新折为SAR_EMA120_Rev@LS，但整体OOS Sharpe为-0.3234、Calmar为-0.1303，3 bps净损益为-1546.57，dev_be_bps为0.0；最新折策略Holdout Sharpe进一步降至-1.4482、Calmar为-0.5038，hold_last_be_bps为0.0，缺乏可部署优势。若重新研究，可先模拟ZScore_Revert@LongOnly，其静态Sharpe为0.818、102笔交易、be_bps为10.35，但无该候选独立Holdout验证。KDJ_Rev@LS虽有静态Sharpe 1.029，却有1083笔交易且be_bps仅4.46，仅适合低手续费/极低滑点账户，不能凭静态排名提拔。趋势库Supertrend_Rev与突破库Donchian_Filtered_Rev、Turtle_Rev均属mr_like行为，不应解读为正向追趋势或追突破有效。",
+      "avoid_strategies": "优先避开SAR_EMA120_Rev@LS：静态Sharpe 0.748、胜率0.791，但最新折Holdout Sharpe为-1.4482，即便Holdout胜率0.625也未形成盈利，存在明显的静态筛选过拟合或样本外失效风险。OutsideBar_Rev@LS所属滚动路径整体为负，不宜凭回归性格强行上线。KDJ_Rev@LS及KDJ_Rev@ShortOnly的be_bps分别为4.46和5.3，仅适合低手续费/极低滑点账户；这一成本条件也不构成上线许可。开发与Holdout路径的盈亏平衡费率均为0.0，说明低成本本身无法挽救当前负收益。正向趋势、正向突破以及网格策略均缺少足够的独立正收益证据。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1day",
+    "action_summary_for_book": "当前已实盘，建议采用“日线小规模扩指标验证、小时线暂缓”的台账动作：对现有DKX多头、TRIX多空、HCL多头、MACD多头逐项补齐同口径滚动OOS、独立Holdout及实盘费用滑点核验，不能因本次未列出其成绩而直接淘汰。新增指标优先将日线OutsideBar@ShortOnly作为低权重影子组合或模拟跟踪候选，冻结规则后检验增量收益、与现有多头策略的相关性和夜盘风险，通过后再考虑实盘扩充；KDJ_Rev@LS与ZScore_Revert@LongOnly列入第二梯队复测。小时线按P3暂缓/避雷管理，不以静态高Sharpe替换现有实盘指标。",
+    "risk_warnings": [
+      "日线滚动WF仅20笔交易、Sharpe为0.2268，HAC p值0.6679，尚不足以证明统计显著优势；最新折策略Holdout也仅11笔交易，不能因费率余量较高就提高仓位。",
+      "日线最新折OutsideBar@ShortOnly的Holdout Sharpe为0.2834，低于同期Buy&Hold的0.3554，但不能仅据此否定空头策略；应结合方向限制、组合对冲价值和风险预算评估，而非要求所有单边策略跑赢持有多头。",
+      "日线hold_mode_sharpe为-0.9723，而hold_last_sharpe为0.2834；小时线对应为-0.0743和-1.4482，且两周期is_consistent_last_eq_mode均为false。策略选择路径差异显著，必须分别审计，不能挑选较优路径替代完整稳健性结论。",
+      "小时线SAR_EMA120_Rev@LS静态Sharpe为0.748，最新折Holdout Sharpe却为-1.4482，提示明显的过拟合或跨期失效风险；Holdout胜率0.625不足以抵消盈亏分布的不利影响。",
+      "小时线KDJ_Rev@LS与KDJ_Rev@ShortOnly的盈亏平衡单边费率仅4.46和5.3 bps，仅适合低手续费/极低滑点账户；当前滚动及最新折Holdout的盈亏平衡费率均为0.0，不能将低费率作为负收益策略的补救。",
+      "小时线night_open_gap_share为0.5421、overnight_var_ratio为0.4576，收益偏度为-3.6432；高成交量不消除跳空、止损滑点与负尾风险。",
+      "四大类候选表现属于静态筛选证据，不能替代每个候选的独立Holdout。尤其不能将KDJ_Rev、SAR_Rev或Donchian_Filtered_Rev的mr_like表现，泛化为同名正向版本或整类策略均有效。"
+    ]
+  }
+}

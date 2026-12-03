@@ -1,0 +1,68 @@
+{
+  "variety_name": "粳稻主连",
+  "main_contract": "KQ.m@CZCE.JR",
+  "current_status_category": "未分类",
+  "personality_tags": [
+    "成交稀疏与零成交主导型",
+    "短周期反转倾向",
+    "厚尾跳变与波动聚集型",
+    "日线隔夜波动占比较高",
+    "实证质量告警型"
+  ],
+  "one_line_summary": "粳稻主连虽在开发期候选中呈现反转型策略优势，但日线与小时线均触发 Severe Test_Quality_Alert、非空仓折数为0且无有效Holdout实测，当前应以避雷和模拟观察为主。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线平均成交量为11.44、平均收盘持仓量为47.88，但零成交量占比72.13%、零收益占比73.42%；小时线平均成交量仅2.29、平均收盘持仓量48.08，零成交量占比82.30%、零收益占比84.07%。两个周期的stat_profile均未标记has_quality_alert，但V3.1的test_validity均为Test_Quality_Alert且test_dq_alert为Severe，Walk-Forward主策略均为Cash_NoStrategy、非空仓折数为0，说明有效可交易样本不足，流动性和回测有效性均需优先核验。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.3117、vr_20为0.4920且p值为0.0199、er_20_mean为0.3905、runs_z为2.1038且p值为0.0354，显示较明显的中期反持久性和均值回归倾向；小时线hurst_dfa为0.3725、vr_5为0.8527、vr_20为0.7947、er_20_mean为0.3616、runs_z为6.8718且p值为0，短周期反转特征更明显。两周期hurst_rs分别为0.5068和0.5103，接近0.5，未显示稳定的长记忆趋势。开发期候选也与此一致：日线均值回归类进入Top20数量为10，小时线反转型KDJ_Rev@LS的Sharpe为1.254；但这些结果均受Test_Quality_Alert影响，不能直接转化为实盘结论。",
+    "volatility_and_session": "日线vol_yz_ann为0.2068，vol_intraday_ann为0.1134，vol_gap_ann为0.1585，overnight_var_ratio为0.6614，jump_flag_count为84，wick_ratio_med为0.4977，tail_kurt_winsor为13.8552，表现为隔夜或开收跳变贡献较高、厚尾和长影线明显；日线输入未提供night_open_gap_share。小时线vol_yz_ann为0.2105，vol_intraday_ann为0.1452，vol_gap_ann为0.1606，overnight_var_ratio为0.5503，jump_flag_count为86，wick_ratio_med为0.1485，tail_kurt_winsor为18.7757；该周期明确标记has_night_session为false、night_cc_var_share和night_open_gap_share均为0，因此不能将其波动解释为夜盘交易主导。两个周期arch_lm5_p均为0，均存在显著波动聚集迹象。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.0236，ret与doi相关系数为0.1953，doi与下一期收益相关系数为-0.0477，成交量与绝对收益相关系数为0.4097，说明量仓变化与当期收益存在弱正相关，但对下一期收益的预测关系很弱，成交量对波动放大的关联更明显。小时线spec_ratio_med为0，corr_ret_doi为0.1319，corr_doi_next_ret为-0.0066，corr_vol_absret为0.3742，量仓对未来收益的解释力更弱，同样主要体现为成交量随绝对波动增加而变化。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / U_Short_or_Alert / Test_Quality_Alert(Severe)",
+      "category_fit_scores": {
+        "trend": 7,
+        "mean_reversion": 9,
+        "breakout": 5,
+        "volume_combo": 3
+      },
+      "recommended_top_categories": [
+        "均值回归与单手区间网格",
+        "趋势跟踪"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "仅作为开发期研究方向，优先复核反转型候选而非实盘启用。开发期均值回归类Top20数量为10，代表候选RSI_Rev@LS的Sharpe为0.773、Calmar为0.804、盈亏平衡单边费率为47.17bps；趋势类GUPPYMA_Rev@LS的Sharpe为0.716、盈亏平衡单边费率为100.94bps；突破类HCL_Rev@LongOnly的Sharpe为0.864、Calmar为1.019，但仅有6笔交易。上述均为开发期候选表现，当前V3.1主策略仍为Cash_NoStrategy，OOS Sharpe为0、OOS交易数为0、HAC p值为1.0，且holdout_to_2026_10_29为null，因此只能先模拟跟踪和核查数据质量，不应提拔为实盘策略。",
+      "avoid_strategies": "避开所有直接实盘启用的趋势、突破、均值回归和量价组合策略，尤其避免依据HCL_Rev@LongOnly、RSI_Rev@LS等低交易次数开发期结果进行提拔。日线test_validity为Test_Quality_Alert且test_dq_alert为Severe，primary_strategy_full与latest_fold_strategy_full均为Cash_NoStrategy，非空仓折数为0；同时候选样本交易数仅为6至20笔，缺少独立Holdout检验，存在样本不足和过拟合风险。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / U_Short_or_Alert / Test_Quality_Alert(Severe)",
+      "category_fit_scores": {
+        "trend": 7,
+        "mean_reversion": 10,
+        "breakout": 2,
+        "volume_combo": 2
+      },
+      "recommended_top_categories": [
+        "均值回归与单手区间网格",
+        "趋势跟踪"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "若仅作为模拟研究，优先观察带_Rev且behavior为mr_like的反转型候选。开发期均值回归类KDJ_Rev@LS的Sharpe为1.254、Calmar为1.933、交易数64、盈亏平衡单边费率23.28bps；趋势类DMA_Rev@LS的Sharpe为1.214、Calmar为1.209、交易数37、盈亏平衡单边费率34.89bps，MA_Cross_Rev@LS的Sharpe为1.051、盈亏平衡单边费率22.99bps。由于小时线breakout和volume_combo进入Top20数量均为0，且V3.1主策略为Cash_NoStrategy、OOS Sharpe为0、OOS交易数为0、holdout_to_2026_10_29为null，当前不建议实盘执行，只建议模拟跟踪并重新验证有效成交数据。",
+      "avoid_strategies": "避开所有突破类和量价共振类策略的实盘启用，因小时线breakout与volume_combo进入Top20数量均为0；同时不要将KDJ_Rev或DMA_Rev开发期高Sharpe直接视为已验证优势，test_validity为Test_Quality_Alert且test_dq_alert为Severe，非空仓折数为0，小时线零成交量占比82.30%、零收益占比84.07%，缺少独立Holdout检验，存在明显数据质量和过拟合风险。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "均暂不推荐",
+    "action_summary_for_book": "当前台账状态为未分类，建议暂不执行扩指标、替换指标或提拔策略。日线和小时线均应标记为P3暂缓/避雷：先核查停盘、零成交和主连拼接有效性，再对开发期反转候选进行模拟跟踪；在获得有效独立Holdout结果、非空仓Walk-Forward折数和可解释的交易成本后，才考虑重新分类为待回测或待实盘。",
+    "risk_warnings": [
+      "两个周期的test_validity均为Test_Quality_Alert，test_dq_alert均为Severe；primary_strategy_full和latest_fold_strategy_full均为Cash_NoStrategy，non_cash_fold_ratio均为0.0，OOS Sharpe均为0.0，OOS交易数均为0，OOS HAC p值均为1.0。",
+      "日线零成交量占比72.13%、零收益占比73.42%，小时线零成交量占比82.30%、零收益占比84.07%；小时线平均成交量仅2.29，显著低于日线平均成交量11.44，实盘成交和滑点假设存在较大不确定性。",
+      "holdout_to_2026_10_29在两个周期均为null，不能将开发期候选Sharpe、Calmar或胜率视为Holdout验证结果。日线代表候选交易数为6至20笔，小时线代表候选交易数为25至64笔，仍需独立样本验证。",
+      "V3.1主策略的dev_be_bps为0.0，但该数值对应Cash_NoStrategy空仓结果，不能解释为策略具备零成本或低摩擦盈利能力。候选代表策略的盈亏平衡单边费率日线约为35.32至100.94bps，小时线约为22.99至34.89bps。",
+      "日线overnight_var_ratio为0.6614、vol_gap_ann为0.1585且jump_flag_count为84；小时线vol_gap_ann为0.1606、jump_flag_count为86，叠加日线tail_kurt_winsor为13.8552和小时线为18.7757，跳变、厚尾与波动聚集可能导致回测收益对成交时点和成本极其敏感。",
+      "小时线开发期最优候选KDJ_Rev@LS属于带_Rev且behavior为mr_like的反做版本，不能按经典KDJ交叉动量策略理解；同理，趋势类别中的DMA_Rev、MA_Cross_Rev和HULLMA_Rev均为反转行为，需避免因策略分类名称误判其交易逻辑。"
+    ]
+  }
+}

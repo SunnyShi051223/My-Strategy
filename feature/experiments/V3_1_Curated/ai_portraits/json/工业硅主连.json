@@ -1,0 +1,67 @@
+{
+  "variety_name": "工业硅主连",
+  "main_contract": "KQ.m@GFEX.si",
+  "current_status_category": "已实盘",
+  "personality_tags": [
+    "负收益漂移与空头偏向",
+    "日线开发期无稳定优势",
+    "小时级反做空头占优",
+    "影线偏长且波动带跳空成分",
+    "小时策略对交易摩擦敏感"
+  ],
+  "one_line_summary": "日线开发期与Holdout均未验证出稳定优势，而小时线MACD_Rev@ShortOnly在开发期与Holdout方向一致并取得正收益，但显著性和成本缓冲仍有限，宜作为观察与扩指标候选而非直接扩大实盘。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量208767.18、平均收盘持仓量170019.69；小时线均成交量41771.4、平均收盘持仓量172205.47。两个周期zero_vol_ratio均为0且has_quality_alert为false，Holdout数据质量均为Clean，未见输入所示的零成交或质量告警；小时线成交量低于日线统计口径，策略实用性仍需结合其交易频率和摩擦评估。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.5501，vr_5为0.9154、vr_20为1.0054，er_20_mean为0.2588，runs_z为1.1267（runs_p为0.2599），显示持续性信号不强、较长窗口VR接近1。小时线hurst_dfa为0.5164，vr_5为0.9295、vr_20为0.8508，er_20_mean为0.2468，runs_z为4.1769（runs_p为0.0）；小时线更偏短周期回归特征，且开发与Holdout都支持反做空头候选，但统计特征并不等同于策略显著性。",
+    "volatility_and_session": "日线vol_yz_ann为0.2905，vol_intraday_ann为0.2163、vol_gap_ann为0.1714，overnight_var_ratio为0.3855，natr_14_med为0.0213，wick_ratio_med为0.5912；日线波动包含一定隔夜方差，且影线占比较高。小时线vol_yz_ann为0.293、vol_intraday_ann为0.219、vol_gap_ann为0.1723，overnight_var_ratio为0.3824，natr_14_med为0.0086、wick_ratio_med为0.5909；小时线has_night_session为false，night_open_gap_share为0.0，不能将其解释为夜盘跳空驱动。两个周期各有12个jump_flag，存在跳变记录。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.9662，corr_ret_doi为0.0685、corr_doi_next_ret为-0.0012、corr_vol_absret为0.2967；小时线spec_ratio_med为0.1647，corr_ret_doi为0.0624、corr_doi_next_ret为-0.0092、corr_vol_absret为0.3452。同期收益与持仓变化相关性均较弱，持仓变化对下一期收益的相关性接近零；成交量与绝对收益呈正相关但幅度有限，量价信息类策略可作辅助验证，不足以单独支持方向判断。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge",
+      "category_fit_scores": {
+        "trend": 35,
+        "mean_reversion": 28,
+        "breakout": 32,
+        "volume_combo": 30
+      },
+      "recommended_top_categories": [
+        "趋势跟踪",
+        "突破与波动"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "不建议当前将某一类作为日线首选实盘策略。开发期主策略DMA@LS的OOS Sharpe为-0.5344、Calmar为-0.3792，证据等级D_No_Edge；Holdout对应末段策略Sharpe为-0.2715、Calmar为-0.4043，且与开发期模式不一致。静态候选中AROON@ShortOnly、OBV@ShortOnly等有较高Sharpe，但交易数仅7至8笔且盈亏平衡单边费率分别为328.0和250.82 bps，不能据此认定稳定优势。建议日线以观察和扩样本验证为主。",
+      "avoid_strategies": "避免将DMA@LS或静态Top候选直接视为已验证优势；开发期主策略和Holdout表现均为负，且开发与Holdout模式不一致。对少量交易的AROON@ShortOnly、OBV@ShortOnly等高Sharpe候选保持谨慎，其交易数偏少、盈亏平衡bps较高。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps",
+      "category_fit_scores": {
+        "trend": 69,
+        "mean_reversion": 77,
+        "breakout": 66,
+        "volume_combo": 63
+      },
+      "recommended_top_categories": [
+        "均值回归与单手区间网格",
+        "趋势跟踪"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "优先观察MACD_Rev@ShortOnly：开发期OOS Sharpe为0.7184、Calmar为0.6478，66笔交易、胜率0.6515，dev_be_bps为12.32且dev_net_pnl_3bps为1081.67；Holdout与开发期策略一致，Holdout Sharpe为0.8616、Calmar为1.2389，38笔交易、胜率0.6579，hold_last_be_bps为7.0423。可将其作为小时级反做空头候选继续跟踪；RSI_Rev@ShortOnly等均值回归候选可作对照，不宜只凭静态候选排名替代主验证。",
+      "avoid_strategies": "谨慎使用不区分方向的正向多空模式：Holdout模式Sharpe为-0.182、Calmar为-0.208、hold_mode_be_bps为0.0，弱于末段一致策略。也避免把日线静态高Sharpe或小时线单一类别Top候选直接照搬为实盘结论；小时主策略Holdout盈亏平衡单边费率仅7.0423 bps，成本缓冲不宽。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "台账状态为已实盘。建议优先在小时线扩展跟踪MACD_Rev@ShortOnly，并与现有小时反MA多头、WR空头策略分开评估；先核对实际手续费与滑点、做组合层面的增量验证，再决定是否替换或增加实盘权重。日线反ATR多头不应因静态候选排名而默认有效，日线当前以观察和继续验证为主。",
+    "risk_warnings": [
+      "日线证据等级为D_No_Edge：开发期oos_sharpe为-0.5344、oos_calmar为-0.3792；Holdout hold_last_sharpe为-0.2715、hold_last_calmar为-0.4043，is_consistent_last_eq_mode为false。",
+      "小时线虽为B_Survive_3bps且开发期与Holdout策略一致，但仅有2个Walk-Forward folds；开发期oos_hac_pval为0.3772，尚不能据此认定统计显著。",
+      "小时线MACD_Rev@ShortOnly的hold_last_be_bps为7.0423 bps，成本缓冲有限；实盘手续费和滑点接近该水平时，策略净表现可能明显承压。",
+      "小时线Holdout hold_last_max_dd_pct为0.128，仍需评估回撤承受能力；同期hold_mode_sharpe为-0.182，方向模式选择对结果影响明显。",
+      "日线若干静态高Sharpe候选交易数较少，例如AROON@ShortOnly为7笔、OBV@ShortOnly为8笔，且对应be_bps分别为328.0和250.82，静态排名不宜直接外推为可交易优势。"
+    ]
+  }
+}

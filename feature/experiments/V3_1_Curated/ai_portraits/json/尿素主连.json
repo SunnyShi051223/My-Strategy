@@ -1,0 +1,69 @@
+{
+  "variety_name": "尿素主连",
+  "main_contract": "KQ.m@CZCE.UR",
+  "current_status_category": "待实盘",
+  "personality_tags": [
+    "无夜盘隔夜跳空型",
+    "弱持续高影线",
+    "小时反复切换",
+    "反向空头候选占优",
+    "小时实测摩擦敏感"
+  ],
+  "one_line_summary": "尿素整体缺乏显著长记忆，日线优先观察抗摩擦尚可但收益证据偏弱的CCI正空头，小时反向突破与量价策略开发期突出，但已盲测的OBV反空头优势明显收窄，仅宜低成本跟踪。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线1749根、小时线8743根，零成交比例均为0，has_quality_alert均为false，开发期及Holdout质量均为Clean，不触发数据质量避雷。日线平均成交量186793.82、平均持仓量157417.22；小时线分别为37367.31、160527.7，具有持续交易基础。开发期均成交量分别为186687.47和37303.0，但成交量不能替代盘口深度及实际滑点验证，尤其小时策略的实测费率空间较薄。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4781，vr_5为0.9458、vr_20为1.014，对应p值0.3821和0.926；er_20_mean为0.2325，runs_z为0.7089、p值0.4784，整体更接近低效率随机波动，而非稳定趋势或强显著回归。小时hurst_dfa为0.4933，vr_5为0.9678、vr_20为0.9542，对应p值0.2741和0.518，也不足以确认显著均值回归；er_20_mean为0.2679，但runs_z为3.5511、p值0.0004，提示收益符号切换偏频繁。策略上应区分统计弱持续性与局部可交易趋势：小时MA_Cross、MACD的正向候选仍有开发期支持，不能一概反做。",
+    "volatility_and_session": "日线与小时线vol_yz_ann分别为0.2841和0.2878，overnight_var_ratio分别为0.3094和0.3138，跨交易时段跳空风险不可忽视。小时数据明确has_night_session为false，night_cc_var_share和night_open_gap_share均为0，因此不能解释为夜盘主导。两周期wick_ratio_med分别为0.5652和0.5833，影线较多，追价突破容易受到往返波动干扰。小时ret_skew为-0.6285、tail_kurt_winsor为3.2968，需防范负向尾部；两周期arch_lm5_p均为0，波动具有聚集性。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.997，小时为0.1569，两个周期的成交与持仓统计尺度不同，不宜直接据此比较投机强弱。日线corr_ret_doi为0.0378、corr_doi_next_ret为-0.024，小时分别为0.0191和0.0017，量仓变化对方向的线性解释力有限。corr_vol_absret日线为0.2793、小时为0.418，成交量与波动幅度的关联强于持仓变化与后续方向的关联；量价共振应依赖策略实测，而非把增仓机械解释为上涨或下跌。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps",
+      "category_fit_scores": {
+        "trend": 54,
+        "mean_reversion": 70,
+        "breakout": 57,
+        "volume_combo": 62
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "volume_combo"
+      ],
+      "preferred_reverse_mode": "正向",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "优先观察均值回归类CCI@ShortOnly，参数(20,100)，其实际behavior为mr_like，不能因latest_train_direction为trend而归入趋势类。3折WF的OOS Sharpe为0.2568、Calmar为0.1671、交易22笔，dev_be_bps为19.29；Holdout延续同一策略，Sharpe为0.1195、Calmar为0.0827、交易5笔、胜率0.6、盈亏平衡单边费率15.9308 bps，方向一致但收益强度有限。反做可作为后续扩展：静态DPO_Rev@LS的Sharpe为1.178、Calmar为0.757、51笔；SAR_EMA120_Rev@LS为1.0、1.256、25笔，分别支持均值回归类和量价共振类候选，但均无输入所示的对应独立Holdout结果，不能替代已验证的CCI。当前属于P1稳健观察，不宜仅凭静态排名直接上线反向组合。",
+      "avoid_strategies": "避免把DPO_Rev、HULLMA_Rev、HCL_Rev或SAR_EMA120_Rev的静态高Sharpe直接当作盲测结论。趋势库HULLMA_Rev和突破库HCL_Rev的实际behavior均为mr_like，不构成正向趋势或追突破适配证据。SAR_EMA120_Rev@ShortOnly虽胜率为1.0，但仅12笔，需防小样本与筛选过拟合。未提供ATRBandGrid、PercentStepGrid、BollingerGrid的候选实证，不据均值回归类得分直接推荐网格。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps",
+      "category_fit_scores": {
+        "trend": 64,
+        "mean_reversion": 47,
+        "breakout": 67,
+        "volume_combo": 60
+      },
+      "recommended_top_categories": [
+        "breakout",
+        "volume_combo"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "按P2低费率备选管理：已有直接Holdout对应的是最新折OBV_Rev@ShortOnly，而非开发期主策略DKX@LS。整体WF OOS Sharpe为0.5203、Calmar为0.4991、交易205笔、dev_be_bps为8.67；最新折OBV反空头Holdout Sharpe为0.2271、Calmar为0.2294、71笔、胜率0.7324，但hold_last_be_bps仅2.4071，模式口径也仅2.9465 bps，故仅适合低手续费/极低滑点账户。下一轮独立验证优先考察突破类Donchian_Filtered_Rev@ShortOnly：静态Sharpe为1.089、Calmar为0.726、84笔、be_bps为28.23；其属于反突破回归行为，尚无对应Holdout结果。趋势类MA_Cross@LS静态Sharpe为0.804、306笔、be_bps为9.33，可作正向对照组，不应把本周期全部策略统一反做。",
+      "avoid_strategies": "暂不批准台账中的OutsideBar_Rev@LS直接实盘：输入未给出该具体策略的开发期与Holdout表现，不能用Donchian反突破的结果代证。避免在常规成本账户上线OBV_Rev@ShortOnly，其Holdout盈亏平衡单边费率仅2.4071 bps。ADTM_Rev@LS的be_bps为5.0、RSI_Rev@ShortOnly为4.38，均仅适合低手续费/极低滑点账户；且ADTM_Rev实际behavior为trend_like，不应因归属均值回归策略库就当作纯回归策略。不要把DKX@LS的开发期主策略身份误当作最新折OBV的同策略盲测验证。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1day",
+    "action_summary_for_book": "当前台账为待实盘，已记录的小时“反OutsideBar多空”应保留为待验证候选，暂不转实盘，也不凭其他反突破指标的成绩直接替换上线。优先建立日线CCI正空头的模拟跟踪，核验成交与成本后再决定是否小规模试运行；其相对小时已验证方案具有更厚的费率空间，但并非高确定性收益策略。小时OBV反空头降为P2低费率备选，先记录真实滑点；将Donchian_Filtered反空头、日线DPO反多空及SAR_EMA120反多空列入新增独立样本验证队列，未通过前不作为台账首选实盘指标。",
+    "risk_warnings": [
+      "两个周期虽均为B_Survive_3bps，但WF收益显著性不足：日线oos_hac_pval为0.7076，小时为0.4076；不能把正Sharpe解释为已确认的稳定超额收益。",
+      "日线CCI开发期22笔、Holdout仅5笔，Sharpe由0.2568降至0.1195，Calmar由0.1671降至0.0827；费率空间尚可不等于收益强度充分，需继续积累独立交易样本。",
+      "小时最新折OBV_Rev@ShortOnly的静态候选Sharpe为0.868、be_bps为15.8，而Holdout Sharpe为0.2271、be_bps为2.4071，显示明显样本外衰减和筛选过拟合风险，但并非Holdout大亏。仅适合低手续费/极低滑点账户，不能依靠开发期8.67 bps的整体WF费率空间替代盲测成本校验。",
+      "小时is_consistent_last_eq_mode为false，开发期主策略为DKX@LS，最新折为OBV_Rev@ShortOnly；hold_last与hold_mode必须分口径解读，不能拼接为单一固定策略的连续业绩。",
+      "日线SAR_EMA120_Rev@ShortOnly静态胜率为1.0但仅12笔，DPO_Rev@ShortOnly为25笔；高胜率与高费率空间仍可能受小样本及候选筛选影响，尚缺这些具体策略的独立Holdout证据。",
+      "小时无夜盘，但overnight_var_ratio为0.3138，wick_ratio_med为0.5833；跨时段跳空与影线反复仍可能使止损及反向进场成交偏离回测假设。",
+      "ShortOnly候选应依据其自身开发期与Holdout一致性评价，而非仅按是否跑赢Buy&Hold淘汰；当前主要限制是证据强度、具体策略盲测缺口及实测摩擦，而不是单边方向本身。"
+    ]
+  }
+}

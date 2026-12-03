@@ -1,0 +1,67 @@
+{
+  "variety_name": "热卷主连",
+  "main_contract": "KQ.m@SHFE.hc",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "日线空头Holdout转正",
+    "小时线样本外失效",
+    "短周期反转候选较多",
+    "夜盘开盘跳空占比较高",
+    "量仓信号偏弱"
+  ],
+  "one_line_summary": "热卷日线空头BBI在Holdout转正但开发期证据偏弱，小时线开发期盈利信号未能通过Holdout，宜优先复核日线、暂缓小时线实盘推进。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量402451.13、平均收盘持仓量638780.82；小时线均成交量57753.79、平均收盘持仓量636032.98。两个周期均无质量警报，日线零成交占比为0.0%，小时线为0.0021%，整体未见输入所示停盘或零成交异常；小时线成交量较日线低。日线有效OOS偏弱、小时线Holdout明显转负，交易证据质量需与数据质量区分看待。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4958，vr_5为0.9442、vr_20为0.939，er_20_mean为0.2391，runs_z为1.513；小时线hurst_dfa为0.4901，vr_5为0.96、vr_20为0.9252，er_20_mean为0.2431，runs_z为2.7661。两周期DFA与VR整体接近但略低于随机游走基准，ER偏低，支持持续性不强、反转类候选值得检验；小时线runs_z显著为正（runs_p=0.0057），显示方向序列特征不同于日线，但不足以单独证明可交易趋势。候选行为也并非一概按指标名称归类：例如小时线KDJ与ADTM_Rev标注为trend_like，而Donchian_Filtered_Rev标注为mr_like。",
+    "volatility_and_session": "日线vol_yz_ann为0.2477、overnight_var_ratio为0.1341、wick_ratio_med为0.5532；小时线vol_yz_ann为0.2462、overnight_var_ratio为0.1661、wick_ratio_med为0.5625。小时线夜盘收盘方差占比night_cc_var_share为0.3509，night_open_gap_share为0.6279，表明夜盘开盘缺口对夜盘波动贡献较高；两周期wick_ratio_med均超过0.55，需关注影线与反复波动造成的信号磨损。ARCH检验p值均为0.0，波动存在聚集特征。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.6957，corr_ret_doi为-0.0369、corr_doi_next_ret为0.0306、corr_vol_absret为0.1199；小时线spec_ratio_med为0.0895，三项相关性分别为-0.0279、0.0074、0.2806。收益与持仓变动、持仓变动与下一期收益的相关性在两个周期都接近零，量仓方向信号偏弱；小时线成交量与绝对收益相关性相对更高，为0.2806，成交活跃度与波动幅度存在一定联系，但不能据此认定方向预测能力。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge；Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 61,
+        "mean_reversion": 55,
+        "breakout": 47,
+        "volume_combo": 59
+      },
+      "recommended_top_categories": [
+        "trend",
+        "volume_combo"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "可将BBI@ShortOnly作为日线首要复核对象：开发期primary为该策略且3折均非空仓，但OOS Sharpe为-0.4759、Calmar为-0.2136，证据等级为D_No_Edge；截至2026-10-29的Holdout则Sharpe为0.8155、Calmar为0.8135、年化收益为4.36%，20笔交易、胜率45%，且Buy&Hold Sharpe为-0.3296。Holdout表现转正但与开发期弱势不一致，宜先做参数稳定性与成本压力复核，不据单段Holdout直接提拔。开发期静态候选中OBV_Rev@ShortOnly Sharpe为1.097，MA_Cross_Rev@ShortOnly为0.854，但这些是候选表现而非独立Holdout验证。",
+      "avoid_strategies": "避免将开发期静态榜单直接当作已验证优势：主策略开发OOS为负、HAC p值为0.3673；Holdout虽转正但仅20笔交易，样本有限。特别是OBV_Rev、SAR_EMA120_Rev等候选尚无输入所示独立策略级Holdout验证，不宜直接作为实盘首选。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / C_Thin_or_ZeroCost；Valid_OOS_Positive，但Holdout失效",
+      "category_fit_scores": {
+        "trend": 34,
+        "mean_reversion": 39,
+        "breakout": 43,
+        "volume_combo": 25
+      },
+      "recommended_top_categories": [
+        "breakout",
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "当前不建议小时线策略提拔：开发期AMA@LS的OOS Sharpe仅0.1666、Calmar为0.0828，dev_be_bps为0.92；Holdout Sharpe为-0.9736、Calmar为-0.4874、年化收益为-7.34%、最大回撤为15.06%，且开发期主策略AMA与末折DKX不一致。开发期候选中的Donchian_Filtered_Rev@ShortOnly Sharpe为1.134、KDJ@ShortOnly为0.922，但Holdout整体明显转负，宜仅保留为后续研究对象。",
+      "avoid_strategies": "避免按开发期候选榜单直接部署AMA、DKX、Donchian_Filtered_Rev或KDJ：开发期表现未获Holdout支持，主策略Holdout转为明显亏损。当前dev_be_bps为0.92、hold_last_be_bps为0.0，均低于6 bps，相关开发期盈亏平衡指标仅适合低手续费/极低滑点账户；且Holdout亏损，低摩擦条件也不能消除样本外失效风险。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1day",
+    "action_summary_for_book": "台账状态为待回测，建议先围绕日线BBI@ShortOnly开展独立复核与成本敏感性测试，确认开发期偏弱而Holdout转正是否稳定后再考虑提拔；小时线暂不进入实盘候选，维持观察并避免以静态开发期排名替代样本外验证。",
+    "risk_warnings": [
+      "日线BBI@ShortOnly开发OOS Sharpe为-0.4759、Calmar为-0.2136，证据等级D_No_Edge；Holdout虽有Sharpe 0.8155、Calmar 0.8135，但只有20笔交易，开发期与Holdout表现不一致。",
+      "小时线AMA@LS开发OOS Sharpe为0.1666，Holdout Sharpe降至-0.9736、年化收益为-7.34%、最大回撤为15.06%；开发期正向结果未能在Holdout延续。",
+      "小时线dev_be_bps为0.92、hold_last_be_bps为0.0，低于6 bps，相关指标仅适合低手续费/极低滑点账户；但Holdout亏损，不能仅凭低盈亏平衡成本认定策略可交易。",
+      "日线dev_be_bps为0.0，低于6 bps，开发期该盈亏平衡指标仅适合低手续费/极低滑点账户；日线Holdout的hold_last_be_bps为25.7326，成本条件需按具体策略口径分别复核。",
+      "小时线night_open_gap_share为0.6279，night_cc_var_share为0.3509，夜盘开盘缺口贡献较高；策略回测与执行评估需关注夜盘开盘时段的跳空影响。"
+    ]
+  }
+}

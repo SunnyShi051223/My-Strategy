@@ -1,0 +1,68 @@
+{
+  "variety_name": "硅铁主连",
+  "main_contract": "KQ.m@CZCE.SF",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "无夜盘但隔夜波动显著",
+    "小时级假突破回归",
+    "日线弱持续与高毛刺并存",
+    "策略择时稳定性不足",
+    "交易摩擦敏感"
+  ],
+  "one_line_summary": "硅铁日线持续性证据偏弱且Walk-Forward无有效优势，小时线反向突破空头在Holdout中有一定表现，但整体证据弱、需严控摩擦并先行复核。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线平均成交量134569.29、平均收盘持仓量118487.81；小时线分别为26917.96和119512.94，开发期均成交量分别为119546.07和23890.23，整体具备一定交易基础，但实际容量仍需结合盘口与滑点验证。日线和小时线零成交占比分别为4.76%和5.64%，零收益占比分别为6.4%和9.3%；两个周期均无质量警报，开发期与Holdout数据质量均为Clean。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4777，VR_5为1.1255、VR_20为1.3051，对应p值为0.0766和0.0643，呈弱持续迹象但证据有限；ER_20均值0.2526，runs_z为1.6426。小时线hurst_dfa为0.487，VR_5为0.969、VR_20为1.0339，接近随机游走且对应p值为0.3451和0.7068；ER_20均值0.2643，runs_z为3.4654、p值0.0005，提示游程结构与随机序列存在差异，但不足以单独确认可交易回归优势。",
+    "volatility_and_session": "日线与小时线vol_yz_ann分别为0.2969和0.2974，overnight_var_ratio分别为0.3212和0.3202；小时线标记无夜盘，night_open_gap_share为0，不能将隔夜方差归因于夜盘开盘跳空。日线与小时线wick_ratio_med分别为0.5764和0.5672，影线占比较高，需防范盘中毛刺与假突破。",
+    "oi_and_volume_behavior": "日线和小时线spec_ratio_med分别为0.9131和0.1421，周期口径不同，不宜直接比较；corr_ret_doi分别为0.0586和0.0701，corr_doi_next_ret为0.0147和-0.01，量仓对方向及下一期收益的线性关系较弱；corr_vol_absret为0.1946和0.2108，成交量与绝对收益存在一定正相关，但不代表方向预测力。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge / Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 35,
+        "mean_reversion": 30,
+        "breakout": 20,
+        "volume_combo": 30
+      },
+      "recommended_top_categories": [
+        "trend",
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "暂不建议日线实盘；研究上可优先复核正向BBI@ShortOnly及经典RSI@LS。静态候选Sharpe分别为0.999和1.32，但RSI虽归入均值回归类，其behavior为trend_like，不能据此证明回归有效。实际WF首选DKX_Rev@ShortOnly的OOS Sharpe为-0.6533、开发期盈亏平衡费率为0 bps；Holdout Sharpe仅0.0771、10笔交易，不能支撑优先部署。",
+      "avoid_strategies": "避免将DKX_Rev@ShortOnly作为首选或依据静态候选排名直接实盘：其开发期OOS为负，Holdout虽略正但表现接近持平。开发期0 bps的盈亏平衡费率低于6 bps，按摩擦筛选仅适合低手续费/极低滑点账户，但该结果本身无正向费率缓冲，仍不建议交易；避免把经典RSI交叉误判为均值回归。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps / Valid_OOS_Positive",
+      "category_fit_scores": {
+        "trend": 40,
+        "mean_reversion": 45,
+        "breakout": 65,
+        "volume_combo": 40
+      },
+      "recommended_top_categories": [
+        "breakout",
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "优先模拟复核最新折OutsideBar_Rev@ShortOnly，按指标库归入breakout，交易行为更接近假突破后的均值回归。整体WF OOS Sharpe为0.2133、开发期盈亏平衡费率8.35 bps；最新折策略Holdout Sharpe为0.4767、Calmar为0.6311，52笔交易、胜率0.6346、盈亏平衡费率10.7365 bps。静态OutsideBar_Rev@LS的Sharpe为0.818，仅作为同类旁证，不等同于ShortOnly的开发期表现。",
+      "avoid_strategies": "避免直接采用开发期众数策略DMI@LongOnly：其对应Holdout mode Sharpe为-0.0526、盈亏平衡费率为0 bps，与最新折策略表现不一致，存在选择及过拟合风险。静态ADTM_Rev@LS的盈亏平衡费率为5.54 bps，仅适合低手续费/极低滑点账户；该反向版本的behavior为trend_like，不应按名称直接视为回归。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "当前台账为待回测，建议先将小时线OutsideBar_Rev@ShortOnly列为优先复核与模拟跟踪对象，核查分折稳定性、交易成本及实际滑点；通过后再考虑提拔，暂不直接实盘。日线保留BBI及经典RSI作为研究候选，待独立验证后再决定是否纳入；不以当前日线WF结果提拔。",
+    "risk_warnings": [
+      "小时线整体WF OOS Sharpe仅0.2133，HAC p值0.696，统计证据较弱；最新折Holdout Sharpe 0.4767不能代表策略已稳定。",
+      "小时线最新折与开发期众数策略不一致：OutsideBar_Rev@ShortOnly的Holdout Sharpe为0.4767，而DMI@LongOnly对应mode Sharpe为-0.0526、盈亏平衡费率为0 bps，存在策略选择及过拟合风险；该0 bps低于6 bps，按摩擦筛选仅适合低手续费/极低滑点账户，但无正向费率缓冲，不建议交易。",
+      "小时线开发期整体盈亏平衡费率8.35 bps、最新折Holdout为10.7365 bps，成本缓冲有限；静态ADTM_Rev@LS仅5.54 bps，仅适合低手续费/极低滑点账户。",
+      "日线DKX_Rev@ShortOnly开发期OOS Sharpe为-0.6533、3 bps净损益为-4919.87，Holdout仅10笔、Sharpe 0.0771，样本不足以推翻开发期弱势。",
+      "日线和小时线零成交占比分别为4.76%和5.64%，虽无质量警报，仍需核查停盘或无成交时段对信号与成交假设的影响。",
+      "小时线无夜盘但overnight_var_ratio为0.3202，且wick_ratio_med为0.5672；隔夜价格变化与盘中毛刺可能使实际成交偏离回测。"
+    ]
+  }
+}

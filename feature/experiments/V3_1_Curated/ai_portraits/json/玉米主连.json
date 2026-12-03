@@ -1,0 +1,67 @@
+{
+  "variety_name": "玉米主连",
+  "main_contract": "KQ.m@DCE.c",
+  "current_status_category": "待实盘",
+  "personality_tags": [
+    "低波动高流动性",
+    "跳空贡献不可忽视",
+    "收益持续性偏弱",
+    "小时线量价波动关联较强",
+    "策略方向稳定性待验证"
+  ],
+  "one_line_summary": "玉米成交活跃、整体波动偏低且收益持续性证据有限；小时线开发期与Holdout表现相对较好，但证据等级偏薄且成本敏感，宜低成本模拟观察后再决定实盘。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量413539.25、均收盘持仓量768103.65；小时线均成交量65501.78、均收盘持仓量786213.84。两个周期has_quality_alert均为false，Holdout均为Clean，零成交占比日线0.0、小时线0.0001，样本质量与成交活跃度总体良好；小时线零收益占比为0.1084。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.5029，vr_5为1.0096、vr_20为0.9068（对应p值0.8377、0.3754），er_20_mean为0.2454、runs_z为0.9324，未见显著持续性或回归证据。小时线hurst_dfa为0.4967，vr_5为0.9948、vr_20为1.0097，er_20_mean为0.2698；runs_z为6.3768、runs_p为0.0，符号序列存在显著的分段/切换特征，但VR接近1，整体仍不支持单一趋势或均值回归结论。hurst_rs虽分别为0.5767和0.5722，需结合其他指标谨慎解读。",
+    "volatility_and_session": "日线vol_yz_ann为0.1375，overnight_var_ratio为0.3053，wick_ratio_med为0.56；小时线vol_yz_ann为0.1394，overnight_var_ratio为0.3314，night_open_gap_share为0.2292、night_cc_var_share为0.2075、wick_ratio_med为0.6。波动水平整体不高，但隔夜方差与夜盘开盘缺口占比不可忽略，小时线影线占比偏高，执行中需考虑跳空与毛刺风险。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.5063，corr_ret_doi为0.0566、corr_doi_next_ret为-0.0072、corr_vol_absret为0.2497；小时线对应为0.0647、0.0552、0.0009和0.3997。收益与持仓变化、持仓变化与下一期收益的相关性均较弱，持仓信号缺少明显领先证据；成交量与绝对收益的关联在小时线更强。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / C_Thin_or_ZeroCost；数据质量正常，但开发期统计证据偏弱",
+      "category_fit_scores": {
+        "trend": 57,
+        "mean_reversion": 62,
+        "breakout": 64,
+        "volume_combo": 45
+      },
+      "recommended_top_categories": [
+        "breakout",
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "LongOnly",
+      "rough_strategy_recommendation": "可将Donchian_Filtered@LongOnly作为低仓位观察候选，但开发期OOS Sharpe仅0.0534、Calmar为0.023，HAC p值0.9199；Holdout last Sharpe为1.3445、年化收益4.23%、最大回撤2.4%，但仅26笔交易且is_consistent_last_eq_mode为false，hold_mode Sharpe为-0.2498。Holdout结果有参考价值，但尚不足以确认方向与模式稳定性；与买入持有Holdout Sharpe -0.2045相比，不能仅因未跑赢基准否定LongOnly候选。",
+      "avoid_strategies": "避免仅凭开发期静态排名追逐ATR_Breakout：其Sharpe为0.741但仅8笔交易、盈亏平衡单边费率为200.8 bps；同时谨慎对待KDJ@ShortOnly，其仅为最新折策略，与主策略Donchian_Filtered@LongOnly方向不一致。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / C_Thin_or_ZeroCost；数据质量正常，但策略证据与成本承受力有限",
+      "category_fit_scores": {
+        "trend": 78,
+        "mean_reversion": 65,
+        "breakout": 47,
+        "volume_combo": 74
+      },
+      "recommended_top_categories": [
+        "trend",
+        "volume_combo"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "优先以GUPPYMA@LS作为正向趋势观察候选（静态Sharpe 1.269、Calmar 2.006、144笔交易，盈亏平衡单边费率18.56 bps），并将BOLL_RSI_Rev@LS作为反做对照。开发期主策略BOLL_RSI_Rev@LS的OOS Sharpe为0.2249、Calmar为0.1597、116笔交易；Holdout last Sharpe为0.463、年化收益1.15%、最大回撤3.76%、53笔交易，但Holdout模式Sharpe仅0.0108且is_consistent_last_eq_mode为false，需继续验证。",
+      "avoid_strategies": "避免把突破类作为首选：其Top20仅1个候选。对BOLL_RSI_Rev高摩擦静态候选保持谨慎，其ShortOnly和LS版本的盈亏平衡单边费率分别为39.75和22.92 bps；也不要把低盈亏平衡费率的OBV@LS静态表现直接视为Holdout有效性证据。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "台账当前为待实盘，小时已有SAR多空记录。暂不建议直接替换为单一新策略或扩展为实盘策略组；先以小时线为重点，对SAR多空、GUPPYMA@LS与BOLL_RSI_Rev开展含实际费率和滑点的模拟跟踪，并检查方向与模式一致性。日线Donchian_Filtered@LongOnly可作为辅助观察，不宜仅凭Holdout的26笔交易提高仓位。",
+    "risk_warnings": [
+      "日线开发期dev_be_bps为1.98 bps，小时线为3.22 bps，均低于6 bps；小时Holdout last盈亏平衡单边费率为4.1013 bps。相关结果仅适合低手续费/极低滑点账户。",
+      "两个周期evidence_grade均为C_Thin_or_ZeroCost，开发期OOS HAC p值分别为日线0.9199、小时线0.6637，统计证据不足以确认稳定超额收益。",
+      "日线Holdout last Sharpe为1.3445，但仅26笔交易，且is_consistent_last_eq_mode为false；同周期hold_mode Sharpe为-0.2498，表现对策略模式可能敏感。",
+      "小时Holdout last Sharpe为0.463、53笔交易，而hold_mode Sharpe仅0.0108；开发期与Holdout结果虽均为正，但模式一致性仍未通过。",
+      "小时线night_open_gap_share为0.2292、wick_ratio_med为0.6；隔夜跳空与影线结构可能增加实际成交偏差。"
+    ]
+  }
+}

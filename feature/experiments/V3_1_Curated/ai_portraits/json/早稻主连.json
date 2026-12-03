@@ -1,0 +1,67 @@
+{
+  "variety_name": "早稻主连",
+  "main_contract": "KQ.m@CZCE.RI",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "极低流动性",
+    "零成交主导",
+    "表观反持续",
+    "非夜盘跳空型",
+    "双周期质量否决"
+  ],
+  "one_line_summary": "早稻日线与小时线均呈表观反持续性，但大量零成交、极低持仓及双周期严重回测质量告警使静态回归收益不可直接采信，当前应维持空仓并列为P3暂缓/避雷。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量8.88、平均收盘持仓17.06，零成交比例0.8321、零收益比例0.8374；小时线均成交量1.78、平均收盘持仓17.03，零成交比例0.9079、零收益比例0.9145，成交连续性与可执行性均极弱。开发期均成交量分别仅10.46和2.09。尽管两个stat_profile的has_quality_alert均为false，WF的test_validity均为Test_Quality_Alert、test_dq_alert均为Severe，必须按回测质量红线否决，不能以历史跨度长或静态Sharpe为由放行。",
+    "trend_vs_mean_reversion": "日线hurst_dfa=0.4637、vr_5=0.8882、vr_20=0.7999，偏反持续，但VR检验p值分别为0.1003和0.1684，证据不强；runs_z=1.9492、runs_p=0.0513，也仅接近常用显著性边界。小时线hurst_dfa=0.4436、vr_5=0.761、vr_20=0.6672，对应p值为0.0和0.0001，runs_z=5.2124、runs_p=0.0，表观交替与回归特征更强。日线和小时线er_20_mean分别为0.4573和0.4784，但在大量零成交、零收益背景下，不宜据此认定为可交易的高效率趋势。统计上的回归倾向只能作为清洗后复核方向，不能替代真实成交验证。",
+    "volatility_and_session": "日线与小时线vol_yz_ann分别为0.1753和0.1784，overnight_var_ratio分别为0.6562和0.5995，说明跳空成分相对重要。小时线明确has_night_session=false，night_cc_var_share=0.0、night_open_gap_share=0.0，因此不能称为夜盘驱动，应理解为非夜盘时段的跨交易间隔跳变风险。日线wick_ratio_med=0.4222、小时线为0.1798，但两周期natr_14_med均为0.0，结合大量静止价格，常规波动与影线指标的交易解释需降级。收益偏度分别为-3.8201和-5.0563，tail_kurt_winsor分别为13.0732和23.0921，需警惕稀疏交易背景下的负向尾部跳变。",
+    "oi_and_volume_behavior": "两周期spec_ratio_med均为0.0，不能据此认定为正常、稳定的低投机市场，更可能受极低成交活跃度影响。日线corr_ret_doi=0.0476、corr_doi_next_ret=-0.0619，小时线分别为0.0305和-0.022，量仓变化对方向的支持较弱。corr_vol_absret日线为0.4367、小时线为0.3977，成交放大与价格变动存在正相关，但不足以建立量价共振优势；两周期volume_combo在静态前20名中均无入选策略。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / U_Short_or_Alert；Test_Quality_Alert / Severe；实际Holdout结果缺失",
+      "category_fit_scores": {
+        "trend": 3,
+        "mean_reversion": 4,
+        "breakout": 2,
+        "volume_combo": 0
+      },
+      "recommended_top_categories": [
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "P3暂缓/避雷，当前唯一可执行建议是Cash_NoStrategy。3折WF的non_cash_fold_ratio=0.0、OOS交易数=0、OOS Sharpe=0.0，不能解释为策略稳定或风险为零。若未来数据质量与流动性恢复，可仅将回归行为列为复核方向：静态ADTM@LongOnly的Sharpe=0.92、Calmar=1.443、交易24笔；BOLL@LS的Sharpe=0.867、Calmar=1.546，但仅6笔。趋势库中的DKX_Rev@LongOnly实为mr_like，Sharpe=1.053也仅有6笔，不能当作趋势跟踪优势。类别评分已施加质量否决，推荐类别仅表示后续研究顺序，不构成交易推荐。",
+      "avoid_strategies": "当前避开全部实盘指标及网格部署，尤其不能根据DKX_Rev@LongOnly、BOLL@LS等少量交易的静态高分直接上线。KDJ@LS虽然归入mean_reversion策略库，但behavior为trend_like，不能将其Sharpe=0.641视作纯回归证据；HCL_Rev与OutsideBar_Rev虽归入breakout库，实际为mr_like，也不证明正向突破有效。volume_combo无静态前20名入选证据。多头候选并非因未跑赢Buy&Hold而被否定，否决原因是严重数据质量告警、低流动性和缺少独立Holdout验证。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / U_Short_or_Alert；Test_Quality_Alert / Severe；实际Holdout结果缺失",
+      "category_fit_scores": {
+        "trend": 4,
+        "mean_reversion": 5,
+        "breakout": 3,
+        "volume_combo": 0
+      },
+      "recommended_top_categories": [
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "P3暂缓/避雷，维持Cash_NoStrategy。3折WF的non_cash_fold_ratio=0.0、OOS交易数=0、OOS Sharpe=0.0，没有可执行策略胜出。仅供修复数据后研究：WR@LS为mr_like，静态Sharpe=1.629、Calmar=4.914、交易41笔、be_bps=93.26；BBI_Rev@LS虽属于trend库，但行为为mr_like，静态Sharpe=1.805、Calmar=3.184、交易85笔、be_bps=35.83。二者只能提示表观回归线索，不能升级为实盘首选。小时线统计信号虽较日线明显，但零成交比例更高，故不赋予实际交易优先级。",
+      "avoid_strategies": "当前避开所有小时线实盘策略，特别是根据BBI_Rev、WR或PercentStepGrid静态收益部署回归及单手区间网格。PercentStepGrid@LS的Sharpe=1.36、交易35笔，无法证明稀疏成交环境下网格可持续成交。ATR_Breakout_Rev@LS与HCL_Rev@LS的behavior均为mr_like，其静态Sharpe分别为1.309和1.308，不代表正向突破获证。BBI_Rev@LongOnly的Sharpe=1.767同样不能绕过质量红线；并非排斥单边多头，而是缺少可靠执行与盲测证据。volume_combo缺少入选样本，不宜补配。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "均暂不推荐",
+    "action_summary_for_book": "台账状态为待回测，建议从常规策略提拔队列转入数据质量与可交易性观察名单，不进入实盘，也不因静态排名追加指标。优先核验零成交、停滞报价及跳变记录，随后验证实际可成交性；只有质量告警解除且流动性具备可执行基础后，才以回归行为为研究线索重跑WF并补充独立Holdout，再开展模拟成交跟踪。当前虽标注Standard_Holdout，但截至2026-10-29两个周期的Holdout字段均为null，不能视为已有盲测通过。",
+    "risk_warnings": [
+      "双周期test_validity均为Test_Quality_Alert、test_dq_alert均为Severe，构成硬性质量否决；stat_profile中的has_quality_alert=false不能覆盖该结论。",
+      "日线与小时线零成交比例分别为0.8321和0.9079，平均持仓分别仅17.06和17.03；价格信号存在并不等于能够按回测价格成交。",
+      "双周期WF均为Cash_NoStrategy，OOS交易数均为0、Sharpe均为0.0、HAC p值均为1.0。零回撤是空仓结果，不是策略风险已被验证。",
+      "静态高分缺少独立验证：日线DKX_Rev@LongOnly的Sharpe=1.053仅来自6笔交易；小时线BBI_Rev@LS的Sharpe=1.805也没有Holdout结果支持，需警惕参数筛选、稀疏报价与样本偶然性造成的收益高估。",
+      "两个周期holdout_to_2026_10_29均为null，无法比较Dev OOS与Holdout的一致性，也不能虚构Holdout盈利或亏损。证据不足来自质量告警及盲测缺失，不应误称为短上市历史。",
+      "双周期dev_be_bps均为0.0，按低于6 bps的规则须注明“仅适合低手续费/极低滑点账户”；但本例该值来自空仓零交易，不是可交易策略的真实费率容量，低费率也不能解除质量与流动性否决。静态候选较高的be_bps同样不能替代成交验证。",
+      "小时线没有夜盘，night_open_gap_share=0.0；不得把日线0.6562、小时线0.5995的overnight_var_ratio解释为夜盘收益机会。"
+    ]
+  }
+}

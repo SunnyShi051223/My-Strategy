@@ -1,0 +1,67 @@
+{
+  "variety_name": "苯乙烯主连",
+  "main_contract": "KQ.m@DCE.eb",
+  "current_status_category": "待实盘",
+  "personality_tags": [
+    "日线弱持续性、反转候选突出",
+    "小时线趋势与突破候选占优",
+    "夜盘开盘跳空影响明显",
+    "波动聚集且量价相关",
+    "开发期与盲测表现分化"
+  ],
+  "one_line_summary": "苯乙烯日线开发候选偏反转但主策略与盲测均弱，小时线开发候选偏趋势和突破却在盲测中明显走弱，当前不宜直接提拔实盘。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量303194.08、均收盘持仓量177768.47；小时线均成交量44125.27、均收盘持仓量181924.26。两个周期均无质量告警，日线零成交占比0.0%，小时线为0.0002%，数据质量整体干净；小时线零收益占比1.56%，高于日线的0.41%。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.5341，vr_5为1.0525、vr_20为1.2095，er_20_mean为0.2406，runs_z为0.1064；小时线对应为0.5187、0.9431、0.9949、0.2538、0.2601。两周期持续性指标仅略高于0.5，VR未显示显著持续或反转证据；小时线短周期VR略低于1，整体更接近弱趋势与区间混合，而非稳定单边或强均值回归。日线静态候选中MACD_Rev、DMA_Rev表现较突出，须结合其mr_like行为理解为反转型信号，不能仅按策略名称归为趋势证据。",
+    "volatility_and_session": "日线vol_yz_ann为0.3135，overnight_var_ratio为0.2301，vol_gap_ann为0.1446，wick_ratio_med为0.5565；小时线分别为0.3181、0.3286、0.1786、0.5641。小时线夜盘方差占比为0.3499、night_open_gap_share为0.4079，说明夜盘及开盘跳空对小时级风险管理较重要；两周期上影线与下影线占比中位数均较高，且arch_lm5_p均为0.0，提示波动聚集。日线jump_flag_count为45，小时线为80。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为1.5138，corr_ret_doi为-0.0498，corr_doi_next_ret为-0.0394，corr_vol_absret为0.2067；小时线对应为0.1904、-0.0545、-0.007、0.3992。收益与持仓变化的同期及领先相关性均弱负，未显示持仓变化对后续收益有明显方向预测力；小时线成交量与绝对收益的相关性较日线更高，量能更可能伴随波动放大。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge；Valid_OOS_Weak，数据质量Clean",
+      "category_fit_scores": {
+        "trend": 48,
+        "mean_reversion": 58,
+        "breakout": 34,
+        "volume_combo": 18
+      },
+      "recommended_top_categories": [
+        "均值回归与单手区间网格",
+        "趋势跟踪（仅反转变体候选）"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "仅保留小规模模拟验证：开发期静态候选中MACD_Rev@LS、DMA_Rev@LS的Sharpe分别为1.675、1.272，盈亏平衡单边费率分别为66.13、62.39 bps；但开发期Walk-Forward主策略BBI@LS的OOS Sharpe为-0.4694，Holdout对应末策略Sharpe为-0.3926、Calmar为-0.2644，方向与表现均未形成稳定验证。Holdout mode Sharpe为1.2173、盈亏平衡单边费率68.8302 bps，但不能据此替代主策略失败的证据。dev_be_bps与hold_last_be_bps均为0.0，按输入口径低于6 bps，若评估相关结果仅适合低手续费/极低滑点账户。",
+      "avoid_strategies": "避免将BBI@LS或MACD_Rev@LS直接作为实盘首选：Walk-Forward与Holdout主策略均为负，且holdout末策略与开发期主策略不一致；静态候选中的高Sharpe反转策略尚不能证明跨期稳健。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge；Valid_OOS_Weak，数据质量Clean",
+      "category_fit_scores": {
+        "trend": 61,
+        "mean_reversion": 38,
+        "breakout": 58,
+        "volume_combo": 18
+      },
+      "recommended_top_categories": [
+        "趋势跟踪",
+        "突破与波动"
+      ],
+      "preferred_reverse_mode": "正向",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "趋势与突破类仅值得进入模拟筛选：静态候选DMA@LS、DKX@LS、Donchian_Filtered@LS的Sharpe分别为1.452、1.329、1.295，盈亏平衡单边费率为15.5、17.42、11.33 bps；但Walk-Forward主策略BOLL_RSI@LS的Sharpe仅0.1743，Holdout同一末策略Sharpe为-1.3768、Calmar为-0.8375，Holdout mode Sharpe也为-0.6083。开发期dev_be_bps为1.87，低于6 bps，相关表现仅适合低手续费/极低滑点账户，且Holdout末策略盈亏平衡单边费率为0.0。",
+      "avoid_strategies": "避免实盘使用BOLL_RSI@LS；其开发期与Holdout均未提供可靠正向证据，且Holdout末策略显著亏损。不要因静态候选中DMA、DKX或Donchian表现较好而直接提拔，须先独立复测并纳入夜盘开盘跳空风险。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "均暂不推荐",
+    "action_summary_for_book": "当前台账状态为待实盘，日线已记录ADX多头。建议暂不转入实盘，也不直接替换为开发期静态榜单策略；维持模拟跟踪，分别复核日线反转候选与小时线趋势/突破候选，并要求后续独立样本及成本压力测试通过后再提拔。现有Walk-Forward证据等级均为D_No_Edge，Holdout表现亦未支持直接实盘。",
+    "risk_warnings": [
+      "日线Walk-Forward主策略BBI@LS的OOS Sharpe为-0.4694、Calmar为-0.1874；Holdout末策略Sharpe为-0.3926、Calmar为-0.2644，开发与盲测均未验证稳定优势。",
+      "日线Holdout mode Sharpe为1.2173，但其与末策略表现差异明显；该结果不能消除主策略及Walk-Forward的负向证据。",
+      "小时线Holdout末策略Sharpe为-1.3768、年化收益率为-0.9913，Holdout mode Sharpe为-0.6083；同期Buy-and-Hold Sharpe为0.8217，说明该策略盲测阶段明显落后于持有基准。",
+      "小时线dev_be_bps为1.87，日线dev_be_bps及两个周期hold_last_be_bps均为0.0；盈亏平衡单边费率低于6 bps的结果仅适合低手续费/极低滑点账户。",
+      "小时线night_open_gap_share为0.4079、night_cc_var_share为0.3499，夜盘跳空及夜盘波动占比不可忽略；小时线corr_vol_absret为0.3992，需防范放量伴随波动放大的交易成本与回撤风险。"
+    ]
+  }
+}

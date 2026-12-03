@@ -1,0 +1,66 @@
+{
+  "variety_name": "烧碱主连",
+  "main_contract": "KQ.m@CZCE.SH",
+  "current_status_category": "已实盘",
+  "personality_tags": [
+    "日小时收益均偏空",
+    "日线趋势与空头策略占优",
+    "小时线均值回归反空有效",
+    "夜盘开盘跳空占比高",
+    "量仓相关性偏弱"
+  ],
+  "one_line_summary": "烧碱日线更适合谨慎偏空的趋势策略，小时线则以经过 Holdout 验证的反向均值回归空头为优先，需重点管理夜盘开盘跳空风险。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量306931.26、均收盘持仓量130750.21；小时线均成交量44233.86、均收盘持仓量132494.62。两个周期 zero_vol_ratio 均为0且 has_quality_alert 均为false，数据质量正常。日线证据等级为A_Strong_3bps_Liq，小时线为B_Survive_3bps；小时线开发期盈亏平衡单边费率为12.36 bps，Holdout为24.6357 bps，需将实际交易摩擦纳入评估。",
+    "trend_vs_mean_reversion": "日线 hurst_dfa 为0.5472，vr_5为1.0162、vr_20为1.2043，er_20_mean为0.2604、runs_z为0.9072，显示持续性并不强但中期略偏趋势；开发期趋势类占Top20的13个，且MACD@ShortOnly与MA_Cross@ShortOnly表现靠前。小时线 hurst_dfa为0.5289，vr_5为0.9567、vr_20为0.8968，er_20_mean为0.2487、runs_z为2.0856（runs_p为0.037），统计结构更偏短期反转/均值回归；均值回归类占Top20的7个，ZScore_Revert表现突出。需区分行为标签：小时线KDJ_Rev为mr_like，不能与经典KDJ交叉策略混为一谈。",
+    "volatility_and_session": "日线vol_yz_ann为0.3148，vol_intraday_ann为0.2516，vol_gap_ann为0.156，overnight_var_ratio为0.2776，wick_ratio_med为0.5556。小时线vol_yz_ann为0.3183，vol_intraday_ann为0.2558，vol_gap_ann为0.1609，overnight_var_ratio为0.2835，wick_ratio_med为0.5833；night_cc_var_share为0.4807，而night_open_gap_share为0.8992，说明小时线夜盘风险尤其集中在开盘跳空，突破策略不应仅凭趋势统计加分。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为2.0606、corr_ret_doi为0.0955、corr_doi_next_ret为-0.0092、corr_vol_absret为0.171；小时线spec_ratio_med为0.2554、corr_ret_doi为0.0685、corr_doi_next_ret为-0.0096、corr_vol_absret为0.3351。两个周期收益与持仓变化的相关性都较弱，持仓变化对下一期收益的相关性接近零；小时线成交量与绝对收益的相关性高于日线，但量价共振类在两周期Top20中均无入选策略。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / A_Strong_3bps_Liq",
+      "category_fit_scores": {
+        "trend": 82,
+        "mean_reversion": 63,
+        "breakout": 38,
+        "volume_combo": 25
+      },
+      "recommended_top_categories": [
+        "trend",
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "正向",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "优先继续检验MACD@ShortOnly、MA_Cross@ShortOnly等正向空头趋势策略：开发期Sharpe分别为2.564和2.335，盈亏平衡单边费率分别为301.24和211.86 bps；日线收益年化均值为-0.2234，Buy&Hold开发期Sharpe为-0.557。WF主策略DMA@LS的Holdout一致性标记为false；末段策略Holdout Sharpe为0.7038、Calmar为0.8165，而Holdout模式Sharpe为1.9721，需分别看待模式表现与末段策略表现，不宜据此直接认定DMA@LS稳健。",
+      "avoid_strategies": "不建议将DMA@LS或最新折KDJ@LS作为未经复核的唯一首选：Holdout一致性标记为false，末段策略Holdout仅Sharpe 0.7038、胜率0.4167；突破类开发期Top20仅1个候选，量价共振类为0个，不宜优先配置。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps",
+      "category_fit_scores": {
+        "trend": 57,
+        "mean_reversion": 88,
+        "breakout": 20,
+        "volume_combo": 22
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "trend"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "优先小规模跟踪KDJ_Rev@ShortOnly（反空头、mr_like）：开发期Sharpe为1.4619、Calmar为1.596、153笔交易，且Holdout与开发期主策略一致；Holdout Sharpe为4.2195、Calmar为7.6154、胜率为0.7969，模式Holdout Sharpe为4.8831。静态均值回归候选ZScore_Revert@LS开发期Sharpe为2.18、盈亏平衡单边费率24.36 bps，可作为备选对照；Holdout结果不应视为未来收益保证。",
+      "avoid_strategies": "避免把经典正向KDJ或趋势突破直接等同于KDJ_Rev的反转表现；突破类和量价共振类在开发期Top20中均无入选策略。夜盘开盘跳空占比为0.8992，需防范开盘跳空导致反转信号失效。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "品种台账状态为已实盘。建议小时线优先以KDJ_Rev@ShortOnly作为扩指标验证对象，并与现有DKX空头、HCL空头及反BOLL+RSI多头记录分开评估；日线MA空头可继续观察，但应补充核验Holdout不一致情况下的策略稳定性，不宜仅凭开发期排名替换实盘指标。",
+    "risk_warnings": [
+      "日线WF主策略DMA@LS与最新折KDJ@LS的Holdout一致性标记为false；末段策略Holdout Sharpe为0.7038、最大回撤为0.0804，且12笔交易的胜率为0.4167，策略表现存在阶段差异。",
+      "小时线KDJ_Rev@ShortOnly Holdout表现显著强于开发期：Sharpe由1.4619升至4.2195，胜率由0.549升至0.7969；虽主策略一致，但Holdout仅覆盖783根小时K线，需警惕阶段性偶然。",
+      "小时线night_open_gap_share为0.8992，且wick_ratio_med为0.5833，夜盘开盘跳空与影线波动可能增加反转策略的止损和成交偏差风险。",
+      "小时线开发期盈亏平衡单边费率为12.36 bps、Holdout为24.6357 bps；日线开发期为176.28 bps、末段策略Holdout为33.8391 bps。应以实际策略换手和账户摩擦核验可交易性，不将回测费率空间直接视为实盘收益。"
+    ]
+  }
+}

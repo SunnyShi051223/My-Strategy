@@ -1,0 +1,36 @@
+// ============================================================
+// 策略：Supertrend(14,3.5) + MA(20,60)（纯状态型 · 小时线均线门控增强版）
+// 适用周期：1h（沪铜主连）
+// 回测表现(WT8 2002-2026)：净利 +546,118 | SR 0.57 | Cal 0.17 | PF 1.58 | 16-26 SR 0.60
+// 组合定位：与 OUTSIDEBAR+MA10_30 跨周期互补（24Y 周夏普 0.81）
+// ============================================================
+N:=14;
+M:=3.5;
+N1:=20;
+N2:=60;
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(REF(CLOSE,1)-HIGH)),ABS(REF(CLOSE,1)-LOW));
+ATR1:=MA(TRV,N);
+
+HL2:=(HIGH+LOW)/2;
+BU:=HL2+M*ATR1;
+BL:=HL2-M*ATR1;
+
+UB:=IF(ISNULL(REF(ATR1,1)),BU,IF(BU<REF(UB,1)||REF(CLOSE,1)>REF(UB,1),BU,REF(UB,1)));
+LB:=IF(ISNULL(REF(ATR1,1)),BL,IF(BL>REF(LB,1)||REF(CLOSE,1)<REF(LB,1),BL,REF(LB,1)));
+
+ST_DIR:=IF(ISNULL(REF(ATR1,1)),1,
+     IF(REF(ST_DIR,1)=1,IF(CLOSE<LB,0,1),IF(CLOSE>UB,1,0)));
+ST:IF(ST_DIR=1,LB,UB),COLORMAGENTA,LINETHICK2;
+
+MA20:=MA(CLOSE,N1);
+MA60:=MA(CLOSE,N2);
+
+LC:=BARPOS>N2 && ISNULL(ATR1)=0 && ST_DIR=1 && MA20>MA60;
+EC:=BARPOS>N2 && ISNULL(ATR1)=0 && ST_DIR=0;
+
+DIRV:VALUEWHEN(LC||EC,IFELSE(LC,1,0)),NODRAW;
+
+ISNULL(ATR1)=0 && BARPOS>N2 && DIRV=1,BK;
+ISNULL(ATR1)=0 && BARPOS>N2 && DIRV=0,SP;
+AUTOFILTER;

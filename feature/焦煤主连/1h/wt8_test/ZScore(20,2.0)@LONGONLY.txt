@@ -1,0 +1,18 @@
+// 策略：ZScore(20,2.0)@LONGONLY（焦煤主连 Stage 1 基石 A）
+// 适用周期：1h；经典 20 期均值/标准差，Z<=-2 入多，Z>=-0.25 离场。
+// 用价格水平 Z-score 近似本地 V3.1 的对数价格 Z-score；这是独立 WT8 首测基线。
+
+N:=20;
+ENT:=2.0;
+EXT:=-0.25;
+MU:=MA(CLOSE,N);
+SD:=SQRT(MAX(MA(CLOSE*CLOSE,N)-MU*MU,0));
+ZV:=(CLOSE-MU)/MAX(SD,0.000001);
+
+LC:=BARPOS>N && ZV<=-ENT;
+EC:=BARPOS>N && ZV>=EXT;
+DIRV:VALUEWHEN(LC||EC,IFELSE(LC,1,0)),NODRAW;
+
+DIRV=1,BK;
+DIRV=0,SP;
+AUTOFILTER;

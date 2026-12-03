@@ -1,0 +1,13 @@
+// 策略：PSY_Rev(12,25,75)@LS（焦煤主连 Stage 1 基石 B）
+// 适用周期：1h；经典 PSY(12)，反做：PSY<25 做空，PSY>75 做多。
+// 纯状态锁存：在另一阈值触发前保持最近方向。
+
+N:=12;
+PSYV:=SUM(IFELSE(CLOSE>REF(CLOSE,1),1,0),N)/N*100;
+LC:=BARPOS>N && PSYV>=75;
+SC:=BARPOS>N && PSYV<=25;
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+DIRV=1,BPK;
+DIRV=-1,SPK;
+AUTOFILTER;

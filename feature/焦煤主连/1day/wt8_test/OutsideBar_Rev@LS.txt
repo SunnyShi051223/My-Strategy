@@ -1,0 +1,12 @@
+// 策略：OutsideBar_Rev@LS（焦煤主连 Stage 1 基石 A）
+// 适用周期：1day；仅使用经典外包线反做条件，不含调参与未来数据。
+// WT8 纯状态锁存：相反形态触发反手，期间保持最近方向。
+
+OUTSIDE:=HIGH>REF(HIGH,1) && LOW<REF(LOW,1);
+LC:=BARPOS>1 && OUTSIDE && CLOSE<OPEN;
+SC:=BARPOS>1 && OUTSIDE && CLOSE>OPEN;
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+DIRV=1,BPK;
+DIRV=-1,SPK;
+AUTOFILTER;

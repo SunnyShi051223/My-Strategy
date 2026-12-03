@@ -1,0 +1,67 @@
+{
+  "variety_name": "多晶硅主连",
+  "main_contract": "KQ.m@GFEX.ps",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "高波动且波动聚集",
+    "中低效率震荡中带持续性",
+    "日线空头样本占优",
+    "小时线突破表现较突出",
+    "开发期样本有限"
+  ],
+  "one_line_summary": "统计特征显示多晶硅波动较高、持续性与均值回归信号并存；日线空头网格开发期优势有限，小时线 OutsideBar 突破相对突出，但两周期均仅有开发期探索样本、尚缺独立 Holdout 检验。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量 157215.25、均收盘持仓量 78460.38；小时线均成交量 31471.4、均收盘持仓量 80828.08。两周期 zero_vol_ratio 均为 0，has_quality_alert 均为 false，开发期数据质量标记为 Clean；样本成交活跃，但短历史探索等级限制了证据强度。",
+    "trend_vs_mean_reversion": "日线 hurst_dfa 为 0.5615，vr_5/vr_20 为 1.0545/1.2462，er_20_mean 为 0.2343，runs_z 为 1.8629，表现为一定持续性但效率不高，且 runs 检验接近显著边界。小时线 hurst_dfa 为 0.5275，vr_5/vr_20 为 1.0021/1.0839，er_20_mean 为 0.2616，runs_z 为 1.5194，持续性较弱、短周期更接近中性。开发期候选中日线均值回归类样本较多；小时线实际领先策略 OutsideBar 的 behavior_type 为 trend_like，不能仅凭指标名称推断为反转。",
+    "volatility_and_session": "日线 vol_yz_ann 为 0.4248、vol_intraday_ann 为 0.3671、vol_gap_ann 为 0.1846，overnight_var_ratio 为 0.2018、wick_ratio_med 为 0.5599；小时线对应 vol_yz_ann 为 0.4295、vol_intraday_ann 为 0.3644、vol_gap_ann 为 0.1862，overnight_var_ratio 为 0.2071、wick_ratio_med 为 0.6。两周期 ARCH-LM5 检验 p 值分别为 0.0001 和 0.0006，显示波动聚集。小时线 has_night_session 为 false，night_cc_var_share 与 night_open_gap_share 均为 0.0；不能据此推断日线夜盘特征。",
+    "oi_and_volume_behavior": "日线 spec_ratio_med 为 1.2669，corr_ret_doi 为 0.0343、corr_doi_next_ret 为 0.0565、corr_vol_absret 为 0.2645，量仓变化与收益方向相关性较弱，成交量与绝对收益呈一定正相关。小时线 spec_ratio_med 为 0.1983，corr_ret_doi 为 0.0574、corr_doi_next_ret 为 -0.018、corr_vol_absret 为 0.3706；量价波动关联更明显，但持仓变化对下一期收益的相关性接近于零。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "ShortHistory_Exploratory / U_Short_or_Alert；Valid_OOS_Positive、Clean，1 个 fold；仅有开发期探索样本，尚缺独立 Holdout 检验",
+      "category_fit_scores": {
+        "trend": 56,
+        "mean_reversion": 68,
+        "breakout": 40,
+        "volume_combo": 44
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "trend"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "开发期 WF 主策略为 PercentStepGrid@ShortOnly，step=1.0%，OOS Sharpe 0.2396、Calmar 0.5937、年化收益率 0.0038、最大回撤 0.0065，16 笔交易，胜率 0.4375；dev_be_bps 为 7.92、3bps 净 PnL 为 599.53。静态候选 CCI@LS Sharpe 2.70、CCI@ShortOnly Sharpe 2.46，但分别仅 11 笔和 6 笔，均不能视作已验证优势。基于开发期证据可将空头网格作为模拟跟踪对象，不宜直接提拔实盘。",
+      "avoid_strategies": "避免依据静态榜单直接挑选 BOLL_RSI@LS（仅 3 笔、Sharpe 3.15）或其他低交易数高 Sharpe 候选；WF 仅 1 个 fold、HAC p 值 0.8013，且无 Holdout，尚不足以确认稳定性。"
+    },
+    "1h": {
+      "data_tier_and_grade": "ShortHistory_Exploratory / U_Short_or_Alert；Valid_OOS_Positive、Clean，2 个 folds；仅有开发期探索样本，尚缺独立 Holdout 检验",
+      "category_fit_scores": {
+        "trend": 66,
+        "mean_reversion": 35,
+        "breakout": 78,
+        "volume_combo": 64
+      },
+      "recommended_top_categories": [
+        "breakout",
+        "trend"
+      ],
+      "preferred_reverse_mode": "正向",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "优先模拟跟踪 OutsideBar@LS：WF OOS Sharpe 0.9819、Calmar 1.8855、年化收益率 0.0218、最大回撤 0.0116，28 笔交易、胜率 0.5，dev_be_bps 为 29.06、3bps 净 PnL 为 5380.66；静态候选 OutsideBar@LS Sharpe 2.33、39 笔，行为标记为 trend_like。开发期结果支持突破类正向策略优先验证，但仍缺独立 Holdout。",
+      "avoid_strategies": "不建议仅凭静态排名追逐低交易数高 Sharpe 候选；例如小时线 SAR_EMA120_Rev@LS Sharpe 2.15、26 笔，虽有一定样本但仍是开发期候选，反做表现不能替代独立验证。均值回归类在该周期 top20 中为 0 个，暂不作为首选方向。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "台账状态为待回测，建议暂不直接提拔实盘；先对小时线 OutsideBar@LS 与日线 PercentStepGrid@ShortOnly 进行模拟跟踪，并补充独立 Holdout 与后续滚动验证。两周期均为 ShortHistory_Exploratory，现阶段仅有开发期探索样本，尚缺独立 Holdout 检验。",
+    "risk_warnings": [
+      "1day WF 仅 1 个 fold，OOS Sharpe 为 0.2396、HAC p 值为 0.8013，且仅 16 笔交易，开发期优势证据偏弱。",
+      "1h WF 虽有 2 个 folds、OOS Sharpe 为 0.9819，但仅 28 笔交易且无 Holdout；静态 OutsideBar@LS 的 39 笔表现仍属于开发期证据。",
+      "日线 dev_be_bps 为 7.92，小时线 dev_be_bps 为 29.06；盈亏平衡费率对成本存在敏感性，需按实际手续费和滑点复核。",
+      "日线 ret_mean_ann 为 -0.0782，小时线为 -0.0809；日线 Buy-and-Hold OOS Sharpe 为 -0.868、total_pnl 为 -6290.0，小时线 Buy-and-Hold OOS Sharpe 为 0.237、total_pnl 为 2075.0。不能将两个周期的方向性结论简单等同。",
+      "两周期 overnight_var_ratio 分别为 0.2018 和 0.2071，wick_ratio_med 分别为 0.5599 和 0.6，且波动聚集检验 p 值较低，策略应关注隔夜风险、毛刺及波动状态变化。"
+    ]
+  }
+}

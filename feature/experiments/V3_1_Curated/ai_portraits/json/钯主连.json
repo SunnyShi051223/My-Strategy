@@ -1,0 +1,69 @@
+{
+  "variety_name": "钯主连",
+  "main_contract": "KQ.m@GFEX.pd",
+  "current_status_category": "待实盘",
+  "personality_tags": [
+    "短历史待验证",
+    "样本空头占优",
+    "隔夜跳空主导",
+    "低持续性多毛刺",
+    "反向信号有潜力"
+  ],
+  "one_line_summary": "钯主连在当前短样本中呈现下行背景、隔夜方差占优与弱持续性，小时MACD正向空头及日线BBI反向空头具有开发期优势，但双周期均无独立Holdout，只宜优先模拟跟踪而非直接实盘。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线222根、小时线1108根，样本均始于2025-11-27，历史不足1.5年。日线均成交量10861.17、平均收盘持仓8713.34；小时线均成交量2176.15、平均收盘持仓8794.19，具备一定交易活跃度，但缺少盘口深度和实际滑点数据，不能据此认定大资金容量充裕。双周期零成交比例均为0.0、has_quality_alert均为false，测试质量标记均为Clean；小时零收益比例0.0217，不构成输入所标记的数据质量警报。主要限制是短历史，而非停盘或零成交异常。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4828，vr_5为0.9703、p值0.8899，vr_20为0.64、p值0.3911，er_20_mean为0.2137，runs_z为1.1932、p值0.2328，显示路径效率偏低且有弱回归倾向，但不足以确认显著均值回归。小时hurst_dfa为0.502，vr_5为1.0067、p值0.9201，vr_20为0.9877、p值0.9515，er_20_mean为0.2807，runs_z为0.5168、p值0.6053，更接近弱可预测的随机波动，虽效率高于日线，也不支持强趋势定性。日线与小时年化收益均值分别为-0.5182和-0.5264，仅说明当前样本下行背景；空头策略有效性仍须逐项验证，不能等同于稳定的趋势持续性。",
+    "volatility_and_session": "日线与小时vol_yz_ann分别为0.5665和0.5692，overnight_var_ratio分别为0.6108和0.5974，表明隔夜或跨交易时段跳空是重要波动来源。小时明确无夜盘，night_cc_var_share和night_open_gap_share均为0.0，不能将高隔夜方差解释为夜盘交易主导；日线未提供夜盘开盘跳空占比。双周期wick_ratio_med分别为0.5703和0.5882，影线占比较高，追价突破与紧止损容易受到毛刺干扰。小时收益偏度-1.0096、缩尾尾部峰度4.1194，且记录75次跳跃标记，需重视向下尾部和跨时段止损滑移；两个周期ARCH检验p值均为0.0，提示波动聚集。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.6221，小时为0.1009，反映各自统计频率下的成交持仓周转特征，不宜将频率差异直接解释为投机者结构变化。日线corr_ret_doi为0.1663、corr_doi_next_ret为0.0372；小时分别为0.1372和-0.0169，量仓变化对下一期收益的线性指示较弱，不支持把增仓简单视作明确方向信号。corr_vol_absret日线为0.4556、小时为0.5541，成交放大更明显地伴随波动放大，但不等于OBV等量价方向策略已获验证。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "ShortHistory_Exploratory / U_Short_or_Alert；Clean，非质量警报；仅有开发期探索样本，尚缺独立 Holdout 检验",
+      "category_fit_scores": {
+        "trend": 56,
+        "mean_reversion": 59,
+        "breakout": 42,
+        "volume_combo": 28
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "trend"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "优先模拟BBI_Rev@ShortOnly，参数(3,6,12,24)(def)：仅1折WF的OOS Sharpe为1.5627、Calmar为4.287、交易7笔、胜率0.7143，HAC p值0.4649，尚无显著性和跨阶段稳定性保障。dev_be_bps为62.35，dev_avg_volume为10861.17，开发期3bps净盈亏为26.18，账面摩擦容忍度并非主要短板。BBI按策略库归入trend，但该_Rev版本的behavior为mr_like，应按反向回归逻辑理解。均值回归类可并行模拟KDJ_Rev@ShortOnly，其静态候选Sharpe为5.874、Calmar为31.188，但仅7笔交易，不能以静态高分替代WF验证。趋势类AROON@LS静态Sharpe为4.568，但仅3笔交易，只作次级观察。上述评分已按短历史降级，不代表实盘置信度。",
+      "avoid_strategies": "暂不将台账中的GUPPYMA空头直接转为实盘：输入未提供该策略的独立业绩，不能确认其有效，也不能断言其失效。避免仅凭静态排名追逐AROON@LS、DMI@LS等极少交易的高Sharpe结果。DPO@ShortOnly虽归入mean_reversion库类，但behavior为trend_like，不能作为回归机制已获验证的证据。突破类前三例均为_Rev且behavior为mr_like，不支持据此推荐正向追突破；量价类仅有OBV_Rev@ShortOnly进入前20且仅4笔交易，不宜优先部署。"
+    },
+    "1h": {
+      "data_tier_and_grade": "ShortHistory_Exploratory / U_Short_or_Alert；Clean，非质量警报；仅有开发期探索样本，尚缺独立 Holdout 检验",
+      "category_fit_scores": {
+        "trend": 62,
+        "mean_reversion": 57,
+        "breakout": 43,
+        "volume_combo": 15
+      },
+      "recommended_top_categories": [
+        "trend",
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "以正向MACD@ShortOnly作为首位模拟基准，参数(12,26,9)(def)：仅1折WF的OOS Sharpe为2.07、OOS日频Sharpe为2.5266、Calmar为7.6081，交易10笔、胜率0.5，HAC p值0.194；dev_be_bps为75.62，dev_avg_volume为2176.15，开发期3bps净盈亏为43.21。其开发期表现强于日线WF主策略，但仍缺独立验证。反向AROON_Rev@ShortOnly可作对照，静态Sharpe为5.831、Calmar为28.939、交易9笔；它按库归属trend，实际behavior为mr_like，不能称作趋势追随成功。均值回归类可跟踪ATRBandGrid@ShortOnly，静态Sharpe为3.773、交易7笔；ZScore_Fixed3@LS可作双向对照，静态Sharpe为3.858、交易22笔、be_bps为22.09。正反皆可仅表示保留独立模拟分支，不表示两个方向均已得到稳健验证。",
+      "avoid_strategies": "避免用AROON_Rev、Supertrend_Rev或DMA_Rev的静态高Sharpe直接替换WF选出的MACD，它们主要是mr_like且交易样本有限。突破类入围例子均为反向版本，不应外推为正向追突破优势。volume_combo前20入围数为0，缺少优先配置依据，但也不能据此认定全部量价策略必然无效。避免无风控地扩大单手区间网格或逆势累积空头风险，当前下行样本不足以证明未来上涨阶段仍可生存。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "当前台账为待实盘，建议暂缓将日线GUPPYMA空头直接上线，先模拟跟踪小时MACD@ShortOnly与日线BBI_Rev@ShortOnly，并保留原GUPPYMA作为待补测对照，而非依据缺失数据直接淘汰。小时反向AROON与日线反向KDJ仅作为并行探索分支，区分WF主策略和事后静态候选，不因排行榜高分频繁换指标。双周期仅有开发期探索样本，尚缺独立 Holdout 检验；冻结参数与成本口径后积累新的样本外记录，再决定是否替换台账指标并进入小规模实盘。",
+    "risk_warnings": [
+      "双周期均为ShortHistory_Exploratory、U_Short_or_Alert，仅1折WF，Holdout均为null；日线222根、小时1108根不能替代跨市场状态的独立验证。当前没有Dev与Holdout一致性证据，也不能将Holdout缺失解释为通过盲测。",
+      "日线WF仅7笔交易、HAC p值0.4649；小时WF仅10笔交易、HAC p值0.194。正Sharpe尚不足以确认统计显著性，静态候选高分存在小样本和多重筛选过拟合风险。",
+      "日线KDJ_Rev@ShortOnly静态Sharpe为5.874但仅7笔交易，AROON@LS为4.568但仅3笔；小时AROON_Rev@ShortOnly为5.831但仅9笔，不能将这些成绩视为可持续收益承诺。",
+      "日线与小时Buy&Hold OOS Sharpe分别为-2.53和-2.665，提示样本有明显下行背景。ShortOnly不应因单边属性被否定，但也必须检验上涨阶段的停手机制与回撤，避免把阶段性空头暴露误判为稳定择时能力。",
+      "日线与小时隔夜方差占比分别为0.6108和0.5974，而小时无夜盘、夜盘开盘跳空占比为0.0；跨时段跳空风险无法靠盘中止损完全消除，不能误标为夜盘流动性优势。",
+      "主策略dev_be_bps分别为62.35和75.62，所列候选中最低为小时ZScore_Fixed3@LS的22.09，均未触发低于6bps的低费率账户限定；但这些是开发期估计，缺少Holdout成本验证和实际盘口冲击测试，不能据此承诺容量或真实抗滑点能力。",
+      "小时OOS最大回撤字段显示0.0，日线为0.0001，且基于500k口径的年化收益字段分别仅为0.0003和0.0002；不应将显示精度下的微小回撤或较高Calmar解释为近乎无风险，也不能忽略仓位与资金口径差异。"
+    ]
+  }
+}

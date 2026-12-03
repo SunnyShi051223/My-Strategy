@@ -1,0 +1,67 @@
+{
+  "variety_name": "豆二主连",
+  "main_contract": "KQ.m@DCE.b",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "日内反持续特征",
+    "轻度均值回归倾向",
+    "负偏度与跳空风险",
+    "量仓相关性偏弱",
+    "开发期候选未获Holdout确认"
+  ],
+  "one_line_summary": "日线与小时线均呈现VR低于1的反持续倾向，但两周期WF主策略和Holdout表现均为负且证据等级为D，当前应观察而非提拔策略。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量为64700.8、平均收盘持仓量为54810.95；小时线分别为9001.94和53809.34。两周期has_quality_alert均为false，Holdout数据质量均为Clean；但日线零成交占比为0.1109、小时线为0.1585，小时线零收益占比为0.1919，成交连续性仍需关注。开发期均成交量分别为50560.68和6901.08。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4759，vr_5/vr_20为0.9166/0.8973，er_20_mean为0.2725，runs_z为1.2961且runs_p为0.1949，整体偏反持续但显著性有限。小时线hurst_dfa为0.4783，vr_5/vr_20为0.9595/0.9006，er_20_mean为0.2795，runs_z为3.522且runs_p为0.0004；VR检验p值分别为0.0377和0.0161，反持续证据较日线更明显。两周期hurst_rs均略高于0.5，与DFA及VR信号并不完全一致，不宜据单一指标断言趋势性。",
+    "volatility_and_session": "日线vol_yz_ann为0.2369、overnight_var_ratio为0.3544、wick_ratio_med为0.5556，jump_flag_count为54；小时线对应vol_yz_ann为0.2361、overnight_var_ratio为0.4121、night_open_gap_share为0.576、night_cc_var_share为0.4481、wick_ratio_med为0.5455，jump_flag_count为62。小时线夜盘开盘跳空贡献值得重点监控；两周期收益偏度分别为-1.4372和-3.8769，均显示负向尾部风险。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为1.2384，corr_ret_doi为-0.0511、corr_doi_next_ret为0.0454、corr_vol_absret为0.2629；小时线spec_ratio_med为0.1331，对应相关性为-0.0636、0.0048和0.2829。收益与持仓变化的同期相关性较弱，持仓变化对下一期收益的相关性也较弱；成交量与绝对收益为正相关但幅度有限。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge",
+      "category_fit_scores": {
+        "trend": 38,
+        "mean_reversion": 40,
+        "breakout": 42,
+        "volume_combo": 18
+      },
+      "recommended_top_categories": [
+        "突破与波动",
+        "均值回归与单手区间网格"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "当前不建议实盘优先策略。WF主策略AMA@ShortOnly的OOS Sharpe为-0.7506、Calmar为-0.211，Holdout Sharpe为-0.5466、Calmar为-0.4388，年化收益为-0.0545；虽然开发期静态候选中TRIX@LS的Sharpe为0.975、Donchian_Filtered@ShortOnly为0.856，但这些候选表现未能证明当前主策略有效。可将突破与均值回归类候选留作重新回测对象；Holdout买入持有Sharpe为0.4147，仅作对照，不据此单独否定空头方向。",
+      "avoid_strategies": "暂避将AMA@ShortOnly作为实盘首选：其开发期OOS与Holdout均为负。开发期静态候选的正收益表现不能替代各候选自身的Holdout验证；volume_combo在Top20中计数为0，不宜优先配置。dev_be_bps与hold_last_be_bps均为0，按该盈亏平衡费率指标，若尝试交易则仅适合低手续费/极低滑点账户。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge",
+      "category_fit_scores": {
+        "trend": 39,
+        "mean_reversion": 45,
+        "breakout": 48,
+        "volume_combo": 30
+      },
+      "recommended_top_categories": [
+        "突破与波动",
+        "均值回归与单手区间网格"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "当前不建议实盘优先策略。WF主策略KDJ@LS的OOS Sharpe为-0.3263、Calmar为-0.0935，Holdout Sharpe为-0.416、Calmar为-0.2969，年化收益为-0.0568，最大回撤为0.1914。开发期静态候选中OutsideBar_Rev@LS的Sharpe为0.912、Donchian_Filtered_Rev@LS为0.817，可作为重新验证对象，但不能据此视为Holdout已证实；小时线VR及runs统计支持反持续观察，尚不足以覆盖主策略的负向实测。Holdout买入持有Sharpe为0.3992。",
+      "avoid_strategies": "暂避将KDJ@LS直接提拔实盘，其开发期OOS与Holdout均为负；Holdout mode Sharpe为-1.2812。RSI@LS、ADTM@LS等静态候选的dev_be_bps分别为2.74和2.76，且dev_be_bps与hold_last_be_bps均为0，相关低盈亏平衡费率指标意味着仅适合低手续费/极低滑点账户，必须先做含成本验证。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "均暂不推荐",
+    "action_summary_for_book": "台账状态为待回测，暂不提拔为实盘策略。冻结当前WF主策略作为实盘候选，优先复核突破与均值回归类静态候选的滚动稳定性、交易成本敏感性及独立Holdout表现；通过前仅做模拟跟踪，并据复核结果决定提拔或淘汰。",
+    "risk_warnings": [
+      "日线AMA@ShortOnly的OOS Sharpe为-0.7506、Holdout Sharpe为-0.5466；小时线KDJ@LS的OOS Sharpe为-0.3263、Holdout Sharpe为-0.416，两周期WF主策略与Holdout均未显示正向优势。",
+      "日线Holdout最大回撤为0.1242，小时线为0.1914；小时线Holdout年化收益为-0.0568，需重视实测亏损和回撤风险。",
+      "日线dev_be_bps与hold_last_be_bps均为0，小时线亦均为0；低于6 bps的盈亏平衡费率指标意味着仅适合低手续费/极低滑点账户，且实际成本仍须逐策略核验。",
+      "小时线零成交占比为0.1585、零收益占比为0.1919，night_open_gap_share为0.576；成交不连续和夜盘开盘跳空可能增加执行与止损风险。",
+      "开发期静态候选Sharpe为正不代表已通过Holdout：日线TRIX@LS开发期Sharpe为0.975、小时线OutsideBar_Rev@LS为0.912，但当前主策略Holdout均为负，候选须独立复测。"
+    ]
+  }
+}

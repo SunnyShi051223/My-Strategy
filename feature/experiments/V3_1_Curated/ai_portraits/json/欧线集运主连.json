@@ -1,0 +1,67 @@
+{
+  "variety_name": "欧线集运主连",
+  "main_contract": "KQ.m@INE.ec",
+  "current_status_category": "待实盘",
+  "personality_tags": [
+    "日线持续性偏强但开发外证据弱",
+    "小时线趋势与突破相对占优",
+    "负偏度与跳跃风险突出",
+    "小时线量价相关性较明显",
+    "日线策略样本外稳定性不足"
+  ],
+  "one_line_summary": "日线指标虽呈一定持续性，但WF与Holdout未形成稳定验证；小时线 Donchian_Filtered 有开发期与Holdout方向一致的正收益证据，适合作为优先模拟跟踪方向而非直接视为稳健实盘策略。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量为61817.59、平均收盘持仓量为35059.23；小时线均成交量为13084.35、平均收盘持仓量为36781.15。两个周期 zero_vol_ratio 均为0且 has_quality_alert=false，WF与Holdout质量标记均为Clean；数据质量未见输入所示异常，但小时线成交量低于日线统计值。",
+    "trend_vs_mean_reversion": "日线 hurst_dfa=0.5809、vr_5=1.057、vr_20=1.3338（vr_20_p=0.056）、er_20_mean=0.3327、runs_z=1.7407（runs_p=0.0817），体现一定持续性但并非强显著证据。小时线 hurst_dfa=0.5436、vr_5=0.9858、vr_20=0.9865、er_20_mean=0.2872、runs_z=2.814（runs_p=0.0049）；VR接近1而runs检验显示序列结构偏离随机，结合WF结果，趋势/突破策略相对更值得检验，不能据此推断强均值回归。",
+    "volatility_and_session": "日线 vol_yz_ann=1.0555、overnight_var_ratio=0.6286、wick_ratio_med=0.5835；小时线 vol_yz_ann=1.0442、overnight_var_ratio=0.6244、wick_ratio_med=0.5957。日线 jump_flag_count=38、小时线为153，且日线 ret_skew=-0.8416、小时线 ret_skew=-1.9673，说明收益分布存在负偏与跳跃特征。小时线 has_night_session=false，night_cc_var_share与night_open_gap_share均为0；不可将日线隔夜方差占比直接解释为夜盘占比。",
+    "oi_and_volume_behavior": "日线 spec_ratio_med=1.1591，corr_ret_doi=0.0023、corr_doi_next_ret=-0.0221、corr_vol_absret=0.1099，量仓与收益的线性同步关系较弱。小时线 spec_ratio_med=0.1958，corr_ret_doi=-0.0017、corr_doi_next_ret=-0.0139，而corr_vol_absret=0.2993，成交量与绝对收益的联系相对更明显，但持仓变化方向对后续收益的相关性仍弱。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge；Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 38,
+        "mean_reversion": 34,
+        "breakout": 32,
+        "volume_combo": 30
+      },
+      "recommended_top_categories": [
+        "趋势跟踪",
+        "均值回归"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "暂不把已记录的 MACD做多作为已验证实盘策略。开发期主策略 DMA@LS 的 OOS Sharpe=-0.2919、Calmar=-0.3974，17笔交易胜率0.3529；最新折策略 KDJ@ShortOnly 的Holdout Sharpe=-1.1003、Calmar=-1.2445。虽然Holdout mode Sharpe=1.1834、Calmar=2.0601，但 hold_mode_be_bps=566.9231，且 is_consistent_last_eq_mode=false，不能据此选为首发策略。开发期候选可继续观察 SAR、GUPPYMA_Rev 与 HCL 等，但需重新做稳健验证。",
+      "avoid_strategies": "避免将 DMA@LS 或 KDJ@ShortOnly 作为当前优先策略：前者开发期OOS为负，后者Holdout Sharpe=-1.1003且与开发主策略不一致。也不宜因GUPPYMA_Rev@LS开发期Sharpe=1.683就直接推荐，其证据来自候选静态表现，尚未证明Holdout一致性。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps；Valid_OOS_Positive",
+      "category_fit_scores": {
+        "trend": 72,
+        "mean_reversion": 52,
+        "breakout": 74,
+        "volume_combo": 48
+      },
+      "recommended_top_categories": [
+        "突破与波动",
+        "趋势跟踪"
+      ],
+      "preferred_reverse_mode": "正向",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "优先模拟跟踪 Donchian_Filtered@LS（n=23+ER/BBW）：开发期OOS Sharpe=0.6682、Calmar=0.9171、73笔交易，dev_be_bps=30.53且dev_net_pnl_3bps=715.61；Holdout与开发主策略一致，hold_last_sharpe=0.3197、Calmar=0.3517、35笔交易胜率0.5429，hold_last_be_bps=18.9464。Holdout表现为正但低于开发期，且hold_bh_sharpe=0.359，高于策略Holdout Sharpe，因此宜继续观察而非据此宣称稳定超额。开发候选中 DMI@ShortOnly 与 Donchian_Filtered@ShortOnly表现较好，可作为方向敏感性对照，不应仅因其未跑赢买入持有而否定。",
+      "avoid_strategies": "避免把开发期Sharpe较高的单一候选直接等同于Holdout首选：例如 CCI_Rev@ShortOnly开发期Sharpe=1.73，但输入未提供其Holdout实测。Donchian_Filtered虽开发与Holdout方向一致，Holdout Sharpe=0.3197仍低于同期 buy-and-hold Sharpe=0.359，需防止高估优势。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "台账状态为待实盘，当前日线记录为 MACD做多；建议暂不直接提拔该日线策略。将小时线 Donchian_Filtered@LS 作为优先模拟跟踪与后续复核对象，保留日线策略观察但不据开发期静态候选替换上线；确认策略在新样本中的成本后表现和方向稳定性后，再讨论实盘推进。",
+    "risk_warnings": [
+      "日线属于 D_No_Edge：开发主策略 DMA@LS 的OOS Sharpe=-0.2919，最新折策略Holdout Sharpe=-1.1003，且开发与Holdout模式不一致，存在策略选择不稳定与过拟合风险。",
+      "日线 hold_mode_be_bps=566.9231虽高，但 is_consistent_last_eq_mode=false；该模式表现不能替代一致的主策略验证。",
+      "小时线 Donchian_Filtered@LS 的开发期 Sharpe=0.6682、Holdout Sharpe=0.3197，存在表现回落；Holdout Sharpe=0.3197低于 buy-and-hold Sharpe=0.359。",
+      "小时线 hold_last_be_bps=18.9464、dev_be_bps=30.53，盈亏平衡费率均高于6 bps，但实际可交易性仍依赖账户手续费与滑点；输入未提供实际账户成本，不能据此保证净收益。",
+      "小时线收益偏度为-1.9673且 jump_flag_count=153，需关注负向尾部与跳跃对止损、回撤和持仓管理的影响。"
+    ]
+  }
+}

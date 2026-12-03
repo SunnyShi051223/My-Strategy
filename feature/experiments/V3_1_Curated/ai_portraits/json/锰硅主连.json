@@ -1,0 +1,68 @@
+{
+  "variety_name": "锰硅主连",
+  "main_contract": "KQ.m@CZCE.SM",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "日线中期持续性偏强",
+    "小时级反转与区间特征",
+    "空头结构偏占优",
+    "隔夜及跳空贡献较高",
+    "量仓领先关系偏弱"
+  ],
+  "one_line_summary": "锰硅日线呈现中期持续但策略优势偏弱的空头结构，小时线则以反做型突破和反转策略最具实证优势，当前应优先推进1h而非直接提拔日线策略。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线平均成交量152382.62、平均收盘持仓量165153.05，零成交量占比0.0004、零收益占比0.0141；小时线平均成交量30481.17、平均收盘持仓量166799.16，零成交量占比0.0049、零收益占比0.044。两个周期均无质量告警，test_validity为Valid_OOS_Positive、holdout_dq为Clean，整体流动性和数据质量可支持回测，但小时线零收益占比更高，需注意稀疏小时柱对信号和交易成本估计的影响。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.51，vr_5为1.0751且p值0.3154，vr_20为1.3303且p值0.0325，er_20_mean为0.2545、runs_z为1.7047且p值0.0883，说明短周期持续性有限，但20期尺度存在一定方向聚集。小时线hurst_dfa为0.5131，vr_5为1.0035且p值0.8964，vr_20为1.0605且p值0.418，er_20_mean为0.2656，经典方差比未显示显著趋势，但runs_z为3.0736且p值0.0021，表现为序列聚集与阶段性反转并存。因而日线更适合谨慎筛选方向策略，小时线的实际候选则明显偏向behavior_type为mr_like的反做策略。",
+    "volatility_and_session": "日线vol_yz_ann为0.2828、vol_intraday_ann为0.2387、vol_gap_ann为0.1392、overnight_var_ratio为0.2539、natr_14_med为0.0198、wick_ratio_med为0.5833，并有43个jump_flag；小时线vol_yz_ann为0.2835、vol_intraday_ann为0.2372、vol_gap_ann为0.1398、overnight_var_ratio为0.2579、natr_14_med为0.0079、wick_ratio_med为0.5714，并有57个jump_flag。两个周期均存在显著波动聚集，arch_lm5_p均为0.0，且收益偏度分别为-0.4885和-0.7979，小时线负偏和尾部风险更明显。小时线has_night_session为false、night_cc_var_share和night_open_gap_share均为0.0，因此其夜盘指标不能解读为实际夜盘交易贡献；日线未提供night_open_gap_share，但隔夜方差占比和跳空波动占比均不低。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.8531，corr_ret_doi为0.0259，corr_doi_next_ret为0.0571，corr_vol_absret为0.0742，量仓变化与当期及下一期收益的线性领先关系较弱。小时线spec_ratio_med为0.1377，corr_ret_doi为0.0172，corr_doi_next_ret为-0.0049，同样几乎没有量仓领先收益的证据，但corr_vol_absret为0.1827，明显高于日线，说明小时级成交量更能反映绝对波动冲击，而不是方向预测。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps",
+      "category_fit_scores": {
+        "trend": 80,
+        "mean_reversion": 48,
+        "breakout": 55,
+        "volume_combo": 65
+      },
+      "recommended_top_categories": [
+        "趋势跟踪",
+        "量价与共振"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "优先复核ADTM_Rev@ShortOnly（反空头）：开发期OOS Sharpe为0.1706、Calmar为0.085、74笔交易，Holdout中同一策略Sharpe为0.153、Calmar为0.1417、年化收益2.49%、最大回撤17.56%、29笔交易、胜率62.07%，说明方向和模式具有一致性但收益强度有限。DMI@ShortOnly和DMI@LS在开发期Sharpe分别为0.856和0.87，TRIX@ShortOnly为0.852，可作为日线趋势候选复核，但不应仅凭开发期排名直接提拔。",
+      "avoid_strategies": "避免将DMI、TRIX等开发期高Sharpe策略直接视为已验证首选，因为Holdout未提供其单策略实测确认；同时谨慎使用高摩擦量价共振策略，例如RSI_ADX@LS开发期盈亏平衡单边费率为115.54 bps。ADTM_Rev@ShortOnly虽然Holdout保持正收益，但Holdout Sharpe仅0.153、HAC p值为0.7634且最大回撤17.56%，不宜过度加杠杆。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps",
+      "category_fit_scores": {
+        "trend": 77,
+        "mean_reversion": 76,
+        "breakout": 88,
+        "volume_combo": 12
+      },
+      "recommended_top_categories": [
+        "突破与波动",
+        "趋势跟踪"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "优先推进AROON_Rev@ShortOnly作为主回测对象：开发期OOS Sharpe为0.3662、Calmar为0.2216、123笔交易，Holdout Sharpe提升至0.658、Calmar为0.6258、年化收益9.16%、最大回撤14.64%、49笔交易、胜率61.22%，且dev_last_strategy与Holdout模式一致。突破类别也较强，OutsideBar_Rev@LS开发期Sharpe为1.049、Calmar为0.83、255笔交易，ATR_Breakout_Rev@LS的Sharpe为0.869，可作为LS副方案复核，但当前Holdout直接支持仍以AROON_Rev@ShortOnly为主。",
+      "avoid_strategies": "应避开量价与共振类策略，因其top20计数为0且没有候选实例；也不宜优先使用未经Holdout确认的正向趋势模式，因为小时线开发期优势主要集中在behavior_type为mr_like的反做策略。OutsideBar_Rev和ATR_Breakout_Rev虽然开发期表现突出，但其Holdout单策略结果未直接提供，需防止仅凭开发期高Sharpe提拔。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "当前台账状态为待回测，尚未记录实盘策略。建议先将1h的AROON_Rev@ShortOnly提拔为重点回测对象，并同步复核OutsideBar_Rev@LS和ATR_Breakout_Rev@LS；日线仅保留ADTM_Rev@ShortOnly及DMI@ShortOnly作为低优先级方向候选，完成成本、滑点和分段稳定性复核后再决定提拔或淘汰，暂不直接进入实盘。",
+    "risk_warnings": [
+      "日线ADTM_Rev@ShortOnly开发期OOS Sharpe为0.1706、Holdout Sharpe为0.153，HAC p值为0.7634，统计显著性和收益强度均偏弱；其Holdout最大回撤为17.56%，需控制仓位。",
+      "日线Holdout盈亏平衡单边费率为5.7078 bps，低于6 bps，仅适合低手续费或极低滑点账户；日线开发期均成交量为136979.89，整体日均成交量为152382.62，仍需做实际成交冲击测试。",
+      "小时线AROON_Rev@ShortOnly的Holdout Sharpe为0.658、Calmar为0.6258，优于开发期OOS Sharpe 0.3662，但Holdout HAC p值仍为0.4432，且仅覆盖一个独立区间，不能据此保证未来持续。",
+      "小时线零收益占比为0.044，虽无质量告警且holdout_dq为Clean，但相较日线更容易受到稀疏小时柱、撮合时点和手续费估计误差影响。",
+      "小时线成交量绝对收益相关性为0.1827，而corr_doi_next_ret为-0.0049，说明量能更偏向波动确认而非方向领先，不宜将量仓变化作为独立方向预测信号。",
+      "日线Holdout中Buy_and_Hold Sharpe为-0.1826、Calmar为-0.1938，小时线Buy_and_Hold Sharpe为-0.264、Calmar为-0.2598；这支持对空头或反做结构保持关注，但不能替代策略本身的成本和稳定性检验。"
+    ]
+  }
+}

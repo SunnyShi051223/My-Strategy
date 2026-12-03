@@ -1,0 +1,25 @@
+// ============================================================
+// 策略：OUTSIDEBAR + MA(10,30) GATE（纯状态型 · 日线综合冠军）
+// 适用周期：1day（沪铜主连）
+// 回测表现(WT8 1996-2026)：净利 +694,513 | SR 0.62 | Cal 0.36 | DD 12.79% | PF 2.44 | Holdout SR 1.41
+// 组合定位：核心底座 A（与 H_ST+OBV60 跨波组合 24Y 周夏普达 0.86）
+// ============================================================
+N1:=10;
+N2:=30;
+
+OUTSIDE:=HIGH>REF(HIGH,1) && LOW<REF(LOW,1);
+OB_LC:=BARPOS>1 && OUTSIDE && CLOSE>OPEN;
+OB_EC:=BARPOS>1 && OUTSIDE && CLOSE<OPEN;
+ST_OB:=VALUEWHEN(OB_LC||OB_EC,IFELSE(OB_LC,1,0));
+
+MA10:=MA(CLOSE,N1);
+MA30:=MA(CLOSE,N2);
+
+LC:=BARPOS>N2 && ST_OB=1 && MA10>MA30;
+EC:=BARPOS>N2 && ST_OB=0;
+
+DIRV:VALUEWHEN(LC||EC,IFELSE(LC,1,0)),NODRAW;
+
+DIRV=1,BK;
+DIRV=0,SP;
+AUTOFILTER;

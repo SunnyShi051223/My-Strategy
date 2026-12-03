@@ -1,0 +1,68 @@
+{
+  "variety_name": "碳酸锂主连",
+  "main_contract": "KQ.m@GFEX.lc",
+  "current_status_category": "已实盘",
+  "personality_tags": [
+    "高波动与波动聚集",
+    "温和趋势持续",
+    "量价联动明显",
+    "小时级多头候选占优",
+    "策略表现跨样本不稳定"
+  ],
+  "one_line_summary": "碳酸锂日线存在温和持续性但开发期主策略表现偏弱，小时线趋势与突破候选更有优势；两周期 Holdout 均有亮眼的单策略结果，但策略切换与样本差异要求实盘谨慎验证。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量 301514.45、平均收盘持仓量 265989.27；小时线均成交量 60333.36、平均收盘持仓量 270581.56。两个周期 zero_vol_ratio 均为 0，has_quality_alert 均为 false，且测试数据质量为 Clean，未见输入标记的零成交或质量异常；但均成交量本身不能替代盘口深度与实际滑点评估。",
+    "trend_vs_mean_reversion": "日线 hurst_dfa 为 0.5118，vr_5 为 1.0338、vr_20 为 1.2039，er_20_mean 为 0.2705，runs_z 为 1.3933；小时线 hurst_dfa 为 0.5117，vr_5 为 1.0239、vr_20 为 1.1278，er_20_mean 为 0.2753，runs_z 为 2.1694（runs_p 为 0.0301）。两周期 DFA Hurst 略高于 0.5、VR 尤其 20 阶段大于 1，显示温和持续性而非强趋势；小时线 runs 检验也提示序列结构性，但低 ER 表明趋势效率有限，不能据此排除回归策略。回测候选中日线均值回归与趋势均有入榜策略，小时线趋势候选数量和代表性表现更突出。",
+    "volatility_and_session": "日线 vol_yz_ann 为 0.4586、vol_intraday_ann 为 0.4456、vol_gap_ann 为 0.1986，overnight_var_ratio 为 0.1658，wick_ratio_med 为 0.5377；小时线 vol_yz_ann 为 0.4723、vol_intraday_ann 为 0.4078、vol_gap_ann 为 0.2029，overnight_var_ratio 为 0.1984，wick_ratio_med 为 0.5868。两周期波动较高且 ARCH 检验 p 值均为 0.0，存在波动聚集；影线比例不低，提示需防范盘中反复与毛刺。小时线明确 has_night_session=false、night_open_gap_share=0.0；日线未提供 night_open_gap_share，不能据此判断夜盘开盘跳空占比。",
+    "oi_and_volume_behavior": "日线 spec_ratio_med 为 0.9622，corr_ret_doi 为 0.0854，corr_doi_next_ret 为 0.0071，corr_vol_absret 为 0.3382；小时线 spec_ratio_med 为 0.1692，corr_ret_doi 为 0.0884，corr_doi_next_ret 为 -0.0286，corr_vol_absret 为 0.449。同期收益与持仓变化相关性偏弱，持仓变化对下一期收益的相关性也接近零，未显示稳定的持仓领先信号；成交量与绝对收益的正相关在小时线更强，量能可辅助识别波动放大，但不应单独作为方向依据。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge（开发期 OOS 弱；Holdout 独立数据质量 Clean）",
+      "category_fit_scores": {
+        "trend": 49,
+        "mean_reversion": 47,
+        "breakout": 39,
+        "volume_combo": 36
+      },
+      "recommended_top_categories": [
+        "trend",
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "开发期首选 BBI@ShortOnly，但 2-fold OOS Sharpe 为 -1.231、Calmar 为 -0.813，evidence_grade 为 D_No_Edge，且 3bps 净 PnL 为 -53346.36；不可将其视为已验证优势。该策略在 2026-05-06 至 2026-10-29 的 120 根 Holdout 上 Sharpe 为 3.07、Calmar 为 11.1003、最大回撤 3.292%、7 笔交易胜率 0.5714，且 Buy&Hold Sharpe 为 -3.3065，说明该段空头策略相对适配，但交易数少且开发期与 Holdout 胜率/表现反差明显，应仅小规模观察。日线开发期其他候选包括 DPO_Rev@LongOnly（SR 2.69）及 WR@LongOnly（SR 1.85），但属于静态候选而非已确认的跨样本优势。",
+      "avoid_strategies": "避免将 BBI@ShortOnly 直接作为日线首选实盘扩仓：开发期 OOS Sharpe -1.231、21 笔交易胜率 0.1429，与 Holdout 7 笔交易的正收益表现反差明显，存在样本不稳定风险。突破和量价共振类在 top20 中分别仅 3 个候选，暂不宜仅凭静态榜单升级为主策略。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps（开发期 OOS Positive；Holdout 数据质量 Clean）",
+      "category_fit_scores": {
+        "trend": 76,
+        "mean_reversion": 55,
+        "breakout": 68,
+        "volume_combo": 65
+      },
+      "recommended_top_categories": [
+        "trend",
+        "breakout"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "小时线开发期主策略 Donchian_Filtered_Rev@LS 的 OOS Sharpe 为 0.7502、Calmar 为 0.9452，3bps 净 PnL 为 48238.31，evidence_grade 为 B_Survive_3bps；但最新 fold 策略已切换为 GUPPYMA@LS。Holdout 中 last 策略 Sharpe 为 2.1923、Calmar 为 5.808、最大回撤 4.568%、20 笔交易胜率 0.55，盈亏平衡单边费率为 106.9422 bps；不过 hold_mode Sharpe 为 -1.7551，且 is_consistent_last_eq_mode=false，说明较好结果集中于 last 策略而非整体模式。优先继续小规模验证趋势/突破方向，重点复核 GUPPYMA@LS、DMI@LongOnly（开发候选 SR 2.296）及 OutsideBar@LongOnly（SR 2.094），不宜把不同策略的 Holdout 结果混为同一稳定优势。",
+      "avoid_strategies": "避免把均值回归作为小时线唯一主类，或把 Donchian_Filtered_Rev@LS 的开发期优势直接等同于 Holdout 验证；开发主策略与最新 fold 的 GUPPYMA@LS 不同，且 hold_mode Sharpe 为 -1.7551。量价共振候选虽有 OBV@LongOnly（SR 1.902）及 RSI_ADX@LongOnly（SR 1.843），仍属静态候选，需独立验证交易成本与方向稳定性。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "该品种台账状态为已实盘，小时策略已有 SAR多空、反BOLL多空。建议暂不因短期 Holdout 高收益直接扩仓；优先对现有小时策略与趋势/突破候选做并行模拟或小规模实盘对照，特别核验 GUPPYMA@LS、Donchian_Filtered_Rev@LS 与现有策略的成本后表现。日线 BBI@ShortOnly 可作为空头观察候选，但开发 OOS 为负、Holdout 仅 7 笔交易，不宜直接提拔为主策略。",
+    "risk_warnings": [
+      "日线 BBI@ShortOnly 开发期 OOS Sharpe 为 -1.231、Calmar 为 -0.813、21 笔交易胜率为 0.1429，而 Holdout Sharpe 为 3.07、仅 7 笔交易；跨样本反差与小样本偶然性风险突出。",
+      "小时线 Holdout last 策略 Sharpe 为 2.1923，但 hold_mode Sharpe 为 -1.7551，且 last 与 mode 不一致；不可将单一策略的优异结果外推为整个策略模式稳定有效。",
+      "日线 dev_be_bps 为 0.0，低于 6 bps；该开发期盈亏平衡指标仅适合低手续费/极低滑点账户的解读，且开发期策略净收益为负，不代表存在可交易优势。日线 Holdout 盈亏平衡单边费率为 387.128 bps，小时线 Holdout last 为 106.9422 bps；仍需按真实账户费率、滑点与换月处理核算。",
+      "小时线 hold_mode_be_bps 为 0.0，但对应 hold_mode Sharpe 为 -1.7551；该数值不能被解读为成本承受能力强或策略可交易。",
+      "日线和小时线 vol_yz_ann 分别为 0.4586、0.4723，arch_lm5_p 均为 0.0；同时 wick_ratio_med 分别为 0.5377、0.5868，需防范波动聚集、盘中反复与滑点放大。",
+      "两个周期的 Walk-Forward 均只有 2 folds；当前候选排名与短期 Holdout 结果均不足以替代更长时间的滚动实盘验证。"
+    ]
+  }
+}

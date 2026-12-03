@@ -1,0 +1,18 @@
+// 策略：CCI_Rev(14,100)@LS（焦煤主连 Stage 1 基石 B）
+// 适用周期：1day；经典 CCI(14,100) 反做，即上穿超买区做多、进入超卖区做空。
+// 纯状态锁存：在新的反向阈值出现前维持方向。
+
+N:=14;
+TH:=100;
+TP:=(HIGH+LOW+CLOSE)/3;
+TPMA:=MA(TP,N);
+MD:=AVEDEV(TP,N);
+CCIV:=(TP-TPMA)/MAX(0.015*MD,0.000001);
+
+LC:=BARPOS>N && CCIV>=TH;
+SC:=BARPOS>N && CCIV<=-TH;
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+DIRV=1,BPK;
+DIRV=-1,SPK;
+AUTOFILTER;

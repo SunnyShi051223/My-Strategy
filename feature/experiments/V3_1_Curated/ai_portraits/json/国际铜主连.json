@@ -1,0 +1,70 @@
+{
+  "variety_name": "国际铜主连",
+  "main_contract": "KQ.m@INE.bc",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "弱持续低效率",
+    "夜盘跳空敏感",
+    "多头候选占优",
+    "量增伴随波动",
+    "滚动优势未证实"
+  ],
+  "one_line_summary": "国际铜双周期统计持续性均弱，静态候选偏向多头、小时线尤以趋势类突出，但滚动开发期均为负且小时线均值回归在Holdout继续亏损，当前宜暂缓实盘，优先重验小时线多头趋势而非直接部署胜出策略。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线1440根、小时线12795根，均覆盖2020-11-19至2026-10-29；日线与小时线均无质量告警，开发期及Holdout数据均为Clean，不属于停盘异常或短历史样本。日线平均成交量10879.69、平均收盘持仓10555.53，小时线分别为1224.44和10642.16；开发期平均成交量分别为11486.42和1290.44。小时零成交比例0.0003，日线为0。数据可用于研究，但仅凭均量不能认定盘口深度充裕，尤其小时策略仍须校验实际下单规模、夜盘价差与冲击成本。",
+    "trend_vs_mean_reversion": "日线与小时线hurst_dfa分别为0.4977和0.4971，接近随机游走；虽然hurst_rs分别为0.6002和0.5701，但不宜单据此认定强趋势。日线VR(5/20)为0.9821/0.9233，对应p值0.8362/0.6518；小时线为0.9628/0.9444，对应p值0.2086/0.3681，均不足以确认显著均值回归。日线ER20为0.2065、小时线为0.2437，方向效率偏低；runs_z分别为1.7305和0.5205，p值0.0835和0.6027，日线存在较弱交替倾向，小时线不显著。两周期dev20_adf_p均为0.0只支持偏离序列平稳，不能替代可交易回归优势的验证。小时线趋势类静态占优与低总体持续性可以并存，但尚未获得滚动及独立盲测确认。",
+    "volatility_and_session": "日线与小时线YZ年化波动分别为0.2041和0.2045，overnight_var_ratio分别为0.2816和0.3504。小时线存在夜盘，night_cc_var_share为0.5257、night_open_gap_share为0.6592，夜盘及其开盘跳空对风险贡献突出，不能把这些比例混同为同一口径的夜盘方差。两周期影线中位占比分别为0.5476和0.5455，追价突破与窄止损容易受到影线扰动。ARCH检验p值均为0.0，波动具有聚集性；小时收益偏度-0.4448、缩尾尾部峰度2.2562，需防范负向尾部和跳空导致的止损滑点。",
+    "oi_and_volume_behavior": "日线与小时线spec_ratio_med分别为1.1883和0.1057，周期口径不同，不宜直接据此认定投机活跃度差异。corr_ret_doi分别为0.0416和-0.0077，corr_doi_next_ret分别为-0.04和0.0073，量仓变化对方向的线性解释及领先作用均弱。corr_vol_absret分别为0.3097和0.4274，成交放大更明确地对应波动放大，而非确定方向；因此可研究成交量辅助的波动或信号过滤，但不能把量增直接当作多头确认。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge / Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 32,
+        "mean_reversion": 35,
+        "breakout": 20,
+        "volume_combo": 27
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "trend"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "LongOnly",
+      "rough_strategy_recommendation": "仅作为多头方向的研究候选，不建议直接实盘。静态Top20中均值回归库占10席、趋势库占8席：StochRSI@LongOnly为mr_like，Sharpe 1.209，但仅12笔；RSI@LongOnly虽归入均值回归库，实际为trend_like，Sharpe 1.105、56笔、盈亏平衡19.96bps；AMA@LongOnly为趋势候选，Sharpe 1.07、33笔、39.5bps。可围绕正向RSI/AMA及反向回归候选分别重验，不应把库分类等同于真实行为。现有WF主策略MA_Cross_Rev@LS的滚动OOS Sharpe为-0.1478、Calmar为-0.0736、47笔，尚无稳定优势；最新RSI@LongOnly在216根Holdout中Sharpe仅0.2167、Calmar 0.2721、23笔、盈亏平衡6.5818bps，至多支持弱观察。评分仅表示相对研究顺序，不代表通过实盘准入。",
+      "avoid_strategies": "暂避直接部署MA_Cross_Rev@LS或依据静态排名挑选高Sharpe策略。SAR_EMA120_Rev@LongOnly静态Sharpe 1.227但仅9笔，TRIX_Rev和GUPPYMA_Rev分别仅13笔和10笔，均存在小样本及筛选过拟合风险；未提供这些候选各自的Holdout结果。突破库仅HCL_Rev@LongOnly入围且行为为mr_like，不能据此推荐正向追突破。不可把RSI经典交叉版视为纯抄底策略，也不能把单手网格扩展成未经验证的加仓网格。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge / Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 48,
+        "mean_reversion": 12,
+        "breakout": 39,
+        "volume_combo": 32
+      },
+      "recommended_top_categories": [
+        "trend",
+        "breakout"
+      ],
+      "preferred_reverse_mode": "正向",
+      "preferred_direction_mode": "LongOnly",
+      "rough_strategy_recommendation": "优先重验正向多头AROON/TRIX，备选Keltner或OutsideBar突破，但目前均仅具静态候选证据。趋势库占Top20的12席，AROON@LongOnly Sharpe 1.694、Calmar 2.727、96笔、盈亏平衡19.45bps，TRIX@LongOnly Sharpe 1.509、108笔、15.99bps；AROON@LS亦有Sharpe 1.474、188笔、11.84bps，可作方向对照，不能宣称只做多已被最终验证。突破库占4席，Keltner@LongOnly Sharpe 1.207、32笔、43.14bps，OutsideBar@LongOnly Sharpe 1.146、104笔、13.69bps。上述候选均缺少各自独立Holdout结果。现有WF选择的ZScore_Fixed3@LongOnly开发期OOS Sharpe为-0.3302、日收益口径Sharpe为-0.2942，Holdout进一步降至-0.7828，不应继续作为首选。",
+      "avoid_strategies": "明确回避现有参数w=26,ent=1.96,h=3的ZScore_Fixed3@LongOnly直接实盘：开发期149笔、胜率0.349，3bps净损益-10772.75；Holdout39笔、Sharpe -0.7828、Calmar -0.5511、盈亏平衡0bps，开发与盲测均未形成优势。不要把DPO@LongOnly的静态Sharpe 1.092归因于均值回归，其behavior为trend_like。PercentStepGrid@LongOnly虽有静态Sharpe 1.045、37笔，但不足以抵消已验证回归策略的失败，也没有独立盲测证据。避免将AROON等静态高分直接外推为实盘收益，或将OBV的量价相关性视为方向预测能力。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "均暂不推荐",
+    "action_summary_for_book": "当前台账为待回测且无已记录策略，建议保留研究观察、不提拔待实盘；暂缓的是资金部署，并非因数据质量淘汰品种。下一轮优先对小时线AROON/TRIX多头及Keltner/OutsideBar开展锁参滚动检验、方向对照和成本压力测试，日线RSI/AMA列次级候选。先模拟跟踪，只有新增独立样本与实际滑点记录共同确认正净收益后再考虑升级；不得用已查看的截至2026-10-29 Holdout反复调参后仍称其为独立盲测。",
+    "risk_warnings": [
+      "双周期均为D_No_Edge且开发期HAC p值分别为0.8279和0.6478，未显示显著优势；日线仅2折、小时线仅3折，静态排名不能替代滚动稳定性。",
+      "日线与小时线dev_be_bps均为0.0，低于6bps，按成本门槛仅适合低手续费/极低滑点账户；但零盈亏平衡预算意味着即使低费率也不能证明可交易，3bps开发期净损益分别为-4508.64和-10772.75。",
+      "小时线ZScore_Fixed3@LongOnly开发期Sharpe -0.3302、Holdout Sharpe -0.7828，属于开发期与盲测共同缺乏优势，而非已经证实有效后偶然回撤；继续择参存在过拟合风险。",
+      "日线Holdout模式口径Sharpe 0.8242、盈亏平衡30.0723bps，但开发期滚动Sharpe为-0.1478，不能将这段正收益解释为稳定优势，须警惕样本偶然性。该周期is_consistent_last_eq_mode为false，模式口径与最新RSI口径不能混用，也不能拼接成同一策略的连续业绩。",
+      "日线最新RSI Holdout盈亏平衡6.5818bps，仅略高于6bps门槛，23笔交易不足以确认稳健性；小时线模式口径盈亏平衡仅0.4443bps，仅适合低手续费/极低滑点账户，且该模式口径与最新策略结果不可互相替代。",
+      "静态高分尚未获得候选级Holdout验证：日线SAR_EMA120_Rev仅9笔、StochRSI仅12笔；小时线AROON@LongOnly虽有96笔和Sharpe 1.694，也不能排除多策略筛选偏差。",
+      "小时线夜盘收益方差占比0.5257、夜盘开盘跳空占比0.6592，叠加影线中位占比0.5455，须单独评估跨时段持仓、跳空止损及成交冲击，历史均量不等于任意规模均可成交。",
+      "多头候选并不因未跑赢Buy&Hold而自动失效；当前暂缓依据是策略自身滚动收益、成本承受力与盲测证据不足，而不是要求其机械跑赢持有基准。"
+    ]
+  }
+}

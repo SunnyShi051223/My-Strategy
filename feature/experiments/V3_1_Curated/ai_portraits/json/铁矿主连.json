@@ -1,0 +1,69 @@
+{
+  "variety_name": "铁矿主连",
+  "main_contract": "KQ.m@DCE.i",
+  "current_status_category": "待实盘",
+  "personality_tags": [
+    "低效率交替震荡",
+    "夜盘开盘跳空集中",
+    "负偏尾部风险",
+    "日线回归偏空候选",
+    "小时趋势样本外衰减"
+  ],
+  "one_line_summary": "铁矿双周期整体接近随机游走且符号交替明显，日线偏空回归候选相对占优、小时趋势候选开发期亮眼但独立检验未兑现，当前不宜将台账中的小时DKX做多直接转入实盘。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线2626根、小时18880根，平均成交量分别为724930.28和100829.82，平均持仓量分别为616992.05和610259.44，整体具备较好的成交与持仓基础，但均值不能替代具体时段盘口和容量检验。开发期平均成交量分别为802075.34和111100.4。日线零成交比例0.0、小时0.0004，两个周期has_quality_alert均为false，开发与Holdout质量均为Clean；均属Standard_Holdout，问题在于样本外优势不足，而非质量异常或历史过短。",
+    "trend_vs_mean_reversion": "日线与小时hurst_dfa分别为0.4891和0.4924，均接近0.5；日线VR5/VR20为1.0243/0.9744，对应p值0.6302/0.8254，小时为0.9823/1.0314，对应p值0.3326/0.4604，均未给出显著的持续或回归证据。ER20均值分别为0.2368和0.2519，路径效率偏低；runs_z分别为3.1163和5.305，结合p值0.0018和0.0，支持涨跌符号交替偏多，而不等于存在稳定可交易的均值回归。日线静态前20中均值回归类占10席，小时趋势类占12席，说明局部策略适配存在周期差异，但不能据此覆盖Walk-Forward弱证据。",
+    "volatility_and_session": "日线与小时vol_yz_ann分别为0.3738和0.3794，overnight_var_ratio分别为0.1856和0.2197，跳空风险不可忽略。小时夜盘收益方差占比night_cc_var_share为0.392，night_open_gap_share为0.6869，提示夜盘开盘跳空较集中，不能将后者解释为夜盘总方差占比。日线与小时wick_ratio_med为0.5376和0.5714，影线较多，追价和紧止损容易受到往返波动干扰。收益偏度分别为-0.8334和-1.8051，小时负偏更突出，做多及逆势回归均须防范下行尾部风险。",
+    "oi_and_volume_behavior": "日线与小时spec_ratio_med分别为1.0656和0.1293，统计频率不同，不宜直接据此认定小时投机程度更低。corr_ret_doi分别为-0.0648和-0.0374，收益与增仓仅呈弱负相关；corr_doi_next_ret为0.0099和0.0002，未显示实用的下一期方向预测能力。corr_vol_absret分别为0.2485和0.4088，小时放量与绝对波动的同步性更强，量能更适合作为波动或执行风险过滤条件，而非直接解释为方向信号。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge / Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 32,
+        "mean_reversion": 48,
+        "breakout": 36,
+        "volume_combo": 30
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "breakout"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "仅作为模拟研究排序，优先检验正向ZScore_Fixed3@ShortOnly与ZScore_Revert@ShortOnly：静态开发候选Sharpe分别为1.171和1.121、Calmar为1.116和1.148、盈亏平衡单边费率为87.69和137.93 bps，但仅17笔和14笔交易，且未提供这些候选各自的独立Holdout结果。突破类只保留反做、实际行为为mr_like的Donchian_Filtered作为对照，不代表支持常规追突破。开发期WF主策略为Donchian_Filtered_Rev@LS，整体OOS Sharpe仅0.16、HAC p值0.765；Holdout mode口径Sharpe为1.1167、Calmar为0.9999、盈亏平衡费率48.2336 bps，但该口径与末折策略不一致，不能外推为偏空ZScore候选已获验证。ShortOnly是后续验证优先方向，不是立即实盘指令。",
+      "avoid_strategies": "避免仅凭静态排名直接上线偏空ZScore，亦避免把反做AROON或Donchian的收益解释为正向趋势、突破能力。AROON_Rev虽归trend库，输入行为是mr_like；Donchian_Filtered_Rev虽归breakout库，输入行为同为mr_like。末折OBV_Rev@LS的Holdout Sharpe仅0.3434、Calmar为0.3671，尚不足作为稳健首选；不因其弱于mode口径就临时切换策略，以免产生选择偏差。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge / Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 30,
+        "mean_reversion": 21,
+        "breakout": 8,
+        "volume_combo": 25
+      },
+      "recommended_top_categories": [
+        "trend",
+        "volume_combo"
+      ],
+      "preferred_reverse_mode": "正向",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "暂不实盘，正向趋势和量价组合仅保留为模拟对照。静态候选DKX@LS的Sharpe为0.879、Calmar为0.792、278笔交易，DKX@ShortOnly的Sharpe为0.772、139笔交易，但滚动WF整体OOS Sharpe为-0.1543、HAC p值0.7733、558笔交易，3 bps净收益为-414.08。末折DKX@LS在2832根小时Holdout中Sharpe降至-0.0022、Calmar为-0.0016、144笔交易、盈亏平衡费率0.0 bps，未兑现开发期优势。OBV@LS虽有静态Sharpe 0.699、599笔交易和8.76 bps费率空间，但缺少该候选独立Holdout证据，不宜替代DKX直接上线。",
+      "avoid_strategies": "暂停台账中的DKX做多：输入提供的是DKX@LS与DKX@ShortOnly证据，不能外推支持LongOnly；DKX@LS开发期静态优势在Holdout接近归零，存在选择过拟合或阶段失效风险。避免以ADTM@LS的Holdout mode Sharpe 0.617单独支持上线，因为WF整体为负，且mode盈亏平衡费率仅1.8488 bps，仅适合低手续费/极低滑点账户，仍不构成可交易证明。避免常规突破优先配置，该类未进入静态前20，但这也不等于全部突破策略已被证伪。均值回归库中的CCI_Rev和经典DPO在输入中均为trend_like，不能误当作区间回归证据，也不能据此推广单手网格。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "均暂不推荐",
+    "action_summary_for_book": "当前台账为待实盘，建议暂缓小时DKX做多转实盘，不直接扩指标或替换为静态排名更高的候选。两个周期均为D_No_Edge，此处P3源于交易优势不足而非数据质量异常。研究资源优先投向日线偏空ZScore回归候选，并以Donchian_Filtered_Rev@LS作跨方向对照；冻结规则后先模拟跟踪，再获取候选自身的新增独立样本与真实成本表现。小时DKX仅保留模拟对照，不将多空或空头结果迁移为做多结论。",
+    "risk_warnings": [
+      "两个周期均只有3折WF且证据等级为D_No_Edge；日线OOS Sharpe 0.16、HAC p值0.765，小时OOS Sharpe -0.1543、HAC p值0.7733，均缺乏稳健显著性。",
+      "小时DKX@LS静态开发Sharpe 0.879，但末折Holdout Sharpe为-0.0022，说明静态筛选优势未延续，须警惕选择过拟合与阶段失效；输入没有DKX@LongOnly的独立绩效。",
+      "小时WF dev_be_bps和末折hold_last_be_bps均为0.0；mode虽有Sharpe 0.617，但费率空间仅1.8488 bps，仅适合低手续费/极低滑点账户。零费率空间意味着尚无正向成本缓冲，而非零成本即可获利。",
+      "两个周期is_consistent_last_eq_mode均为false。日线末折Holdout Sharpe为0.3434，而mode为1.1167；小时末折为-0.0022，而mode为0.617。不同策略口径不能拼接为同一条稳定业绩，事后只挑较优口径会放大选择偏差。",
+      "日线偏空ZScore_Fixed3和ZScore_Revert静态交易数仅17和14，Sharpe 1.171和1.121仍受小样本影响；未提供其各自Holdout结果，不应视为已验证的首选实盘策略。",
+      "小时night_open_gap_share为0.6869、收益偏度为-1.8051，日线收益偏度为-0.8334；夜盘开盘跳空与负偏尾部可能使止损成交和模拟滑点假设失真。",
+      "日线与小时Holdout买入持有Sharpe分别为-0.4168和-0.6253，存在阶段性偏空背景。空头策略应按自身成本后收益与跨样本稳定性评价，不能仅因单边结构否定，也不能因战胜负收益基准就认定存在可靠优势。"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "variety_name": "债十主连",
+  "main_contract": "KQ.m@CFFEX.T",
+  "current_status_category": "已实盘",
+  "personality_tags": [
+    "低波动弱趋势型",
+    "日线反向多头占优",
+    "小时线开发与盲测分化",
+    "量仓领先效应弱",
+    "低摩擦敏感型"
+  ],
+  "one_line_summary": "债十整体处于低波动、弱趋势和弱量仓预测环境，日线反向多头策略的开发期与Holdout方向一致但不及Buy-and-Hold，小时线Holdout较强却与开发期策略不一致，适合低费率账户谨慎推进而不宜直接放量。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线平均成交量为55247.92、平均收盘持仓量为126256.88，小时线平均成交量为9209.74、平均收盘持仓量为126678.82；两个周期zero_vol_ratio均为0.0，has_quality_alert均为false，Walk-Forward与Holdout数据质量均为Clean，说明样本连续性良好。小时线成交量显著低于日线，策略对成交成本和滑点更敏感，但当前输入未显示停盘或零成交异常。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4835、vr_5为0.9763、vr_20为0.8803、er_20_mean为0.2241，整体不是强趋势，较长窗口存在一定反持续和均值回归倾向；但runs_z为2.5721且runs_p为0.0101，说明收益序列仍存在显著连续段。小时线hurst_dfa为0.4931、vr_5为1.0081、vr_20为0.9904、er_20_mean为0.2484，VR更接近随机游走，趋势与回归均不强；runs_z升至4.4311且runs_p为0.0，表现为更明显的序列聚集。两个周期dev20_adf_p均为0.0，静态候选中反向策略占优势，但其behavior_type并不完全等同于类别标签，例如日线ADTM_Rev标注为trend_like，而小时线DPO虽位于mean_reversion类别却标注为trend_like，需按实际行为而非类别名称使用。",
+    "volatility_and_session": "日线vol_yz_ann为0.0342、小时线为0.0343，年化波动均较低；日线vol_gap_ann为0.0188、overnight_var_ratio为0.303，小时线对应为0.0189和0.3179，隔夜或开收盘变动贡献约三成方差，但两个周期jump_flag_count均为0。日线wick_ratio_med为0.527，小时线为0.5455，存在一定上下影线和噪声。小时线ret_skew为-1.6056、tail_kurt_winsor为2.1044，尾部和负偏特征强于日线。小时线has_night_session为false、night_cc_var_share为0.0、night_open_gap_share为0.0，因此小时线不存在可由夜盘时段直接解释的收益贡献。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.4682，小时线为0.0743，投机度指标存在明显周期差异。corr_ret_doi分别为-0.0927和-0.0925，显示收益与持仓变化仅有弱负相关；corr_doi_next_ret分别为0.0005和0.0048，几乎没有持仓变化对下一期收益的领先预测。corr_vol_absret日线为0.0641、小时线为0.2934，小时成交量与绝对收益的联动明显更强，量能更偏向波动状态识别而非方向预测。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / C_Thin_or_ZeroCost（Valid_OOS_Positive，Clean）",
+      "category_fit_scores": {
+        "trend": 76,
+        "mean_reversion": 82,
+        "breakout": 40,
+        "volume_combo": 48
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "trend"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "LongOnly",
+      "rough_strategy_recommendation": "日线优先复核ADTM_Rev@LongOnly：开发期top1默认策略SR为1.51，Walk-Forward OOS Sharpe为0.4863、Calmar为0.3781，Holdout保持同一策略且is_consistent_last_eq_mode为true，Holdout Sharpe为0.5339、Calmar为0.5744、34笔交易、胜率0.5882，Holdout盈亏平衡单边费率为1.4544bps。可将其作为现有日线指标的替换或并行候选，并同步比较Supertrend_Rev@LongOnly（静态Sharpe 1.501、Calmar 1.729）和RSI_Rev@LongOnly（静态Sharpe 1.441、Calmar 1.29）。但ADTM_Rev的behavior_type为trend_like，不能仅因其属于mean_reversion类别就按经典均值回归理解；同时该策略Holdout Sharpe和Calmar低于Buy-and-Hold的0.9384和1.0851，且dev_be_bps为2.43、dev_net_pnl_3bps为-0.93，实际推进应以低成本和严格复核为前提。",
+      "avoid_strategies": "避免将突破类作为日线主策略，当前breakout仅有2个候选进入top20，Donchian_Filtered_Rev@LongOnly和OutsideBar_Rev@LongOnly静态Sharpe分别为0.886和0.835，证据弱于反向趋势与均值回归候选；同时避免高摩擦量价组合直接放量，例如BOLL_RSI_Rev@LongOnly的be_bps为42.27、SAR_EMA120_Rev@LongOnly为15.3。现有SAR多头和反KDJ空头不应仅凭台账记录继续扩张，需先与ADTM_Rev@LongOnly在相同成本假设下复核；KDJ经典交叉版本也不能直接等同于均值回归版本。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / C_Thin_or_ZeroCost（Valid_OOS_Positive，Clean）",
+      "category_fit_scores": {
+        "trend": 70,
+        "mean_reversion": 76,
+        "breakout": 55,
+        "volume_combo": 64
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "trend"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "小时线应把RSI_Rev@LongOnly和KDJ_Rev@LongOnly作为低成本模拟候选，静态Sharpe分别为0.896和0.873、be_bps分别为0.62和0.72；同时复核最新折中的ZScore_Fixed3@ShortOnly，其Holdout Sharpe为0.8863、Calmar为0.6477、88笔交易、胜率0.5909、Holdout盈亏平衡单边费率为0.444bps。Holdout mode的Sharpe和Calmar进一步达到1.258和1.6911，且高于Buy-and-Hold的0.7278和0.786，但dev_primary_strategy为BBI_Rev@LS、dev_last_strategy为ZScore_Fixed3@ShortOnly，is_consistent_last_eq_mode为false；开发期OOS Sharpe仅0.0669、HAC p值为0.8949，因此Holdout强表现只能作为候选信号，不能直接确认方向或放量。小时线正向BOLL_RSI@LongOnly的开发期默认Sharpe为1.12，但be_bps为8.23，需与反向RSI/KDJ及ShortOnly方案分开评估。",
+      "avoid_strategies": "避免把BBI_Rev@LS作为已验证主策略，原因是其开发期OOS Sharpe仅0.0669、Calmar仅0.0335、HAC p值为0.8949，且Holdout使用的最新策略和开发主策略不一致；对Holdout偶然较高的ZScore_Fixed3@ShortOnly也避免直接实盘放大。当前台账中的反BOLL空头应暂不追加仓位，需先完成同成本下的独立复核。突破类虽然Turtle@LongOnly和HCL@LongOnly进入top20，但静态Sharpe仅0.713和0.707，不宜优先于反向RSI/KDJ；BOLL_RSI@LongOnly虽静态Sharpe为1.118，但仅39笔交易且be_bps为8.23，不能视为低摩擦核心策略。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P2低费率备选",
+    "best_timeframe": "1day",
+    "action_summary_for_book": "当前已实盘但不建议立即扩仓。日线可优先推进ADTM_Rev@LongOnly作为待实盘替换或并行观察指标，并与现有SAR多头、反KDJ空头进行相同交易成本下的对照；小时线暂按待回测提拔或淘汰处理，仅保留RSI_Rev、KDJ_Rev和ZScore_Fixed3@ShortOnly的模拟跟踪，不因Holdout Sharpe 1.258的偶然高值直接替换现有反BOLL空头。整体以日线为主、小时线为低费率补充，暂不做无成本假设下的规模化扩展。",
+    "risk_warnings": [
+      "两个周期证据等级均为C_Thin_or_ZeroCost，不能将开发期静态top策略的Sharpe直接视为稳定实盘收益。",
+      "日线ADTM_Rev@LongOnly虽保持了开发期与Holdout的策略一致性，但Holdout Sharpe为0.5339、Calmar为0.5744，低于Buy-and-Hold的0.9384和1.0851，说明其价值主要在风险形态和方向暴露控制，而非已证明的收益超越。",
+      "小时线开发期OOS Sharpe仅0.0669、HAC p值为0.8949，Holdout mode Sharpe虽为1.258但开发策略与最新Holdout策略不一致，存在样本偶然性、策略切换和过拟合风险。",
+      "日线dev_be_bps为2.43、hold_last_be_bps为1.4544，小时线dev_be_bps为0.04、hold_last_be_bps为0.444，均低于6bps，相关策略仅适合低手续费/极低滑点账户；小时线开发期在3bps成本下net_pnl为-45.53，日线为-0.93。",
+      "小时线corr_vol_absret为0.2934，显著高于日线的0.0641，成交量更容易在波动放大时上升，可能增加高波动时段的交易频率和执行冲击。",
+      "两个周期corr_doi_next_ret仅为0.0005和0.0048，持仓变化没有显示出可靠的下一期方向预测能力，不宜将量仓信号作为单独方向依据。"
+    ]
+  }
+}

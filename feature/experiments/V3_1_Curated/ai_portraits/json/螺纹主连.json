@@ -1,0 +1,67 @@
+{
+  "variety_name": "螺纹主连",
+  "main_contract": "KQ.m@SHFE.rb",
+  "current_status_category": "待实盘",
+  "personality_tags": [
+    "日线轻微持续但弱趋势",
+    "小时线短程反转倾向",
+    "小时夜盘开盘跳空占比高",
+    "量价联动强于量仓预测",
+    "开发期有效性与Holdout分化"
+  ],
+  "one_line_summary": "螺纹流动性充裕、统计特征偏弱持续与短程反转并存，但日线主胜策略在Holdout转亏、小时线开发期无优势，宜以模拟跟踪和低成本复核为主。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量1,832,682.99、均收盘持仓量1,529,648.16；小时线均成交量262,999.37、均收盘持仓量1,534,296.21，成交与持仓规模较充足。日线零成交占比0、小时线0.0022，两个周期has_quality_alert均为false，回测数据质量标记为Clean；小时线仍有3.72%的零收益K线。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4671，vr_5为0.9851、vr_20为0.9685，er_20_mean为0.2367，runs_z为1.0766（runs_p为0.2816），显示整体持续性不强、均值回归证据有限。小时线hurst_dfa为0.4784，vr_5为0.9874、vr_20为0.9714，er_20_mean为0.2492；runs_z为3.2761（runs_p为0.0011），提示序列运行结构显著，但并非简单的强趋势证据。两周期vr均略低于1，结合低ER，适合检验反转与过滤型策略，不支持无条件趋势追随。",
+    "volatility_and_session": "日线vol_yz_ann为0.2506，overnight_var_ratio为0.1349，wick_ratio_med为0.5397，jump_flag_count为31；小时线vol_yz_ann为0.2486，overnight_var_ratio为0.1838，night_open_gap_share为0.6201，night_cc_var_share为0.3383，wick_ratio_med为0.5625，jump_flag_count为43。小时夜盘开盘跳空对夜盘波动贡献明显，且两周期ARCH检验p值均为0，波动存在聚集特征；小时策略需防开盘跳空与影线噪声。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为1.0877，corr_ret_doi为-0.0272，corr_doi_next_ret为-0.0296，corr_vol_absret为0.4232；小时线spec_ratio_med为0.1426，corr_ret_doi为-0.0198，corr_doi_next_ret为0.0063，corr_vol_absret为0.4111。两周期量仓变化与当期或下一期收益的线性相关均很弱，而成交量与绝对收益呈中等正相关，放量更像伴随波动扩张，单靠持仓变化方向信号的依据有限。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps；Holdout Clean但主策略实测转负",
+      "category_fit_scores": {
+        "trend": 48,
+        "mean_reversion": 66,
+        "breakout": 54,
+        "volume_combo": 38
+      },
+      "recommended_top_categories": [
+        "均值回归与单手区间网格",
+        "突破与波动"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "开发期首选OutsideBar_Rev@LS，OOS Sharpe为0.2225、Calmar为0.225、38笔交易，dev_be_bps为18.62，证据等级B_Survive_3bps；但2025-03-17至2026-10-29 Holdout有14笔交易，Sharpe为-0.8545、年化收益-6.59%、最大回撤18.22%，因此不应直接提拔为实盘首选。静态候选中PercentStepGrid@LS（Sharpe 1.007、204笔、be_bps 16.22）可作为优先复核对象。报告的hold_last_be_bps为0.0，结合Holdout亏损不应解读为可交易成本优势；按该数值低于6 bps的门槛，相关结果仅适合低手续费/极低滑点账户评估。",
+      "avoid_strategies": "避免将OutsideBar_Rev@LS直接作为实盘核心：开发期OOS为正，但Holdout Sharpe -0.8545、年化收益-6.59%、最大回撤18.22%，存在明显样本外失效风险。对高换手网格策略也需核验成本；PercentStepGrid虽有204笔交易，开发期be_bps为16.22，不能忽略摩擦。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge；Holdout Clean但开发期与Holdout模式表现不一致",
+      "category_fit_scores": {
+        "trend": 42,
+        "mean_reversion": 38,
+        "breakout": 40,
+        "volume_combo": 32
+      },
+      "recommended_top_categories": [
+        "趋势跟踪",
+        "突破与波动"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "开发期整体Walk-Forward为弱且负：OOS Sharpe -0.4067、Calmar -0.1595、280笔交易，dev_net_pnl_3bps为-2140.59，证据等级D_No_Edge；Holdout中最近策略模式Sharpe为0.14、年化收益1.04%、71笔交易，但与dev_last_strategy不一致，且hold_mode Sharpe为-1.5011。只能将SAR_Rev@ShortOnly、OutsideBar@ShortOnly等候选作为模拟复核对象，不宜据单一Holdout正值提拔。hold_last_be_bps为1.8979，低于6 bps，相关结果仅适合低手续费/极低滑点账户。",
+      "avoid_strategies": "避免把小时线类别榜单中的单个高Sharpe候选视为稳健优势：整体OOS为负且D_No_Edge，Holdout最近策略与开发期最后策略不一致，Holdout模式表现也显著为负。尤其避免将全样本模式或短期Holdout收益外推为稳定收益；策略交易成本对低盈亏平衡空间敏感。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P1稳健观察",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "台账状态为待实盘，已记录日线DKX多空。暂不建议直接实盘提拔或替换：日线OutsideBar_Rev@LS虽开发期OOS为正，但Holdout显著转负；小时线Holdout最近策略略正，但开发期无优势且策略模式不一致。建议保留现有记录作为待验证对象，优先模拟跟踪小时线候选及日线PercentStepGrid等复核策略，并在成本与滚动样本外表现稳定后再决定是否扩指标。",
+    "risk_warnings": [
+      "日线OutsideBar_Rev@LS开发期OOS Sharpe 0.2225、dev_be_bps 18.62，但Holdout Sharpe -0.8545、年化收益-6.59%、最大回撤18.22%，开发期与盲测表现明显背离。",
+      "日线Holdout仅14笔交易，证据有限；Buy-and-Hold在开发期OOS Sharpe为-0.625，不能仅以跑赢或跑输基准判断策略是否有稳定优势。",
+      "小时线开发期OOS Sharpe -0.4067、dev_net_pnl_3bps -2140.59、等级D_No_Edge；Holdout最近策略Sharpe 0.14但hold_mode Sharpe -1.5011，策略模式不一致，正收益存在样本偶然性风险。",
+      "小时线hold_last_be_bps为1.8979，低于6 bps，仅适合低手续费/极低滑点账户；日线hold_last_be_bps虽报告为0.0，但对应Holdout亏损，不能据此视为成本安全。",
+      "小时线night_open_gap_share为0.6201，夜盘开盘跳空对夜盘波动贡献较高；同时wick_ratio_med为0.5625，需重点防范跳空与影线噪声。"
+    ]
+  }
+}

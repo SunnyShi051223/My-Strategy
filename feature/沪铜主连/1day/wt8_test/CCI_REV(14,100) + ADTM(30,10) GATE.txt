@@ -1,0 +1,32 @@
+// ============================================================
+// 策略：CCI_REV(14,100) + ADTM(30,10) GATE（纯状态型 · 日线共振多头主力）
+// 适用周期：1day（沪铜主连）
+// 回测表现(WT8 1996-2026)：净利 +710,363 | SR 0.56 | Cal 0.22 | DD 20.74% | PF 1.85 | Holdout SR 1.21
+// 组合定位：日线强势动量共振主力（与 OUTSIDEBAR+MA10_30、H_ST+OBV60 组成三剑客 24Y 周夏普 0.85）
+// ============================================================
+N:=14;
+TH:=100;
+N2:=30;
+M2:=10;
+
+TP:=(HIGH+LOW+CLOSE)/3;
+CCIV:(TP-MA(TP,N))/MAX(0.015*AVEDEV(TP,N),0.000001);
+A_LC:=BARPOS>N && CCIV>TH;
+A_EC:=BARPOS>N && CCIV<-TH;
+ST_CCI:=VALUEWHEN(A_LC||A_EC,IFELSE(A_LC,1,0));
+
+DTM:=IFELSE(OPEN<=REF(OPEN,1),0,MAX(HIGH-OPEN,OPEN-REF(OPEN,1)));
+DBM:=IFELSE(OPEN>=REF(OPEN,1),0,MAX(OPEN-LOW,REF(OPEN,1)-OPEN));
+STM:=SUM(DTM,N2);
+SBM:=SUM(DBM,N2);
+ADTMV:=IFELSE(STM>SBM,(STM-SBM)/STM,IFELSE(STM=SBM,0,IFELSE(SBM>0,(STM-SBM)/SBM,0)));
+ADTMMAV:=MA(ADTMV,M2);
+
+LC:=BARPOS>N2+M2 && ST_CCI=1 && ADTMV>ADTMMAV;
+EC:=BARPOS>N2+M2 && ST_CCI=0;
+
+DIRV:VALUEWHEN(LC||EC,IFELSE(LC,1,0)),NODRAW;
+
+DIRV=1,BK;
+DIRV=0,SP;
+AUTOFILTER;

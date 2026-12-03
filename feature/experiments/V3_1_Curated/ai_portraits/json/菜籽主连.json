@@ -1,0 +1,67 @@
+{
+  "variety_name": "菜籽主连",
+  "main_contract": "KQ.m@CZCE.RS",
+  "current_status_category": "待实盘",
+  "personality_tags": [
+    "日线反持续均值回归倾向",
+    "小时线强反持续但稀疏",
+    "高波动与跳空并存",
+    "量仓方向信号弱",
+    "小时线数据质量告警"
+  ],
+  "one_line_summary": "菜籽日线与小时线统计上均偏反持续和均值回归，但日线Walk-Forward最终选择空仓、小时线存在严重质量告警，当前不具备可直接实盘的稳健策略优势。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线平均成交量82.0、平均收盘持仓量225.81，但零成交量占比29.70%、零收益占比30.67%，流动性可交易但稀疏性明显；小时线平均成交量仅16.4、平均收盘持仓量222.83，零成交量占比52.17%、零收益占比54.16%，且V3.1测试有效性为Test_Quality_Alert、test_dq_alert为Severe，小时级成交可得性与数据质量不足。日线无质量告警，整体上明显优于小时线，但仍需谨慎评估滑点与实际成交容量。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4462、vr_5为0.8211、vr_20为0.6354、er_20_mean为0.2669、runs_z为4.8926且runs_p为0.0，显示收益持续性偏弱、不同周期存在显著反持续与均值回归特征；小时线hurst_dfa进一步降至0.4327，vr_5为0.7009、vr_20为0.6048、er_20_mean为0.3283、runs_z为12.101且runs_p为0.0，反持续特征更强，但部分强信号可能受零成交和停牌样本影响。日线hurst_rs为0.5255、小时线为0.501，未形成足以支持稳定趋势跟踪的明确证据。",
+    "volatility_and_session": "日线vol_yz_ann为0.3482、vol_intraday_ann为0.2324、vol_gap_ann为0.2303，overnight_var_ratio为0.4955，night-related波动贡献较高；jump_flag_count为153、wick_ratio_med为0.5，且tail_kurt_winsor为5.2243、arch_lm5_p为0.0，表现为高波动、跳变和波动聚集并存。小时线vol_yz_ann为0.3575、vol_intraday_ann为0.2673、vol_gap_ann为0.2318，overnight_var_ratio为0.4291、wick_ratio_med为0.3233、tail_kurt_winsor为7.5419、arch_lm5_p为0.0；但小时线has_night_session为false、night_cc_var_share和night_open_gap_share均为0.0，因此不能将小时线波动简单归因于实际夜盘交易。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.3506，corr_ret_doi为0.0092、corr_doi_next_ret为-0.014，量仓变化对当期及下一期收益的线性方向解释力很弱；corr_vol_absret为0.3384，成交量变化与绝对收益有一定同步关系。小时线spec_ratio_med仅为0.0061，corr_ret_doi为0.0402、corr_doi_next_ret为-0.007，同样缺乏稳定的量仓方向预测关系，而corr_vol_absret为0.3755，显示放量更多对应波动放大而非明确方向信号。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge",
+      "category_fit_scores": {
+        "trend": 35,
+        "mean_reversion": 46,
+        "breakout": 22,
+        "volume_combo": 20
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "trend"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "不建议直接实盘。若进行低风险模拟，优先观察mean_reversion中的RSI_Rev@LS和BollingerGrid@ShortOnly：开发期RSI_Rev@LS的Sharpe为0.926、Calmar为0.684、交易188笔、盈亏平衡单边费率19.21bps；BollingerGrid@ShortOnly的Sharpe为0.76、Calmar为0.82、交易27笔、盈亏平衡单边费率57.15bps。趋势类可作为次级观察对象，例如DMI@LS开发期Sharpe为0.646、Calmar为0.437，但V3.1主策略为Cash_NoStrategy，non_cash_fold_ratio为0.0，开发期与Holdout现金模式Sharpe均为0.0，证据等级为D_No_Edge，因此这些候选尚未形成可实盘的独立验证优势。",
+      "avoid_strategies": "避免将RSI_Rev、BollingerGrid或趋势反做候选直接升级为首选，也应回避仅有1个突破类候选进入Top20的突破策略和仅有2个量价共振候选进入Top20的量价策略。开发期top候选尚未经过独立策略Holdout验证，且dev_avg_volume为48.78，实际执行容量有限。Cash_NoStrategy的dev_be_bps与hold_last_be_bps均为0.0bps仅代表空仓基线，不代表交易策略具备低摩擦优势；若实际策略盈亏平衡低于6bps，仅适合低手续费/极低滑点账户。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / U_Short_or_Alert / Test_Quality_Alert",
+      "category_fit_scores": {
+        "trend": 8,
+        "mean_reversion": 12,
+        "breakout": 5,
+        "volume_combo": 2
+      },
+      "recommended_top_categories": [
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "当前所有类别均不建议实盘，先修复和核验小时级成交数据。虽然开发期mean_reversion中的RSI_Rev@LS、DPO_Rev@LS以及trend映射下的BBI_Rev@LS表现突出，其中BBI_Rev@LS开发期Sharpe为3.123、Calmar为4.457、交易789笔，RSI_Rev@LS开发期Sharpe为2.639、Calmar为2.992、交易832笔，但该周期test_validity为Test_Quality_Alert、test_dq_alert为Severe，最终主策略为Cash_NoStrategy，non_cash_fold_ratio为0.0，且没有Holdout结果，开发期高Sharpe不能作为实盘依据。dev_avg_volume仅为10.14，执行摩擦风险也较高。",
+      "avoid_strategies": "避开当前小时线的全部实盘策略，尤其不要依据BBI_Rev@LS、RSI_Rev@LS或DPO_Rev@LS的高开发期Sharpe直接启用，也不要将BBI&RSI台账策略升级为实盘。小时线零成交量占比52.17%、零收益占比54.16%，质量告警为Severe，量价共振类Top20数量为0；在数据清洗、停牌处理和独立Holdout复测完成前，所有趋势、均值回归、突破和量价策略均只可作为研究候选。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "均暂不推荐",
+    "action_summary_for_book": "当前台账状态虽为待实盘，但不满足实盘替换指标或提拔条件。小时线BBI&RSI应暂缓启用，先处理零成交与质量告警并重新进行Walk-Forward和独立Holdout；日线保持Cash_Observe，仅对RSI_Rev@LS、BollingerGrid@ShortOnly等开发期候选做模拟跟踪，待获得稳定的独立Holdout正收益、风险调整收益和可承受交易摩擦后，再决定提拔或淘汰。",
+    "risk_warnings": [
+      "小时线V3.1为Test_Quality_Alert且test_dq_alert为Severe，零成交量占比52.17%、零收益占比54.16%，没有Holdout结果；开发期BBI_Rev@LS的Sharpe为3.123不能视为已验证优势。",
+      "日线V3.1主策略为Cash_NoStrategy，non_cash_fold_ratio为0.0，oos_sharpe为0.0、oos_n_trades为0，证据等级为D_No_Edge；Holdout沿用现金模式的Sharpe和年化收益均为0.0，说明当前没有被实证确认的非现金优势。",
+      "日线统计上反持续和均值回归特征较强，但日线RSI_Rev@LS开发期盈亏平衡单边费率为19.21bps，小时线RSI_Rev@LS为15.22bps；这些数值仅属于开发期候选结果，不能替代Holdout验证。",
+      "日线平均成交量为82.0、开发期均值为48.78，小时线平均成交量为16.4、开发期均值为10.14，小时级实际成交与滑点风险明显高于日线。",
+      "Cash_NoStrategy的dev_be_bps和hold_last_be_bps均为0.0bps，这是空仓基线而非可交易优势；若实际策略盈亏平衡低于6bps，仅适合低手续费/极低滑点账户。",
+      "日线overnight_var_ratio为0.4955、jump_flag_count为153、wick_ratio_med为0.5，小时线tail_kurt_winsor为7.5419且arch_lm5_p为0.0，跳变、厚尾和波动聚集可能造成止损滑移与回测执行偏差。"
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "variety_name": "棕榈主连",
+  "main_contract": "KQ.m@DCE.p",
+  "current_status_category": "待实盘",
+  "personality_tags": [
+    "日线弱持续性、方向证据不足",
+    "小时线跳空贡献偏高",
+    "小时线零收益比例偏高且质量告警",
+    "量仓相关性偏弱",
+    "策略收益对交易摩擦敏感"
+  ],
+  "one_line_summary": "日线开发期整体无显著优势但 Holdout 模式表现略正，小时线开发期微正却在 Holdout 大幅回撤且存在质量告警；现阶段不宜直接提拔实盘策略。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量 607821.52、均收盘持仓量 353821.88，零成交比例为 0，且 has_quality_alert=false，数据质量正常。小时线均成交量 84550.89、均收盘持仓量 351925.0，零成交比例 0.0004；但 has_quality_alert=true，必须按质量告警降级处理，不能仅凭 Walk-Forward 的正向结果判断可交易性。",
+    "trend_vs_mean_reversion": "日线 hurst_dfa=0.4884，vr_5=0.9761、vr_20=1.0218，er_20_mean=0.2386，runs_z=-0.0269，整体持续性与反转证据都不强。小时线 hurst_dfa=0.5005，vr_5=0.9702、vr_20=0.9624，er_20_mean=0.2566；runs_z=3.5293 且 runs_p=0.0004，显示序列运行结构有显著特征，但不足以抵消质量告警及 Holdout 大幅亏损。静态候选中，日线 RSI 虽归入均值回归候选类但 behavior 为 trend_like；小时线 KDJ_Rev 的 behavior 为 mr_like，应与经典 KDJ 区分。",
+    "volatility_and_session": "日线 vol_yz_ann=0.2668、overnight_var_ratio=0.2653、wick_ratio_med=0.561；小时线 vol_yz_ann=0.2645、overnight_var_ratio=0.3296、night_open_gap_share=0.6214、wick_ratio_med=0.5714。小时线夜盘开盘跳空对波动贡献较突出，且小时线 ret_skew=-1.7381、tail_kurt_winsor=1.9551，需防范负偏与尾部波动；两周期 arch_lm5_p 均为 0.0，波动存在聚集特征。",
+    "oi_and_volume_behavior": "日线 spec_ratio_med=1.5229，corr_ret_doi=-0.0448、corr_doi_next_ret=0.0093、corr_vol_absret=0.2729；小时线 spec_ratio_med=0.1847，corr_ret_doi=-0.0725、corr_doi_next_ret=-0.0026、corr_vol_absret=0.3724。量仓与收益方向的相关性均较弱，持仓变化对下一期收益的指示性有限；成交量与绝对收益呈正相关，小时线相关性更高。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge；Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 48,
+        "mean_reversion": 42,
+        "breakout": 15,
+        "volume_combo": 35
+      },
+      "recommended_top_categories": [
+        "趋势跟踪",
+        "均值回归与单手区间网格"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "仅建议继续低成本验证，不宜直接提拔。开发期主策略 ADTM_Rev@LongOnly 的 OOS Sharpe=0.0277、Calmar=0.0116，HAC p 值=0.9594，证据等级为 D_No_Edge；Holdout last 策略 Sharpe=0.0612、Calmar=0.0781，但仅 15 笔交易、胜率 0.3333，且与开发期方向模式不一致。Holdout mode Sharpe=0.3537、Calmar=0.4641、盈亏平衡单边费率 10.2228 bps，可作为后续独立复核线索，但不能替代稳定性验证。开发期 dev_be_bps=2.36，小于 6 bps，相关策略仅适合低手续费/极低滑点账户；开发期 3 bps 净 PnL 为 -61.27。",
+      "avoid_strategies": "避免将 ADTM_Rev@LongOnly 或最新折 ZScore_Fixed3@ShortOnly 直接视为已验证首选：开发期整体 OOS 接近零且显著性不足，Holdout 末策略仅 15 笔交易、胜率 0.3333，开发期与 Holdout 模式也不一致。突破类开发期 Top20 入选数为 0，暂缺支持其优先部署的证据。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / C_Thin_or_ZeroCost；has_quality_alert=true，P3暂缓/避雷",
+      "category_fit_scores": {
+        "trend": 8,
+        "mean_reversion": 6,
+        "breakout": 5,
+        "volume_combo": 4
+      },
+      "recommended_top_categories": [
+        "趋势跟踪",
+        "突破与波动"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "当前不建议实盘采用任何类别。开发期 BBI@LongOnly 的 OOS Sharpe=0.1995，但 evidence_grade=C_Thin_or_ZeroCost、dev_be_bps=2.68，开发期 3 bps 净 PnL 为 -194.9；Holdout 同一末策略 Sharpe=-1.2018、Calmar=-0.4837、年化收益率=-0.2227、最大回撤 0.4604，且 85 笔交易胜率仅 0.2706。静态候选中趋势类与突破类入选数量较多，但这些开发期候选表现不能抵消 Holdout 失效和数据质量告警。",
+      "avoid_strategies": "避开当前小时线 MA多空实盘提拔及将 BBI@LongOnly 作为首选；该策略 Holdout 大幅亏损，存在明显开发期与 Holdout 不一致及过拟合风险。全周期 has_quality_alert=true，必须 P3暂缓/避雷。dev_be_bps=2.68 小于 6 bps，开发期优势仅适合低手续费/极低滑点账户；小时线 KDJ_Rev 候选虽为 mr_like 且盈亏平衡单边费率为 4.3 bps，仍不能据此忽略质量告警和 Holdout 风险。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "1day",
+    "action_summary_for_book": "台账状态为待实盘，当前登记的小时策略为 MA多空。建议暂不将小时策略提拔实盘，也不以开发期单一胜出结果替换上线；先暂停小时线自动交易并复核质量告警。日线可保留为低成本模拟跟踪与独立复验对象，重点检验 Holdout mode 的表现能否重复，未获得更强稳健证据前不作实盘提拔。",
+    "risk_warnings": [
+      "小时线 has_quality_alert=true，按数据质量规则应极低评分并执行 P3暂缓/避雷；不能因其 test_validity 为 Valid_OOS_Positive 而忽略。",
+      "小时线 BBI@LongOnly 开发期 OOS Sharpe=0.1995，但 Holdout Sharpe=-1.2018、Calmar=-0.4837、年化收益率=-0.2227、最大回撤 0.4604，开发期与 Holdout 显著背离，存在过拟合风险。",
+      "日线 evidence_grade=D_No_Edge，OOS Sharpe=0.0277、HAC p 值=0.9594；Holdout last 仅 15 笔交易，且 is_consistent_last_eq_mode=false，不能把 Holdout 的轻微正收益视为稳健证据。",
+      "日线 dev_be_bps=2.36、小时线 dev_be_bps=2.68，均低于 6 bps，仅适合低手续费/极低滑点账户；两周期开发期 3 bps 净 PnL 均为负。",
+      "小时线 night_open_gap_share=0.6214、overnight_var_ratio=0.3296，夜盘开盘跳空贡献偏高；需特别关注隔夜与开盘时段风险。"
+    ]
+  }
+}

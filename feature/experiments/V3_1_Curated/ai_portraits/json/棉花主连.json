@@ -1,0 +1,68 @@
+{
+  "variety_name": "棉花主连",
+  "main_contract": "KQ.m@CZCE.CF",
+  "current_status_category": "待实盘",
+  "personality_tags": [
+    "日线温和趋势持续型",
+    "小时近随机高磨损型",
+    "夜盘跳空贡献较高",
+    "量仓同向但次期预测弱",
+    "日线开发期强于最新盲测"
+  ],
+  "one_line_summary": "棉花日线存在温和持续性且趋势与突破策略开发期适配度较高，但最新持仓模式表现失真；小时线开发期无边际优势且盲测显著亏损，当前只宜优先观察日线、暂缓小时线实盘。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线平均成交量为289097.02、平均收盘持仓量为390234.04，零成交占比为0；小时线平均成交量为39857.66、平均收盘持仓量为382574.89，零成交占比仅0.0004。两个周期均无质量告警，日线流动性更充裕，小时线虽成交量较低但整体交易连续性尚可；日线零收益占比0.0213，小时线为0.064，小时级别存在更多不变价或低信息增量样本。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.5595、hurst_rs为0.6121，vr_5为1.0277且p值0.676，vr_20为1.1467且p值0.2777，er_20_mean为0.2439、runs_z为1.1503且p值0.25，显示中长期有温和持续性和一定趋势倾向，但VR证据并不显著，非强趋势市场。小时线hurst_dfa为0.5404、hurst_rs为0.5797，vr_5为0.9924、vr_20为0.976，均接近随机游走，er_20_mean为0.2469；runs_z为6.1949且p值为0，说明路径结构显著偏离随机，但不能单独据此认定为稳定趋势或稳定均值回归。结合KDJ的输入behavior_type为trend_like，小时KDJ经典交叉版不应被简单当作均值回归策略。",
+    "volatility_and_session": "日线vol_yz_ann为0.2052、vol_intraday_ann为0.1829、vol_gap_ann为0.0863，overnight_var_ratio为0.1821；小时线vol_yz_ann为0.2057、vol_intraday_ann为0.1763、vol_gap_ann为0.093，overnight_var_ratio为0.2178。小时线夜盘收盘波动占比night_cc_var_share为0.3715，夜盘开盘跳空贡献night_open_gap_share为0.5569，说明夜盘及开盘跳空对小时收益影响较大。日线jump_flag_count为36、小时线为37，wick_ratio_med分别为0.5926和0.5882，均显示上下影线和跳变风险不可忽略；日线natr_14_med为0.0156，小时线为0.0051。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.6698，明显高于小时线的0.0757，按该指标看日线投机参与特征更突出。corr_ret_doi日线为0.2386、小时线为0.194，收益与持仓变化同期呈弱正相关；corr_doi_next_ret分别为-0.0281和-0.0115，持仓变化对下一期收益的预测性接近于零。corr_vol_absret日线为0.332、小时线为0.4336，成交量与绝对收益正相关，且小时线更强，放量更多对应波动放大而非明确方向预测。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps",
+      "category_fit_scores": {
+        "trend": 68,
+        "mean_reversion": 60,
+        "breakout": 72,
+        "volume_combo": 50
+      },
+      "recommended_top_categories": [
+        "breakout",
+        "trend"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "日线优先研究正向趋势与突破组合。开发期AROON@LS的Sharpe为1.184、Calmar为1.412，32笔交易，盈亏平衡单边费率为125.13bps；Donchian_Filtered@LS的Sharpe为1.093、Calmar为1.444，54笔交易，盈亏平衡单边费率为66.05bps；BOLL_Rev@LS开发期Sharpe最高为1.295，但仅13笔交易且盈亏平衡单边费率为377.68bps，虽可作为反做方向的研究候选，不宜直接作为首选。V3.1开发期OOS Sharpe为0.1822、Calmar为0.0891、52笔交易，dev_be_bps为8.6bps，说明仅有较弱但可存活的边际。需要特别警惕最新Donchian_Filtered@LS持仓模式Holdout Sharpe为-0.172、Calmar为-0.1112、年化收益为-5.45%、最大回撤为49%，而Holdout模式整体Sharpe为0.5086、Calmar为0.3953，接近Buy_and_Hold的0.5112和0.4554，因此建议先以低仓位模拟验证AROON/Donchian，并将BOLL_Rev作为辅助研究，不直接放量实盘。",
+      "avoid_strategies": "避免直接照搬最新Donchian_Filtered@LS或仅凭开发期Sharpe选择BOLL_Rev。Donchian开发期Sharpe为1.093但最新Holdout为负且is_consistent_last_eq_mode为false，存在模式失配；BOLL_Rev虽开发期Sharpe为1.295，但交易仅13笔、盈亏平衡单边费率高达377.68bps，统计稳定性和抗摩擦能力不足。日线台账中的DKX多空没有提供对应的WF与Holdout实证，不应仅凭已记录状态直接扩展实盘规模。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge",
+      "category_fit_scores": {
+        "trend": 34,
+        "mean_reversion": 20,
+        "breakout": 28,
+        "volume_combo": 38
+      },
+      "recommended_top_categories": [
+        "volume_combo",
+        "trend"
+      ],
+      "preferred_reverse_mode": "暂不推荐",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "小时线不建议当前实盘采用任何方向。虽然开发期静态候选中SAR_EMA120@LS的Sharpe为1.067、Calmar为0.947，BOLL_RSI_Rev@LS的Sharpe为0.886、Calmar为1.196，且volume_combo进入Top20的策略数为10个，但V3.1主策略KDJ@ShortOnly开发期OOS Sharpe已为-0.2973、Calmar为-0.1111、净收益为-6948.18，Holdout进一步恶化至Sharpe -0.5597、Calmar -0.2549、年化收益-16.26%、最大回撤63.8%，说明开发期候选优势没有转化为盲测优势。SAR_EMA120和BOLL_RSI_Rev目前只能列为重新回测对象，不应据此替代失效的KDJ空头策略。",
+      "avoid_strategies": "避开KDJ@ShortOnly及其当前参数(14,3,3)，该策略开发期与Holdout方向一致但均为负，Holdout 235笔交易胜率仅0.3362。也不要因为SAR_EMA120@LS开发期Sharpe为1.067或BOLL_RSI_Rev@LS开发期Sharpe为0.886就直接实盘，这些静态候选缺乏输入中对应的独立Holdout结果；小时线Holdout模式Sharpe为-0.6881，而Buy_and_Hold为0.3843，整体策略失效风险明确。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P2低费率备选",
+    "best_timeframe": "1day",
+    "action_summary_for_book": "当前台账状态为待实盘，已记录日线DKX多空。由于DKX在输入中没有独立的Walk-Forward与Holdout绩效，不建议直接扩指标或放量；应将日线作为唯一优先周期，先对AROON@LS和Donchian_Filtered@LS进行替换指标模拟与小规模验证，BOLL_Rev仅作为低频辅助候选。小时线标记为待回测提拔或淘汰，当前Cash_Observe，不进入实盘。日线整体仅属于低费率备选而非强Alpha首选，因为最新Donchian模式亏损且Holdout模式收益基本不超过Buy_and_Hold。",
+    "risk_warnings": [
+      "日线最新持仓模式Holdout Sharpe为-0.172、Calmar为-0.1112、年化收益为-5.45%、最大回撤为49%，且is_consistent_last_eq_mode为false，开发期与最新盲测存在明显模式不一致。",
+      "日线虽然获得B_Survive_3bps，但开发期OOS Sharpe仅0.1822、HAC p值为0.743，统计显著性不足；Holdout模式Sharpe为0.5086但略低于Buy_and_Hold的0.5112，不能视为明确超额收益。",
+      "小时线KDJ@ShortOnly的开发期OOS Sharpe为-0.2973，Holdout Sharpe为-0.5597，Holdout最大回撤为63.8%，且Holdout胜率为0.3362，应视为明确避雷对象。",
+      "日线Holdout最新模式的hold_last_be_bps为0，小时线开发与Holdout相关模式的be_bps也为0；低于6bps的盈亏平衡结果仅适合低手续费/极低滑点账户，且在本品种中这些结果伴随负收益或策略失效，不能将0bps解读为可交易优势。",
+      "日线BOLL_Rev@LS开发期仅13笔交易，盈亏平衡单边费率为377.68bps；小时线SAR@LS虽然盈亏平衡单边费率为6.52bps，但其开发期优势未有对应Holdout确认，均需警惕样本稀疏与过拟合。",
+      "小时线night_open_gap_share为0.5569、night_cc_var_share为0.3715，夜盘开盘跳空与夜盘波动贡献较高；小时线corr_vol_absret为0.4336，放量伴随波动放大，实盘需重点控制跳空、滑点和连续止损风险。"
+    ]
+  }
+}

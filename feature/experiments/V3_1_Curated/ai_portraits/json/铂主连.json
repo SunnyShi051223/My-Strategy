@@ -1,0 +1,67 @@
+{
+  "variety_name": "铂主连",
+  "main_contract": "KQ.m@GFEX.pt",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "历史样本偏短",
+    "日线空头结构占优",
+    "小时线突破候选突出",
+    "跳空方差占比较高",
+    "量价波动关联明显"
+  ],
+  "one_line_summary": "铂的日线开发期候选偏向空头与均值回归，小时线静态候选偏突破，但两周期均仅有开发期探索样本、缺乏独立 Holdout 检验，现阶段宜模拟跟踪而非直接提拔。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量为15616.96、平均收盘持仓量为16859.79；小时线均成交量为3129.03、平均收盘持仓量为16988.05。两周期 zero_vol_ratio 均为0且 has_quality_alert 均为false，输入未显示零成交质量告警；但样本均不足一年半，证据等级均为U_Short_or_Alert，不能据此视为已充分验证的流动性与交易性。",
+    "trend_vs_mean_reversion": "日线 hurst_dfa 为0.4852，vr_5为1.0227、vr_20为0.7349，er_20_mean为0.2025，runs_z为0.0923，整体未显示强趋势持续性，较长尺度有一定回归特征。小时线 hurst_dfa 为0.5104，vr_5为1.0515、vr_20为0.9994，er_20_mean为0.2786，runs_z为1.034；持续性指标略偏中性，小时线的静态候选中突破策略较突出，但单折开发样本不足以确认稳定趋势。",
+    "volatility_and_session": "日线 vol_yz_ann 为0.5881，overnight_var_ratio 为0.5829，vol_intraday_ann 为0.368、vol_gap_ann 为0.435，night_open_gap_share 未提供；wick_ratio_med 为0.5519。小时线 vol_yz_ann 为0.582，overnight_var_ratio 为0.602，vol_intraday_ann 为0.3556、vol_gap_ann 为0.4374，wick_ratio_med 为0.5741；小时线 has_night_session 为false，night_open_gap_share 为0.0。两周期 arch_lm5_p 均为0.0，波动聚集明显；小时线 jump_flag_count 为76，且 tail_kurt_winsor 为5.2221，需警惕尖峰与尾部风险。",
+    "oi_and_volume_behavior": "日线 spec_ratio_med 为0.4702，corr_ret_doi 为0.2179，corr_doi_next_ret 为0.0325，corr_vol_absret 为0.5476；小时线对应为0.0763、0.1654、-0.0203、0.5765。量价绝对波动相关性在两周期均为正，小时线更高；持仓变动与当期收益呈正相关，但对下一期收益的相关性接近日线弱正、小时线弱负，尚无明显可据以确认的领先持仓信号。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "ShortHistory_Exploratory / U_Short_or_Alert；仅有开发期探索样本，尚缺独立 Holdout 检验",
+      "category_fit_scores": {
+        "trend": 48,
+        "mean_reversion": 62,
+        "breakout": 30,
+        "volume_combo": 35
+      },
+      "recommended_top_categories": [
+        "均值回归与单手区间网格",
+        "趋势跟踪"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "ShortOnly",
+      "rough_strategy_recommendation": "暂以模拟跟踪为主。开发期主策略为KDJ_Rev@ShortOnly，OOS Sharpe为2.2306、Calmar为6.5945、8笔交易、胜率0.625；但仅1个fold，HAC p值为0.1851，年化收益为0.0004，且无Holdout。静态候选中PercentStepGrid@ShortOnly Sharpe为2.813、盈亏平衡单边费率为69.04 bps；趋势类MA_Cross_Rev@ShortOnly与BBI@ShortOnly也进入前列，反映方向与行为并不单一。日线dev_be_bps为68.86，不属于低于6 bps的低费率红线。",
+      "avoid_strategies": "避免将单个fold的高Sharpe或少量交易直接视为稳定优势；暂不把单一正向趋势、反向均值回归或单边空头候选作为实盘定论。Buy-and-Hold开发期OOS Sharpe为-0.794、Calmar为-1.161，但这不能单独否定ShortOnly策略。"
+    },
+    "1h": {
+      "data_tier_and_grade": "ShortHistory_Exploratory / U_Short_or_Alert；仅有开发期探索样本，尚缺独立 Holdout 检验",
+      "category_fit_scores": {
+        "trend": 52,
+        "mean_reversion": 50,
+        "breakout": 60,
+        "volume_combo": 15
+      },
+      "recommended_top_categories": [
+        "突破与波动",
+        "趋势跟踪"
+      ],
+      "preferred_reverse_mode": "正反皆可",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "仅建议模拟观察OutsideBar@LS及同类突破候选，不建议直接提拔：开发期静态候选OutsideBar@LS Sharpe为3.851、Calmar为24.32、17笔交易，但盈亏平衡单边费率为105.02 bps；主Walk-Forward策略AROON_Rev@ShortOnly的OOS Sharpe仅0.1299、Calmar为0.1828，7笔交易，HAC p值为0.9506，且无Holdout。小时线dev_be_bps为5.89，低于6 bps，仅适合低手续费/极低滑点账户。",
+      "avoid_strategies": "避免依据OutsideBar等静态候选的开发期高Sharpe直接实盘化；其与主Walk-Forward结果缺少一致性验证，且成本盈亏平衡门槛较高。量价共振类在前20候选中为0个，暂不优先配置。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "1day",
+    "action_summary_for_book": "台账状态为待回测。两个周期均属于ShortHistory_Exploratory，只有1个Walk-Forward fold且holdout_to_2026_10_29为空；建议先对日线KDJ_Rev@ShortOnly、PercentStepGrid@ShortOnly及小时线OutsideBar候选做模拟跟踪与后续独立检验，不提拔为实盘指标。",
+    "risk_warnings": [
+      "两个周期均缺少独立Holdout，开发期表现不能作为样本外稳定性的证据。",
+      "日线主策略仅8笔交易，OOS HAC p值为0.1851；小时线主策略仅7笔交易，OOS Sharpe为0.1299且HAC p值为0.9506，统计证据有限。",
+      "小时线OutsideBar@LS开发期Sharpe为3.851，但主Walk-Forward策略表现弱，存在候选筛选偏差或过拟合风险。",
+      "小时线dev_be_bps为5.89，低于6 bps，仅适合低手续费/极低滑点账户；静态OutsideBar@LS的be_bps为105.02，交易成本承受能力与主策略指标差异明显。",
+      "小时线jump_flag_count为76、tail_kurt_winsor为5.2221，且corr_vol_absret为0.5765，需关注跳跃与波动放大对回测和执行的影响。"
+    ]
+  }
+}

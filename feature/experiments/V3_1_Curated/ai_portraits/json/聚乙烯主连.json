@@ -1,0 +1,70 @@
+{
+  "variety_name": "聚乙烯主连",
+  "main_contract": "KQ.m@DCE.l",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "小时级反持续",
+    "低效率震荡",
+    "影线磨损明显",
+    "量增伴随波动",
+    "静态亮眼滚动失效"
+  ],
+  "one_line_summary": "聚乙烯的小时线均值回归特征比日线更明确，但两周期开发期滚动策略均为D_No_Edge；目前仅宜模拟跟踪小时线VWAP_Revert多头及复核偏空回归候选，不宜依据静态排名直接实盘。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线2626根、小时线16579根，均为Standard_Holdout，has_quality_alert均为false，开发期及Holdout质量标记均为Clean；Valid_OOS_Weak反映收益证据弱，并非数据质量异常。日线均成交量319601.66、均持仓量315111.56，小时线分别为50622.71和326936.66；开发期均成交量分别为297878.69和47978.69，历史平均成交较活跃。日线零成交比例0.0，小时线0.0001，未触发质量红线；但平均成交量不能替代盘口深度与实际滑点检验。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.4311，vr_5为0.9352、vr_20为0.8951，但对应p值0.3001和0.4337，不能确认显著反持续；er_20_mean仅0.2273，runs_z为-0.8786、p值0.3796，更接近低效率震荡而非稳定趋势。小时线hurst_dfa为0.4547，vr_5为0.9341、p值0.0097，vr_20为0.8641、p值0.0198，runs_z为2.6077、p值0.0091，支持收益反持续与方向交替；er_20_mean为0.2428，同样缺乏高效率单边运动。两周期hurst_rs分别为0.5595和0.5351，与DFA方向并不完全一致，不能仅凭单一Hurst认定趋势。策略库类别不等于实际行为：趋势类、突破类的_Rev候选多数标为mr_like；日线KDJ_Rev为mr_like，而ADTM_Rev仍为trend_like，不能将所有反做版本统一解释为回归。",
+    "volatility_and_session": "日线与小时线vol_yz_ann分别为0.2127和0.2131，overnight_var_ratio分别为0.2015和0.2583，跳空风险不可忽略，但并非全部波动的主导来源。小时线存在夜盘，night_cc_var_share为0.1967，night_open_gap_share为0.2755，须区分夜盘收盘到收盘方差份额与夜盘开盘跳空份额。两周期wick_ratio_med分别为0.5522和0.5556，结合较低ER，提示追价突破容易受到影线与反复穿越磨损。两周期arch_lm5_p均为0.0，提示波动聚集；小时线收益偏度-0.9041、缩尾峰度2.3397，还需防范回归持仓遭遇向下尾部冲击。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.9475，小时线为0.127，周期口径不同，不宜据此直接推断日内投机强度显著下降。日线corr_ret_doi为-0.0472、corr_doi_next_ret为-0.007，小时线分别为-0.0369和0.0029，量仓变化对收益方向的线性指示均很弱，不支持将增仓简单视为趋势信号。corr_vol_absret日线为0.3405、小时线为0.4763，成交量与波动幅度的关联强于持仓与方向的关联，量能更适合作为波动或执行过滤条件，而非单独预测涨跌。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge / Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 25,
+        "mean_reversion": 30,
+        "breakout": 24,
+        "volume_combo": 35
+      },
+      "recommended_top_categories": [
+        "volume_combo",
+        "mean_reversion"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "Cash_Observe",
+      "rough_strategy_recommendation": "当前无可推荐直接实盘的日线策略。开发期3折WF选择ATRBandGrid@ShortOnly，OOS Sharpe为-0.0025、Calmar为-0.0013，29笔交易，HAC p值0.996；截至2026-10-29的394根Holdout中，同策略Sharpe为-0.1707、Calmar为-0.0986，仅15笔，开发期及Holdout盈亏平衡单边费率均为0.0 bps，未形成可交易优势。若继续研究，优先复核量价共振类SAR_EMA120_Rev@LS，静态候选Sharpe为0.874、Calmar为0.723、44笔、be_bps为59.52；均值回归类可对照KDJ_Rev@LS，静态Sharpe为0.669、168笔、be_bps为12.01。这些是静态候选证据，并非已获独立Holdout确认，评分仅表示相对研究适配度。",
+      "avoid_strategies": "暂缓ATRBandGrid@ShortOnly及未经验证的日线单手区间网格实盘：滚动开发期近零、Holdout继续为负，不应因胜率分别为0.5517和0.5333而忽略盈亏结构。避免把DKX_Rev、AROON_Rev或反向突破候选解释为正向趋势有效。ATR_Breakout_Rev@LS虽静态Sharpe为0.723、be_bps为272.84，但只有8笔交易，不能据此判定稳健抗摩擦。单边空头不因未跑赢Buy&Hold而被否定；本周期暂缓的依据是策略自身跨样本缺乏正收益优势。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / D_No_Edge / Valid_OOS_Weak",
+      "category_fit_scores": {
+        "trend": 38,
+        "mean_reversion": 53,
+        "breakout": 40,
+        "volume_combo": 47
+      },
+      "recommended_top_categories": [
+        "mean_reversion",
+        "volume_combo"
+      ],
+      "preferred_reverse_mode": "正向",
+      "preferred_direction_mode": "LongOnly",
+      "rough_strategy_recommendation": "仅建议优先模拟跟踪最新折VWAP_Revert@LongOnly，正向指策略原生均值回归逻辑，不代表追涨。该策略在2487根Holdout中Sharpe为0.3228、Calmar为0.2835、38笔交易、胜率0.6053、盈亏平衡单边费率9.7238 bps，具有有限的后续观察价值。但开发期滚动序列OOS Sharpe为-0.4657、日聚合Sharpe为-0.497、Calmar为-0.1597，267笔交易，不能把最新折的正Holdout当作整套流程已被验证，也不能把滚动序列亏损全部归因于该单一策略。第二研究方向为BOLL_RSI@ShortOnly及VWAP_Revert@ShortOnly，静态Sharpe分别为1.172和0.932，Calmar分别为1.109和0.875，be_bps分别为39.5和24.25；偏空结构可以独立成立，但两者均未提供对应独立Holdout结果，尚不能替代当前模拟主线。",
+      "avoid_strategies": "避免直接部署开发期主策略OBV_Rev@LongOnly或照搬静态第一名BOLL_RSI@ShortOnly。主策略与最新折VWAP_Revert@LongOnly不一致，is_consistent_last_eq_mode为false；Holdout众数模式Sharpe仅0.1908、be_bps仅1.8996，不能与最新折9.7238 bps的结果混用。SAR_Rev@ShortOnly静态be_bps为5.63，仅适合低手续费/极低滑点账户；BollingerGrid@LS静态be_bps为6.19，也需严格做摩擦压力测试。趋势类TRIX_Rev、突破类Turtle_Rev的候选实际均为mr_like，不应据其排名推广正向追趋势或追突破。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "1h",
+    "action_summary_for_book": "台账维持“待回测”，暂不提拔为待实盘；P3针对当前实盘推进优先级，并非数据质量避雷。优先模拟跟踪小时线VWAP_Revert@LongOnly，分别记录其与OBV_Rev@LongOnly众数模式的真实费用、滑点及收益表现；BOLL_RSI@ShortOnly、VWAP_Revert@ShortOnly列为独立后续验证候选。既有Holdout已经揭示，不宜反复挑选其最优结果再视作盲测，应以锁定规则后的新增样本检验能否持续。日线ATRBandGrid@ShortOnly退出优先研究队列，反向共振与回归候选仅保留研究观察。小时线是相对更值得跟踪的周期，不代表已达到实盘门槛。",
+    "risk_warnings": [
+      "两周期均为D_No_Edge：日线WF OOS Sharpe为-0.0025、HAC p值0.996，小时线为-0.4657、HAC p值0.361，尚无充分的开发期滚动优势证据。",
+      "日线ATRBandGrid@ShortOnly的Holdout Sharpe为-0.1707，众数模式为-0.3199；开发期与最新策略Holdout的be_bps均为0.0。若仍试验，仅适合低手续费/极低滑点账户，但低成本本身也不能修复未证实的收益优势。",
+      "小时线开发期滚动组合be_bps为0.0，3 bps下净损益为-2887.08；Holdout众数模式be_bps为1.8996，仅适合低手续费/极低滑点账户。最新折9.7238 bps不能外推为整个滚动流程的成本承受力。",
+      "小时线最新折Holdout Sharpe为0.3228，但仅38笔交易，且开发期滚动流程长期表现为负，存在阶段偶然性、策略切换和选择偏差风险，不能据此确认稳定可复制。",
+      "日线SAR_EMA120_Rev@LS静态Sharpe为0.874、小时线BOLL_RSI@ShortOnly为1.172，但均未提供各自独立Holdout成绩；静态筛选与实际WF表现差距明显，直接推广存在过拟合风险。",
+      "日线ATR_Breakout_Rev@LS仅8笔静态交易，较高Sharpe及272.84 bps盈亏平衡费率可能由少数交易主导，不能作为容量或稳健性的充分证据。",
+      "小时线vr_5和vr_20显著低于1支持回归倾向，但overnight_var_ratio为0.2583、night_open_gap_share为0.2755，回归和网格仍可能在跳空及波动聚集中承受尾部损失。",
+      "Holdout买入持有Sharpe日线为0.4813、小时线为0.6528，仅作为同期背景；不能据此否定偏空或低敞口策略，是否推进仍应依据各策略自身跨样本收益、回撤与成本稳定性。"
+    ]
+  }
+}

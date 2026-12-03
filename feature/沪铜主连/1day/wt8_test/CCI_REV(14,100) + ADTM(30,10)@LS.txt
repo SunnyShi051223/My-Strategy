@@ -1,0 +1,33 @@
+// ============================================================
+// 策略：CCI_REV(14,100) + ADTM(30,10)@LS（纯状态型 · 日线多空总冠军）
+// 适用周期：1day（沪铜主连）
+// 回测表现(WT8 1996-2026)：净利 +987,842 | SR 0.57 | Cal 0.36 | DD 17.83% | PF 1.56
+// 前后一致性：96-15 SR 0.57 (+674,718) | 16-26 SR 0.58 (+313,124) | 11-15五年熊市仅 -11.3k
+// 组合定位：最强三剑客核心多空引擎（与 OUTSIDEBAR+MA10_30、H_ST+OBV60 组合 SR 0.87 / Calmar 0.44 / DD 14.58%）
+// ============================================================
+N:=14;
+TH:=100;
+N2:=30;
+M2:=10;
+
+TP:=(HIGH+LOW+CLOSE)/3;
+CCIV:(TP-MA(TP,N))/MAX(0.015*AVEDEV(TP,N),0.000001);
+A_LC:=BARPOS>N && CCIV>TH;
+A_SC:=BARPOS>N && CCIV<-TH;
+ST_CCI:=VALUEWHEN(A_LC||A_SC,IFELSE(A_LC,1,-1));
+
+DTM:=IFELSE(OPEN<=REF(OPEN,1),0,MAX(HIGH-OPEN,OPEN-REF(OPEN,1)));
+DBM:=IFELSE(OPEN>=REF(OPEN,1),0,MAX(OPEN-LOW,REF(OPEN,1)-OPEN));
+STM:=SUM(DTM,N2);
+SBM:=SUM(DBM,N2);
+ADTMV:=IFELSE(STM>SBM,(STM-SBM)/STM,IFELSE(STM=SBM,0,IFELSE(SBM>0,(STM-SBM)/SBM,0)));
+ADTMMAV:=MA(ADTMV,M2);
+
+LC:=BARPOS>N2+M2 && ST_CCI=1 && ADTMV>ADTMMAV;
+SC:=BARPOS>N2+M2 && ST_CCI=-1 && ADTMV<ADTMMAV;
+
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+DIRV=1,BPK;
+DIRV=-1,SPK;
+AUTOFILTER;

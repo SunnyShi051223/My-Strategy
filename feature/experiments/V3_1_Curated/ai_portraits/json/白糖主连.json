@@ -1,0 +1,67 @@
+{
+  "variety_name": "白糖主连",
+  "main_contract": "KQ.m@CZCE.SR",
+  "current_status_category": "待回测",
+  "personality_tags": [
+    "中等流动性、数据质量干净",
+    "均值回归倾向",
+    "日线反向策略开发期占优",
+    "小时线夜盘跳空影响显著",
+    "开发期与Holdout表现分化"
+  ],
+  "one_line_summary": "日线反向均值回归候选相对突出，但开发期优势未在Holdout稳定复现；小时线策略还受极低盈亏平衡费率和Holdout亏损约束，当前宜先模拟跟踪、暂不提拔实盘。",
+  "microstructure_analysis": {
+    "liquidity_and_quality": "日线均成交量327552.21、平均收盘持仓量368383.18；小时线均成交量45159.45、平均收盘持仓量368116.99。两周期零成交占比分别为0.0和0.0005，has_quality_alert均为false，Holdout数据均为Clean，样本质量未见输入所示异常；小时线成交量明显低于日线统计口径，执行仍需结合策略换手和摩擦评估。",
+    "trend_vs_mean_reversion": "日线hurst_dfa为0.499，vr_5为0.9563、vr_20为0.8239，er_20_mean为0.2254，runs_z为0.3809，整体缺少强持续性、较长窗口呈回归倾向。小时线hurst_dfa为0.487，vr_5为0.9688、vr_20为0.9255，er_20_mean为0.255，runs_z为5.8704且runs_p为0.0；VR及效率值偏向弱持续或回归，但Runs检验显示序列结构不随机，不能仅凭均值回归统计量直接推断稳定反转。开发期候选中反向策略较多，需以Holdout结果为约束。",
+    "volatility_and_session": "日线vol_yz_ann为0.139、vol_intraday_ann为0.117、vol_gap_ann为0.0635，overnight_var_ratio为0.2276、wick_ratio_med为0.5676。小时线vol_yz_ann为0.1389、vol_intraday_ann为0.1142、vol_gap_ann为0.0675，overnight_var_ratio为0.2591、night_open_gap_share为0.6779、night_cc_var_share为0.44、wick_ratio_med为0.5833；小时线夜盘开盘跳空贡献占比较高，且存在一定影线波动，持仓跨时段和短周期信号需谨慎。",
+    "oi_and_volume_behavior": "日线spec_ratio_med为0.8015，小时线为0.0945；corr_ret_doi分别为0.0203和0.0284，corr_doi_next_ret分别为0.0129和-0.018，均显示收益与持仓变化及持仓变化对下一期收益的线性相关较弱。corr_vol_absret日线为0.3657、小时线为0.4816，小时线成交量与绝对收益的联系更明显，量能可用于波动确认，但输入未显示其构成稳定方向预测信号。"
+  },
+  "timeframe_profiles": {
+    "1day": {
+      "data_tier_and_grade": "Standard_Holdout / B_Survive_3bps",
+      "category_fit_scores": {
+        "trend": 45,
+        "mean_reversion": 75,
+        "breakout": 62,
+        "volume_combo": 25
+      },
+      "recommended_top_categories": [
+        "均值回归与单手区间网格",
+        "突破与波动"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "开发期四类候选中均值回归类top20有11个，StochRSI@LS的Sharpe为0.872、Calmar为0.777，反向OutsideBar_Rev@LS的Sharpe为0.865、Calmar为0.946；WF主策略Donchian_Filtered_Rev@LongOnly的OOS Sharpe为0.5373，但Holdout同一末端策略Sharpe为-0.4126、年化收益为-4.22%、最大回撤为13.78%，不能据此直接提拔。Holdout mode Sharpe为0.1146、盈亏平衡单边费率为3.7452 bps，低于6 bps，相关模式仅适合低手续费/极低滑点账户；建议先模拟比较反向均值回归和反向突破策略，并重新做独立验证。",
+      "avoid_strategies": "避免将开发期排名直接当作稳定优势，尤其不宜直接实盘采用Donchian_Filtered_Rev@LongOnly：开发期OOS为正但Holdout Sharpe为-0.4126。量价共振类在开发期top20中没有候选；常规正向突破不应仅凭品类名称优先，先验证其跨样本表现。"
+    },
+    "1h": {
+      "data_tier_and_grade": "Standard_Holdout / C_Thin_or_ZeroCost",
+      "category_fit_scores": {
+        "trend": 42,
+        "mean_reversion": 58,
+        "breakout": 38,
+        "volume_combo": 22
+      },
+      "recommended_top_categories": [
+        "均值回归与单手区间网格",
+        "趋势跟踪"
+      ],
+      "preferred_reverse_mode": "反做(_Rev)",
+      "preferred_direction_mode": "LS",
+      "rough_strategy_recommendation": "开发期均值回归类top20有14个，KDJ_Rev@LS为WF主策略，开发期top候选ADTM_Rev@LS的Sharpe为1.342、Calmar为1.267；但该ADTM候选标注behavior_type为trend_like，不能仅按策略名称视为均值回归。1小时开发期盈亏平衡单边费率仅0.94 bps，低于6 bps，且3 bps成本下净PnL为-1496.01，相关开发期结果仅适合低手续费/极低滑点账户。Holdout末端策略Sharpe为-1.1035、年化收益为-12.46%、最大回撤为30.34%，mode Sharpe为-0.1184，故目前不应将开发期高分反向策略作为实盘首选；仅建议低成本模拟并重新验证。",
+      "avoid_strategies": "避免直接采用KDJ_Rev@LS、ADTM_Rev等开发期高排名候选：Holdout末端表现显著转负，存在开发期与Holdout不一致及过拟合风险。所有依赖极低交易摩擦的高换手方案均需谨慎；量价共振类开发期top20无候选。"
+    }
+  },
+  "overall_action_advice": {
+    "priority_tier": "P3暂缓/避雷",
+    "best_timeframe": "1day",
+    "action_summary_for_book": "台账状态为待回测且尚无记录策略。当前不建议提拔实盘；优先对日线反向均值回归及反向突破候选做模拟跟踪和新的滚动/独立验证，重点核查Holdout模式表现与费后收益。小时线仅保留低成本模拟研究，不因开发期高Sharpe直接入选。",
+    "risk_warnings": [
+      "日线开发期WF主策略Donchian_Filtered_Rev@LongOnly的OOS Sharpe为0.5373，但Holdout Sharpe为-0.4126、Calmar为-0.3062，存在明显样本外失效风险。",
+      "日线Holdout mode Sharpe仅为0.1146，盈亏平衡单边费率为3.7452 bps，低于6 bps，仅适合低手续费/极低滑点账户；末端策略Holdout盈亏平衡单边费率为0.0 bps。",
+      "小时线开发期盈亏平衡单边费率为0.94 bps，低于6 bps，仅适合低手续费/极低滑点账户；3 bps成本下开发期净PnL为-1496.01。",
+      "小时线Holdout末端策略Sharpe为-1.1035、年化收益为-12.46%、最大回撤为30.34%，开发期候选高表现未能转化为Holdout优势。",
+      "小时线night_open_gap_share为0.6779、night_cc_var_share为0.44，夜盘开盘跳空和夜盘波动占比不低，跨时段持仓存在跳空与波动风险。"
+    ]
+  }
+}
