@@ -1,30 +1,66 @@
 # 单品种期货策略研究方法流 SOP（总入口与移交提示词）
 
-> **重要说明**：为避免将单个品种经验固化为全市场模板，原 SOP 已拆分为两份文件：
-> 1. **通用研究规范与防泄漏红线（必读）**：[sop/SOP_Core.md](sop/SOP_Core.md)（L1/L2/L3 行为发现先于指标 + 粗尺度高原 + `Type A~F` 诊断迭代）
+> **重要说明**：通用防泄漏方法论、实操清单与单品种实战案例均已按职责模块化拆分：
+> 1. **通用研究规范与防泄漏红线（必读）**：[sop/SOP_Core.md](sop/SOP_Core.md)（L1/L2/L3 行为发现先于指标 + 粗尺度高原 + `Type A~G` 诊断迭代与活跃度红线）
 > 2. **双周期可复用实战清单**：[sop/Single_Variety_SOP_Template.md](sop/Single_Variety_SOP_Template.md)
-> 3. **实战参考案例**：[sop/Case_Study_SHFE_CU.md](sop/Case_Study_SHFE_CU.md)（沪铜）、[sop/Case_Study_DCE_JM.md](sop/Case_Study_DCE_JM.md)（焦煤）
-> 4. **双引擎 Python 工具**：[sop_toolkit.py](sop_toolkit.py)（L3 多尺度行为发现矩阵 / 冲击 / 4象限 / 暴露对照 / WT8 MTM）与 [strategy_diagnostics.py](strategy_diagnostics.py)（逐笔 MFE/MAE / GATE 反事实 / 尾部依赖 / `Type A~F` 诊断）
+> 3. **四大实战参考案例**：[sop/Case_Study_DCE_J.md](sop/Case_Study_DCE_J.md)（焦炭原语解耦、WT8 终审与衰减轻仓分析）、[sop/Case_Study_DCE_JM.md](sop/Case_Study_DCE_JM.md)（焦煤全流程双核/三剑客）、[sop/Case_Study_CZCE_SH.md](sop/Case_Study_CZCE_SH.md)（烧碱 L3 慢动量）、[sop/Case_Study_SHFE_CU.md](sop/Case_Study_SHFE_CU.md)（沪铜 30 年实证）
+> 4. **核心工程模块**：[sop_toolkit.py](sop_toolkit.py)（L3 多尺度行为发现矩阵 / 冲击 / 4象限 / 暴露对照 / WT8 MTM）、[strategy_diagnostics.py](strategy_diagnostics.py)（逐笔 MFE/MAE / GATE 反事实 / 尾部依赖 / `Type A~G` 诊断）与 [strategy/custom_primitives.py](strategy/custom_primitives.py)（入场行为原语与独立退出积木）
 
 ---
 
 ## 一、五阶段流水线速览（严格执行四级信息隔离）
 
 ```text
-Stage 1: Dev-only 统计画像 + 行为响应前置 (sop_toolkit) + 研究预算锁定
+Stage 1: Dev-only 统计画像 + L3 行为原语发现 (sop_toolkit) + 研究预算锁定
    ↓  (严禁触碰 Holdout)
-Stage 2: 双周期 (1day + 1h) 纯状态型 WT8 导出 → 用户 WT8 回测 → 信号明细 CSV 逐日 MTM 诊断
-   ↓  (仅基于 Early+Dev 与关联品种 Dev 迭代，最多 2~3 轮)
+Stage 2: 双周期 (1day + 1h) 纯表达式 WT8 导出 → 用户 WT8 回测 → Type A~G 诊断 & 活跃度门禁
+   ↓  (仅基于 Early+Dev 与关联品种 Dev 迭代，最多 2~3 轮；严禁同期象限错觉式过滤)
 Stage 3: 预算内 A+B 结构共振动因检验 + 同暴露随机对照 → 更新双周期 WT8 .txt 复测
    ↓  (全部规则冻结后，仅对 Holdout 做一次性盲测验收)
 Stage 4: 多空分离 Alpha/Beta 归因 + 唯一一次 Holdout 最终验收 (`reveal_holdout=True`)
    ↓
-Stage 5: WT8 逐日盯市重建 (Daily MTM) + 跨时代相关性与实盘手数装配
+Stage 5: WT8 逐日盯市重建 (Daily MTM) + 整数手数跨品种装配 + 归档收口
 ```
 
 ---
 
-## 二、分阶段标准移交提示词（直接复制使用）
+## 二、零上下文全新 Agent 一键移交完整提示词
+
+> 当你需要把整个研究项目移交给一个全新的、没有历史对话上下文的智能体时，直接复制以下完整提示词并填入末尾目标品种/任务即可：
+
+```markdown
+你正在接手我的期货量化研究项目（工作区：`d:\HuaweiMoveData\Users\32874\Desktop\My Strategy`，Python 环境：`D:\Anaconda3\envs\TqSDK\python.exe`）。
+
+### 第一步：先阅读项目核心规范与最新实战案例（不要跳过）
+请先按顺序读取以下文件，建立完整上下文后再开始任何分析或改码：
+1. 核心研究纪律与五阶段 SOP：`sop/SOP_Core.md`
+2. 单品种标准化执行清单：`sop/Single_Variety_SOP_Template.md`
+3. 行为原语库与多周期实证标杆案例：`sop/Case_Study_DCE_J.md`、`sop/Case_Study_DCE_JM.md`
+4. 核心代码模块职责概览（按需查阅对应函数）：
+   - Stage 1 行为矩阵 & WT8 逐日 MTM 重建 & 暴露控制校验：`sop_toolkit.py`
+   - Type A~G 策略病理诊断与 GATE 反事实引擎：`strategy_diagnostics.py`
+   - 行为原语与独立退出解耦模块：`strategy/custom_primitives.py`
+   - 回测与划分底座：`research_engine.py`
+
+### 第二步：必须严格遵守的 7 条工程与统计红线
+1. **严禁 Holdout 泄漏**：Stage 1~3 的画像、原语筛选、A/B 消融与 WT8 人机迭代期一律严格限定在 `[:dev_end]`，调用 WT8 评估必须传 `reveal_holdout=False`。仅当规则完全冻结后，才允许执行**唯一一次** `reveal_holdout=True` 终审。
+2. **行为发现先于指标，不被策略库限制**：优先依据 Stage 1 `behavior_matrix / behavior_response / regime_shock` 发现交易优势再设计逻辑；合理调用或扩展 `strategy/custom_primitives.py`（入场原语 + 独立退出解耦），禁止拿传统 92 指标全库盲目暴力扫描。
+3. **活跃度硬门槛（严禁一年不开仓策略）**：
+   - `1day` Dev 期须满足 **年均 >= 10 笔且最长连续空仓 <= 120 天**；
+   - `1h` Dev 期须满足 **年均 >= 25 笔且最长连续空仓 <= 45 天**；
+   触发 `Type_G_Sparse_Signals` 的候选直接淘汰。
+4. **防“事前因果门控错觉”**：`diagnose_wt8_csv` 的四象限归因统计的是当根收益与状态的**同期共现**，加任何状态过滤 `B` 前，必须先核查 Stage 1 `regime_shock_*.json` 的事前前瞻证据，并通过 `evaluate_gate_with_exposure_control`（跑赢同暴露随机门控）及姊妹品种交叉检验。
+5. **双周期标配与人机闭环**：对任何品种做策略研发时，须同时产出 **`1day` 与 `1h` 两个周期**的 WT8 麦语言 `.txt` 源码（放于 `feature/<品种>/<周期>/wt8_test/`），交由我跑 WT8 全历史换月回测并回传 `.csv` 后再迭代。
+6. **文华 WT8 麦语言语法规范**：必须使用 `AUTOFILTER;` 纯状态机模式（`DIRV` + `VALUEWHEN` / 向量 `IF` 递推 / `BARSLAST(FRESH)+1` 配合 `HHV/LLV` 并用 `ISNULL` 保护），**严禁在 `AUTOFILTER` 脚本中混用 `VARIABLE:` 与 `IF ... THEN BEGIN ... END` 逐 K 控制块**，严禁使用 `BKPRICE`、`BARSBK`。
+7. **强制试验留痕与回归测试**：所有试验（含失败证伪）均调用 `sop_toolkit.log_research_trial` 记入对应品种的 `research_trials.csv`，被淘汰的 `.txt` 移入 `wt8_test/archived/`；修改任何代码后须跑通 `tests/test_sop_toolkit.py` 与 `tests/test_research_engine.py`。
+
+### 本次任务目标
+请确认已读取上述文档后，按 SOP 开始推进：**【在这里填写目标品种或任务，如：按 SOP 推进 铁矿主连 Stage 1~2 并输出双周期 WT8 测试源码】**。
+```
+
+---
+
+## 三、分阶段拆解提示词（进阶微调按需取用）
 
 ### Stage 1 提示词（Dev 边界画像 + 行为响应 + 首批纯状态 WT8 代码）
 ```text
