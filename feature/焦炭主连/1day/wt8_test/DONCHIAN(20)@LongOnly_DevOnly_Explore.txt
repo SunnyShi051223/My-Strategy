@@ -1,0 +1,24 @@
+// ============================================================
+// 策略：DONCHIAN(20)@LongOnly（焦炭主连 1day · 全历史换月探索对照）
+// L3/事件线索：20期上破行为响应 h10/h20 均值 +230.5/+230.6bps (n=208)，
+//   但该响应没有对应的显著正向多尺度 L3 高原，不能据此认定有 Alpha。
+// Python Dev (3bps 单边): LongOnly SR=-0.034，H1=+0.237 / H2=-0.198，净 PnL=-215。
+// 初步诊断：Type A 无可靠 Alpha、Type C 退出回吐、Type D 状态错配。
+// 定位：仅供 WT8 全上市历史及主力换月对照；Python Dev 已未通过，不作部署建议。
+// 状态语义：仅做多，突破做多；下破将目标仓位置零；DIRV 锁存 + BK/SP。
+// ============================================================
+
+N:=20;
+
+HI:=REF(HHV(HIGH,N),1);
+LO:=REF(LLV(LOW,N),1);
+
+VALID:=BARPOS>N+2 && ISNULL(HI)=0 && ISNULL(LO)=0;
+LC:=VALID && CLOSE>HI;
+SC:=VALID && CLOSE<LO;
+
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,0)),NODRAW;
+
+VALID && DIRV=1,BK;
+VALID && DIRV=0,SP;
+AUTOFILTER;

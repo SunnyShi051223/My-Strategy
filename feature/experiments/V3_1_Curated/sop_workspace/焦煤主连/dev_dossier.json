@@ -1,6 +1,6 @@
 {
   "variety_name": "焦煤主连",
-  "created_at_utc": "2026-12-03T08:28:03.078951+00:00",
+  "created_at_utc": "2026-12-03T14:32:43.508724+00:00",
   "timeframes": {
     "1day": {
       "stat_profile_dev": {
@@ -35,7 +35,58 @@
         "data_tier": "Standard_Holdout"
       },
       "behavior_response_file": "behavior_response_1day.csv",
-      "behavior_events_count": 13
+      "behavior_events_count": 13,
+      "behavior_matrix_file": "behavior_matrix_1day.csv",
+      "regime_shock_file": "regime_shock_1day.json",
+      "multiscale_sig_cells_count": 3,
+      "top_multiscale_discoveries": [
+        {
+          "timeframe": "1day",
+          "primitive": "Deviation_Revert_Long",
+          "lookback_n": 20,
+          "horizon_h": 5,
+          "n_obs": 111,
+          "mean_bps": 155.93,
+          "excess_vs_drift_bps": 125.89,
+          "hit_rate": 0.6577,
+          "nw_t_stat": 2.42,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1day",
+          "primitive": "Deviation_Revert_Long",
+          "lookback_n": 60,
+          "horizon_h": 3,
+          "n_obs": 133,
+          "mean_bps": 94.05,
+          "excess_vs_drift_bps": 74.82,
+          "hit_rate": 0.594,
+          "nw_t_stat": 2.09,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1day",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 20,
+          "horizon_h": 1,
+          "n_obs": 111,
+          "mean_bps": 56.54,
+          "excess_vs_drift_bps": 64.48,
+          "hit_rate": 0.5946,
+          "nw_t_stat": 2.4,
+          "is_sig_2t": true
+        }
+      ],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 1322,
+        "ridge_oos_ic": 0.0302,
+        "ridge_sign_gross_bps": 10.42,
+        "stump_oos_ic": -0.0324,
+        "stump_sign_gross_bps": -12.3,
+        "ceiling_verdict": "Weak_Linear_Tree_Ceiling"
+      }
     },
     "1h": {
       "stat_profile_dev": {
@@ -70,7 +121,82 @@
         "data_tier": "Standard_Holdout"
       },
       "behavior_response_file": "behavior_response_1h.csv",
-      "behavior_events_count": 14
+      "behavior_events_count": 14,
+      "behavior_matrix_file": "behavior_matrix_1h.csv",
+      "regime_shock_file": "regime_shock_1h.json",
+      "multiscale_sig_cells_count": 5,
+      "top_multiscale_discoveries": [
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Long",
+          "lookback_n": 20,
+          "horizon_h": 10,
+          "n_obs": 789,
+          "mean_bps": 39.43,
+          "excess_vs_drift_bps": 30.63,
+          "hit_rate": 0.5653,
+          "nw_t_stat": 2.76,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Long",
+          "lookback_n": 20,
+          "horizon_h": 5,
+          "n_obs": 789,
+          "mean_bps": 29.03,
+          "excess_vs_drift_bps": 24.62,
+          "hit_rate": 0.5589,
+          "nw_t_stat": 3.17,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Long",
+          "lookback_n": 20,
+          "horizon_h": 3,
+          "n_obs": 789,
+          "mean_bps": 18.48,
+          "excess_vs_drift_bps": 15.8,
+          "hit_rate": 0.5501,
+          "nw_t_stat": 3.35,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Breakout",
+          "lookback_n": 10,
+          "horizon_h": 5,
+          "n_obs": 2247,
+          "mean_bps": -11.75,
+          "excess_vs_drift_bps": -12.17,
+          "hit_rate": 0.4526,
+          "nw_t_stat": -2.36,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Long",
+          "lookback_n": 20,
+          "horizon_h": 1,
+          "n_obs": 789,
+          "mean_bps": 7.6,
+          "excess_vs_drift_bps": 6.64,
+          "hit_rate": 0.5399,
+          "nw_t_stat": 2.79,
+          "is_sig_2t": true
+        }
+      ],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 9611,
+        "ridge_oos_ic": -0.0195,
+        "ridge_sign_gross_bps": -0.24,
+        "stump_oos_ic": 0.0032,
+        "stump_sign_gross_bps": 2.94,
+        "ceiling_verdict": "Weak_Linear_Tree_Ceiling"
+      }
     }
   }
 }

@@ -275,9 +275,18 @@ def build_variety_payload(
                     beh_csv = dossier_path.parent / beh_name
                     if beh_csv.exists():
                         beh_records = pd.read_csv(beh_csv).to_dict(orient="records")
+                rs_obj = None
+                rs_name = tf_entry.get("regime_shock_file")
+                if rs_name:
+                    rs_json = dossier_path.parent / rs_name
+                    if rs_json.exists():
+                        rs_obj = json.loads(rs_json.read_text(encoding="utf-8"))
                 sop_tfs[tf] = {
                     "stat_profile_dev": tf_entry.get("stat_profile_dev"),
                     "behavior_response": beh_records,
+                    "top_multiscale_discoveries": tf_entry.get("top_multiscale_discoveries"),
+                    "stat_learning_ceiling": tf_entry.get("stat_learning_ceiling"),
+                    "regime_and_shocks": (rs_obj or {}).get("shock_and_quadrants"),
                 }
             if sop_tfs:
                 payload["sop_stage1_dev_dossier"] = {"timeframes": sop_tfs}
@@ -515,6 +524,16 @@ def render_variety_markdown(p: dict) -> str:
             lines.append(f"- **反证 / 中性边界**：{item}")
         for item in ea.get("key_uncertainty_notes", []):
             lines.append(f"- **不确定性说明**：{item}")
+    hcards = p.get("hypothesis_cards")
+    if isinstance(hcards, list) and hcards:
+        lines.extend(["", "## 五、可证伪市场机制假设卡（L3 行为研究待办）"])
+        for hc in hcards:
+            if not isinstance(hc, dict):
+                continue
+            lines.append(
+                f"- **`{hc.get('hypothesis_id', 'H?')}`**（{hc.get('regime_condition', '')}）：{hc.get('market_behavior_basis', '')} "
+                f"→ 候选：`{hc.get('candidate_expression', '')}` ｜ 证伪条件：{hc.get('falsification_rule', '')}"
+            )
     return "\n".join(lines) + "\n"
 
 

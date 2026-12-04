@@ -1,0 +1,30 @@
+// ============================================================
+// 策略：TSMOM(10) + CHANDELIER(14,3.0)@LongOnly（无循环纯表达式修复版 · 焦炭 1day）
+// 修复说明：去掉此前报编译错的 VARIABLE 与 IF...THEN BEGIN，改用 BARSLAST(FRESH_L)+1 配合 HHV
+//           纯表达式动态追踪持仓最高价 PEAK_H，并用 ISNULL 保护周期 >=1，100% 兼容文华 AUTOFILTER
+// 活跃度与 Python 验证 (3bps 单边成本):
+//   年均约 14.7 笔，最长空仓仅 67 天（彻底消除半年/一年不开仓问题）
+//   焦炭 Dev: SR=+0.346 (DD 0.25%) | Holdout: SR=+0.350, Cal=+0.433, DD=0.07%
+// ============================================================
+N:=10;
+ATRN:=14;
+MULT:=3.0;
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+ATRV:MA(TRV,ATRN);
+
+ENT_RAW:=CLOSE>REF(CLOSE,N);
+FRESH_L:=BARPOS>N+ATRN+2 && ISNULL(ATRV)=0 && ENT_RAW && REF(ENT_RAW,1)=0;
+
+B_LAST:=BARSLAST(FRESH_L);
+DYN_N:=IFELSE(ISNULL(B_LAST),1,B_LAST+1);
+PEAK_H:HHV(HIGH,DYN_N);
+CHAND_STOP:PEAK_H-MULT*ATRV;
+
+EXIT_L:=BARPOS>N+ATRN+2 && ISNULL(ATRV)=0 && FRESH_L=0 && (ENT_RAW=0 || CLOSE<CHAND_STOP);
+
+DIRV:VALUEWHEN(FRESH_L||EXIT_L,IFELSE(FRESH_L,1,0)),NODRAW;
+
+BARPOS>N+ATRN+2 && ISNULL(ATRV)=0 && DIRV=1,BK;
+BARPOS>N+ATRN+2 && ISNULL(ATRV)=0 && DIRV=0,SP;
+AUTOFILTER;

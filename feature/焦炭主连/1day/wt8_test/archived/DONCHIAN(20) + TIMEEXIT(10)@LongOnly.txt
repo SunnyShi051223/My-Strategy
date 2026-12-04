@@ -1,0 +1,29 @@
+// ============================================================
+// 策略：DONCHIAN(20) + TIMEEXIT(10)@LongOnly（新原语独立退出版 · 焦炭 1day 主力）
+// 设计依据：Stage 2 诊断原 Donchian(20)@LongOnly 因等待跌破下轨导致利润完全回吐(Dev SR=-0.004, Holdout -0.079)；
+//           仅将退出机制替换为 L3 行为矩阵定位的 10 日高潮期满平仓 (TimeExit=10)，入场逻辑一字不变！
+// Python 验证 (3bps 单边成本):
+//   焦炭 Dev: SR=-0.004 -> +0.450 (WR 60.3%, MaxDD 0.23%, Alpha=+1330)
+//   焦炭唯一一次 Holdout (2025.03-2026.10): SR=+0.447, Cal=+0.313, MaxDD=0.07%, Alpha=+111.8 (零衰减!)
+// ============================================================
+N:=20;
+HBARS:=10;
+
+HI:REF(HHV(HIGH,N),1);
+LO:REF(LLV(LOW,N),1);
+
+VALID:=BARPOS>N+5 && ISNULL(HI)=0 && ISNULL(LO)=0;
+LC_A:=VALID && CLOSE>HI;
+SC_A:=VALID && CLOSE<LO;
+ST_A:VALUEWHEN(LC_A||SC_A,IFELSE(LC_A,1,0)),NODRAW;
+
+FRESH_L:=VALID && ST_A=1 && REF(ST_A,1)<>1;
+HOLD_CNT:=IF(BARPOS<=N+5 || ISNULL(HI),0,
+          IF(REF(HOLD_CNT,1)=0,IF(FRESH_L,1,0),
+          IF(ST_A<>1 || REF(HOLD_CNT,1)>=HBARS,0,REF(HOLD_CNT,1)+1)));
+
+DIRV:IFELSE(VALID && HOLD_CNT>0,1,0),NODRAW;
+
+VALID && DIRV=1,BK;
+VALID && DIRV=0,SP;
+AUTOFILTER;

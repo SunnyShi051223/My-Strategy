@@ -1,9 +1,10 @@
 # 单品种期货策略研究方法流 SOP（总入口与移交提示词）
 
 > **重要说明**：为避免将单个品种经验固化为全市场模板，原 SOP 已拆分为两份文件：
-> 1. **通用研究规范与防泄漏红线（必读）**：[sop/SOP_Core.md](sop/SOP_Core.md)
-> 2. **沪铜实战标杆案例（仅供参考，勿盲目照搬）**：[sop/Case_Study_SHFE_CU.md](sop/Case_Study_SHFE_CU.md)
-> 3. **Python 辅助检验工具箱**：[sop_toolkit.py](sop_toolkit.py)（提供 Dev-only 行为响应提取、同暴露随机门控对照、Alpha/Beta 分解、WT8 逐日盯市重建与 `research_trials.csv` 台账）
+> 1. **通用研究规范与防泄漏红线（必读）**：[sop/SOP_Core.md](sop/SOP_Core.md)（L1/L2/L3 行为发现先于指标 + 粗尺度高原 + `Type A~F` 诊断迭代）
+> 2. **双周期可复用实战清单**：[sop/Single_Variety_SOP_Template.md](sop/Single_Variety_SOP_Template.md)
+> 3. **实战参考案例**：[sop/Case_Study_SHFE_CU.md](sop/Case_Study_SHFE_CU.md)（沪铜）、[sop/Case_Study_DCE_JM.md](sop/Case_Study_DCE_JM.md)（焦煤）
+> 4. **双引擎 Python 工具**：[sop_toolkit.py](sop_toolkit.py)（L3 多尺度行为发现矩阵 / 冲击 / 4象限 / 暴露对照 / WT8 MTM）与 [strategy_diagnostics.py](strategy_diagnostics.py)（逐笔 MFE/MAE / GATE 反事实 / 尾部依赖 / `Type A~F` 诊断）
 
 ---
 

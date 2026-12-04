@@ -1,0 +1,22 @@
+// ============================================================
+// 策略：MA_CROSS(20,60)@LS（纯状态机 · 烧碱 1h 主力）
+// L3 行为依据：烧碱 1h 行为发现矩阵在 n=40~60 (h=20) 显现连续正动量高原 (+29.5bps, t=2.15)
+// Python 验证 (3bps 单边成本):
+//   烧碱 Dev: SR=0.598 (73笔) | 唯一一次 Holdout (2026.05-10): SR=+0.924, Cal=+1.009, DD=0.09%
+//   姊妹纯碱 Dev: SR=0.774 | Holdout: SR=+0.464 (跨品种同步验证通过)
+// ============================================================
+N1:=20;
+N2:=60;
+
+MA1:MA(CLOSE,N1);
+MA2:MA(CLOSE,N2);
+
+VALID:=BARPOS>N2+5 && ISNULL(MA2)=0;
+LC:=VALID && MA1>MA2;
+SC:=VALID && MA1<MA2;
+
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

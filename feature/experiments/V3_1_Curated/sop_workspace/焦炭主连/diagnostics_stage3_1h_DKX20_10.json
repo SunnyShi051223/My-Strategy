@@ -1,0 +1,1415 @@
+{
+  "B_LowVol_HighER|state_gate": {
+    "gate": {
+      "gate_mode": "state_gate",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": 0.3051255021502029,
+        "calmar": 0.11417063545842125,
+        "total_pnl": 1622.65475,
+        "max_dd_pct": 0.003233273899999998,
+        "active_ratio": 0.5641108664680741,
+        "n_trades": 369
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": 0.1133,
+        "exposure_matched_hold_pnl": 75.94,
+        "exposure_matched_hold_sharpe": 0.0865,
+        "timing_alpha_pnl_vs_exp_hold": 1546.71
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 0.564,
+        "rand_mean_sharpe": 0.4725,
+        "rand_mean_pnl": 2781.36,
+        "rand_mean_max_dd_pct": 0.00265,
+        "ab_beats_rand_prob": 0.25
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 0,
+        "pnl_during_a_flip_delay": 0.0
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": 0.3051,
+        "calmar": 0.1142,
+        "total_pnl": 1622.65,
+        "max_dd_pct": 0.32,
+        "n_trades": 369,
+        "win_rate": 0.3957
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 369,
+        "median_mfe_bps": 191.9,
+        "median_mae_bps": 165.1,
+        "median_capture_ratio": -0.2206,
+        "entry_favorable_rate": 0.8184,
+        "win_avg_hold_bars": 40.4,
+        "loss_avg_hold_bars": 12.6
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 1401.01,
+        "top3_share_of_total_pnl": 0.8634,
+        "ex_top3_net_pnl": 221.64
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 6152.97,
+          "sharpe": 4.28
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -7243.57,
+          "sharpe": -5.589
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 12984.77,
+          "sharpe": 9.487
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -10271.52,
+          "sharpe": -9.344
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 207,
+        "long_pnl": 755.56,
+        "short_trades": 162,
+        "short_pnl": 867.09,
+        "overnight_gross_pnl": -729.5,
+        "intraday_gross_pnl": 2836.0
+      },
+      "cost_drag": {
+        "gross_pnl": 2106.5,
+        "cost_total": 483.85,
+        "cost_drag_ratio": 0.2297
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 35,
+        "passed_delayed": 334,
+        "blocked_filtered": 281,
+        "missed_winners": 50,
+        "avoided_losers": 231,
+        "missed_gain_pnl": 4836.23,
+        "avoided_loss_pnl": -11964.82,
+        "net_filter_value": -3301.21
+      },
+      "failure_tags": [
+        "Type_D_Regime_Mismatch",
+        "Type_F_Tail_Dependence"
+      ],
+      "diagnosis_summary": "高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 86.3% 总盈利，高度依赖少数极端行情"
+    }
+  },
+  "B_LowVol_HighER|event_gate": {
+    "gate": {
+      "gate_mode": "event_gate",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": 0.14962891292389532,
+        "calmar": 0.059333686327353245,
+        "total_pnl": 229.93505000000005,
+        "max_dd_pct": 0.0008816061999999999,
+        "active_ratio": 0.0633985235073177,
+        "n_trades": 35
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": 0.0378,
+        "exposure_matched_hold_pnl": 25.31,
+        "exposure_matched_hold_sharpe": 0.0865,
+        "timing_alpha_pnl_vs_exp_hold": 204.62
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 0.063,
+        "rand_mean_sharpe": 0.1027,
+        "rand_mean_pnl": 262.39,
+        "rand_mean_max_dd_pct": 0.00118,
+        "ab_beats_rand_prob": 0.525
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 0,
+        "pnl_during_a_flip_delay": 0.0
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": 0.1496,
+        "calmar": 0.0593,
+        "total_pnl": 229.94,
+        "max_dd_pct": 0.09,
+        "n_trades": 35,
+        "win_rate": 0.4571
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 35,
+        "median_mfe_bps": 335.7,
+        "median_mae_bps": 138.3,
+        "median_capture_ratio": -0.0255,
+        "entry_favorable_rate": 0.8857,
+        "win_avg_hold_bars": 43.1,
+        "loss_avg_hold_bars": 15.2
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 388.98,
+        "top3_share_of_total_pnl": 1.6917,
+        "ex_top3_net_pnl": -159.04
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 533.64,
+          "sharpe": 2.118
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -850.98,
+          "sharpe": -2.205
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 1451.45,
+          "sharpe": 2.853
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -904.18,
+          "sharpe": -2.51
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 26,
+        "long_pnl": 295.89,
+        "short_trades": 9,
+        "short_pnl": -65.96,
+        "overnight_gross_pnl": 341.0,
+        "intraday_gross_pnl": -67.5
+      },
+      "cost_drag": {
+        "gross_pnl": 273.5,
+        "cost_total": 43.56,
+        "cost_drag_ratio": 0.1593
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 35,
+        "passed_delayed": 0,
+        "blocked_filtered": 615,
+        "missed_winners": 242,
+        "avoided_losers": 373,
+        "missed_gain_pnl": 22398.12,
+        "avoided_loss_pnl": -17704.2,
+        "net_filter_value": -4693.93
+      },
+      "failure_tags": [
+        "Type_C_Exit_Giveback",
+        "Type_B_Counterfactual_Miss",
+        "Type_D_Regime_Mismatch",
+        "Type_F_Tail_Dependence"
+      ],
+      "diagnosis_summary": "盘中 MFE 中位数达 336bps 但利润捕获率仅 -2.5%，主因退出回吐；过滤器错过盈利 (22398) 大于避免亏损 (17704)；高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 169.2% 总盈利，高度依赖少数极端行情"
+    }
+  },
+  "B_LowVol_HighER|hard_and": {
+    "gate": {
+      "gate_mode": "hard_and",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": 0.017310263303892435,
+        "calmar": 0.005412313810752597,
+        "total_pnl": 59.30115000000029,
+        "max_dd_pct": 0.0024925905000000004,
+        "active_ratio": 0.267581919440487,
+        "n_trades": 846
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": 0.0809,
+        "exposure_matched_hold_pnl": 54.28,
+        "exposure_matched_hold_sharpe": 0.0865,
+        "timing_alpha_pnl_vs_exp_hold": 5.03
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 0.268,
+        "rand_mean_sharpe": 0.3287,
+        "rand_mean_pnl": 1357.96,
+        "rand_mean_max_dd_pct": 0.00207,
+        "ab_beats_rand_prob": 0.075
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 0,
+        "pnl_during_a_flip_delay": 0.0
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": 0.0173,
+        "calmar": 0.0054,
+        "total_pnl": 59.3,
+        "max_dd_pct": 0.25,
+        "n_trades": 846,
+        "win_rate": 0.3924
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 846,
+        "median_mfe_bps": 67.3,
+        "median_mae_bps": 68.1,
+        "median_capture_ratio": -0.0688,
+        "entry_favorable_rate": 0.5733,
+        "win_avg_hold_bars": 7.7,
+        "loss_avg_hold_bars": 3.1
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 835.45,
+        "top3_share_of_total_pnl": 14.0883,
+        "ex_top3_net_pnl": -776.15
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 1086.32,
+          "sharpe": 1.262
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -2085.55,
+          "sharpe": -4.451
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 8375.07,
+          "sharpe": 6.902
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -7316.54,
+          "sharpe": -10.704
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 498,
+        "long_pnl": 284.33,
+        "short_trades": 348,
+        "short_pnl": -225.03,
+        "overnight_gross_pnl": 14.5,
+        "intraday_gross_pnl": 1148.0
+      },
+      "cost_drag": {
+        "gross_pnl": 1162.5,
+        "cost_total": 1103.2,
+        "cost_drag_ratio": 0.949
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 35,
+        "passed_delayed": 334,
+        "blocked_filtered": 281,
+        "missed_winners": 50,
+        "avoided_losers": 231,
+        "missed_gain_pnl": 4836.23,
+        "avoided_loss_pnl": -11964.82,
+        "net_filter_value": -4864.56
+      },
+      "failure_tags": [
+        "Type_A_No_Alpha",
+        "Type_E_Cost_Drag",
+        "Type_D_Regime_Mismatch",
+        "Type_F_Tail_Dependence"
+      ],
+      "diagnosis_summary": "扣费前毛收益未建立正期望优势，优先淘汰或重设信号机制；交易成本吞噬 94.9% 毛收益，须降换手或放宽尺度；高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 1408.8% 总盈利，高度依赖少数极端行情"
+    }
+  },
+  "B_LowVol_HighER|dual_latch": {
+    "gate": {
+      "gate_mode": "dual_latch",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": 0.11955873080664478,
+        "calmar": 0.03618418571166005,
+        "total_pnl": 926.5893500000003,
+        "max_dd_pct": 0.005825581599999999,
+        "active_ratio": 1.0,
+        "n_trades": 273
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": 0.2672,
+        "exposure_matched_hold_pnl": 179.15,
+        "exposure_matched_hold_sharpe": 0.0865,
+        "timing_alpha_pnl_vs_exp_hold": 747.44
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 1.0,
+        "rand_mean_sharpe": 0.6352,
+        "rand_mean_pnl": 4923.86,
+        "rand_mean_max_dd_pct": 0.00262,
+        "ab_beats_rand_prob": 0.0
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 4664,
+        "pnl_during_a_flip_delay": -2433.81
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": 0.1196,
+        "calmar": 0.0362,
+        "total_pnl": 926.59,
+        "max_dd_pct": 0.58,
+        "n_trades": 273,
+        "win_rate": 0.4029
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 273,
+        "median_mfe_bps": 289.6,
+        "median_mae_bps": 212.3,
+        "median_capture_ratio": -0.3406,
+        "entry_favorable_rate": 0.8425,
+        "win_avg_hold_bars": 92.7,
+        "loss_avg_hold_bars": 32.2
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 1866.47,
+        "top3_share_of_total_pnl": 2.0143,
+        "ex_top3_net_pnl": -939.88
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 2688.22,
+          "sharpe": 1.191
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -4680.89,
+          "sharpe": -2.032
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 12189.21,
+          "sharpe": 7.968
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -9269.95,
+          "sharpe": -6.757
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 137,
+        "long_pnl": 798.13,
+        "short_trades": 136,
+        "short_pnl": 128.46,
+        "overnight_gross_pnl": -212.5,
+        "intraday_gross_pnl": 1494.0
+      },
+      "cost_drag": {
+        "gross_pnl": 1281.5,
+        "cost_total": 354.91,
+        "cost_drag_ratio": 0.2769
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 211,
+        "passed_delayed": 250,
+        "blocked_filtered": 189,
+        "missed_winners": 35,
+        "avoided_losers": 154,
+        "missed_gain_pnl": 3255.3,
+        "avoided_loss_pnl": -7966.11,
+        "net_filter_value": -3997.27
+      },
+      "failure_tags": [
+        "Type_D_Regime_Mismatch",
+        "Type_F_Tail_Dependence"
+      ],
+      "diagnosis_summary": "高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 201.4% 总盈利，高度依赖少数极端行情"
+    }
+  },
+  "B_HighVol_HighER|state_gate": {
+    "gate": {
+      "gate_mode": "state_gate",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": 0.12138628890791843,
+        "calmar": 0.0672917142645228,
+        "total_pnl": 696.0368000000003,
+        "max_dd_pct": 0.0023531055,
+        "active_ratio": 0.5027198549410699,
+        "n_trades": 318
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": -0.0436,
+        "exposure_matched_hold_pnl": -29.22,
+        "exposure_matched_hold_sharpe": -0.0865,
+        "timing_alpha_pnl_vs_exp_hold": 725.26
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 0.503,
+        "rand_mean_sharpe": 0.4582,
+        "rand_mean_pnl": 2550.11,
+        "rand_mean_max_dd_pct": 0.00253,
+        "ab_beats_rand_prob": 0.0
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 0,
+        "pnl_during_a_flip_delay": 0.0
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": 0.1214,
+        "calmar": 0.0673,
+        "total_pnl": 696.04,
+        "max_dd_pct": 0.24,
+        "n_trades": 318,
+        "win_rate": 0.4151
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 318,
+        "median_mfe_bps": 244.7,
+        "median_mae_bps": 196.8,
+        "median_capture_ratio": -0.2275,
+        "entry_favorable_rate": 0.827,
+        "win_avg_hold_bars": 38.0,
+        "loss_avg_hold_bars": 14.8
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 1657.03,
+        "top3_share_of_total_pnl": 2.3807,
+        "ex_top3_net_pnl": -960.99
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 13380.18,
+          "sharpe": 7.047
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -12607.9,
+          "sharpe": -7.386
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 4025.15,
+          "sharpe": 4.581
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -4101.39,
+          "sharpe": -5.988
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 145,
+        "long_pnl": 975.91,
+        "short_trades": 173,
+        "short_pnl": -279.87,
+        "overnight_gross_pnl": -462.0,
+        "intraday_gross_pnl": 1577.0
+      },
+      "cost_drag": {
+        "gross_pnl": 1115.0,
+        "cost_total": 418.96,
+        "cost_drag_ratio": 0.3758
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 28,
+        "passed_delayed": 290,
+        "blocked_filtered": 332,
+        "missed_winners": 72,
+        "avoided_losers": 260,
+        "missed_gain_pnl": 4237.11,
+        "avoided_loss_pnl": -12793.55,
+        "net_filter_value": -4227.82
+      },
+      "failure_tags": [
+        "Type_D_Regime_Mismatch",
+        "Type_F_Tail_Dependence"
+      ],
+      "diagnosis_summary": "高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 238.1% 总盈利，高度依赖少数极端行情"
+    }
+  },
+  "B_HighVol_HighER|event_gate": {
+    "gate": {
+      "gate_mode": "event_gate",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": -0.19963443550544813,
+        "calmar": -0.08189678537052918,
+        "total_pnl": -269.54795,
+        "max_dd_pct": 0.0007487554,
+        "active_ratio": 0.044424297370806894,
+        "n_trades": 27
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": -0.0153,
+        "exposure_matched_hold_pnl": -10.25,
+        "exposure_matched_hold_sharpe": -0.0865,
+        "timing_alpha_pnl_vs_exp_hold": -259.3
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 0.044,
+        "rand_mean_sharpe": 0.091,
+        "rand_mean_pnl": 201.97,
+        "rand_mean_max_dd_pct": 0.00099,
+        "ab_beats_rand_prob": 0.175
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 0,
+        "pnl_during_a_flip_delay": 0.0
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": -0.1996,
+        "calmar": -0.0819,
+        "total_pnl": -269.55,
+        "max_dd_pct": 0.07,
+        "n_trades": 27,
+        "win_rate": 0.4815
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 27,
+        "median_mfe_bps": 273.6,
+        "median_mae_bps": 142.7,
+        "median_capture_ratio": -0.0739,
+        "entry_favorable_rate": 0.8889,
+        "win_avg_hold_bars": 36.5,
+        "loss_avg_hold_bars": 15.1
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 356.08,
+        "top3_share_of_total_pnl": null,
+        "ex_top3_net_pnl": -625.63
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 817.04,
+          "sharpe": 1.9
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -1046.53,
+          "sharpe": -2.52
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 360.93,
+          "sharpe": 1.631
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -400.99,
+          "sharpe": -2.092
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 9,
+        "long_pnl": -90.2,
+        "short_trades": 18,
+        "short_pnl": -179.34,
+        "overnight_gross_pnl": 51.5,
+        "intraday_gross_pnl": -286.0
+      },
+      "cost_drag": {
+        "gross_pnl": -234.5,
+        "cost_total": 35.05,
+        "cost_drag_ratio": 1.0
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 27,
+        "passed_delayed": 0,
+        "blocked_filtered": 623,
+        "missed_winners": 245,
+        "avoided_losers": 378,
+        "missed_gain_pnl": 22983.4,
+        "avoided_loss_pnl": -17790.0,
+        "net_filter_value": -5193.41
+      },
+      "failure_tags": [
+        "Type_A_No_Alpha",
+        "Type_C_Exit_Giveback",
+        "Type_B_Counterfactual_Miss",
+        "Type_D_Regime_Mismatch"
+      ],
+      "diagnosis_summary": "扣费前毛收益未建立正期望优势，优先淘汰或重设信号机制；盘中 MFE 中位数达 274bps 但利润捕获率仅 -7.4%，主因退出回吐；过滤器错过盈利 (22983) 大于避免亏损 (17790)；高效率趋势象限盈利，但低效率震荡象限大幅反手回吐"
+    }
+  },
+  "B_HighVol_HighER|hard_and": {
+    "gate": {
+      "gate_mode": "hard_and",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": -0.06372297059454367,
+        "calmar": -0.025160872780394736,
+        "total_pnl": -261.50125,
+        "max_dd_pct": 0.0023643885999999987,
+        "active_ratio": 0.2304105685791996,
+        "n_trades": 703
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": -0.0416,
+        "exposure_matched_hold_pnl": -27.88,
+        "exposure_matched_hold_sharpe": -0.0865,
+        "timing_alpha_pnl_vs_exp_hold": -233.63
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 0.23,
+        "rand_mean_sharpe": 0.292,
+        "rand_mean_pnl": 1132.55,
+        "rand_mean_max_dd_pct": 0.00201,
+        "ab_beats_rand_prob": 0.075
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 0,
+        "pnl_during_a_flip_delay": 0.0
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": -0.0637,
+        "calmar": -0.0252,
+        "total_pnl": -261.5,
+        "max_dd_pct": 0.24,
+        "n_trades": 703,
+        "win_rate": 0.394
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 703,
+        "median_mfe_bps": 64.1,
+        "median_mae_bps": 70.8,
+        "median_capture_ratio": -0.0611,
+        "entry_favorable_rate": 0.5775,
+        "win_avg_hold_bars": 7.6,
+        "loss_avg_hold_bars": 3.4
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 1248.1,
+        "top3_share_of_total_pnl": null,
+        "ex_top3_net_pnl": -1509.6
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 8508.2,
+          "sharpe": 5.089
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -8519.08,
+          "sharpe": -8.515
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 51.5,
+          "sharpe": 0.178
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -302.12,
+          "sharpe": -2.377
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 331,
+        "long_pnl": 4.25,
+        "short_trades": 372,
+        "short_pnl": -265.75,
+        "overnight_gross_pnl": 149.0,
+        "intraday_gross_pnl": 514.5
+      },
+      "cost_drag": {
+        "gross_pnl": 663.5,
+        "cost_total": 925.0,
+        "cost_drag_ratio": 1.3941
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 28,
+        "passed_delayed": 290,
+        "blocked_filtered": 332,
+        "missed_winners": 72,
+        "avoided_losers": 260,
+        "missed_gain_pnl": 4237.11,
+        "avoided_loss_pnl": -12793.55,
+        "net_filter_value": -5185.36
+      },
+      "failure_tags": [
+        "Type_E_Cost_Drag",
+        "Type_D_Regime_Mismatch"
+      ],
+      "diagnosis_summary": "交易成本吞噬 139.4% 毛收益，须降换手或放宽尺度；高效率趋势象限盈利，但低效率震荡象限大幅反手回吐"
+    }
+  },
+  "B_HighVol_HighER|dual_latch": {
+    "gate": {
+      "gate_mode": "dual_latch",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": 0.13631253036523436,
+        "calmar": 0.05623342945586123,
+        "total_pnl": 1055.1549500000003,
+        "max_dd_pct": 0.0042686688,
+        "active_ratio": 1.0,
+        "n_trades": 218
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": -0.1675,
+        "exposure_matched_hold_pnl": -112.29,
+        "exposure_matched_hold_sharpe": -0.0865,
+        "timing_alpha_pnl_vs_exp_hold": 1167.44
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 1.0,
+        "rand_mean_sharpe": 0.6352,
+        "rand_mean_pnl": 4923.86,
+        "rand_mean_max_dd_pct": 0.00262,
+        "ab_beats_rand_prob": 0.0
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 5030,
+        "pnl_during_a_flip_delay": -2309.5
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": 0.1363,
+        "calmar": 0.0562,
+        "total_pnl": 1055.15,
+        "max_dd_pct": 0.43,
+        "n_trades": 218,
+        "win_rate": 0.4128
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 218,
+        "median_mfe_bps": 406.3,
+        "median_mae_bps": 295.1,
+        "median_capture_ratio": -0.4139,
+        "entry_favorable_rate": 0.8853,
+        "win_avg_hold_bars": 104.3,
+        "loss_avg_hold_bars": 47.3
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 2593.47,
+        "top3_share_of_total_pnl": 2.4579,
+        "ex_top3_net_pnl": -1538.31
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 11709.39,
+          "sharpe": 5.223
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -8867.07,
+          "sharpe": -3.873
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 25.72,
+          "sharpe": 0.017
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -1812.88,
+          "sharpe": -1.305
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 109,
+        "long_pnl": 862.73,
+        "short_trades": 109,
+        "short_pnl": 192.43,
+        "overnight_gross_pnl": 48.5,
+        "intraday_gross_pnl": 1293.0
+      },
+      "cost_drag": {
+        "gross_pnl": 1341.5,
+        "cost_total": 286.35,
+        "cost_drag_ratio": 0.2135
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 236,
+        "passed_delayed": 198,
+        "blocked_filtered": 216,
+        "missed_winners": 46,
+        "avoided_losers": 170,
+        "missed_gain_pnl": 2979.55,
+        "avoided_loss_pnl": -8923.54,
+        "net_filter_value": -3868.71
+      },
+      "failure_tags": [
+        "Type_D_Regime_Mismatch",
+        "Type_F_Tail_Dependence"
+      ],
+      "diagnosis_summary": "高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 245.8% 总盈利，高度依赖少数极端行情"
+    }
+  },
+  "B_AnyHighER|state_gate": {
+    "gate": {
+      "gate_mode": "state_gate",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": 0.32078736235981925,
+        "calmar": 0.1633168148953799,
+        "total_pnl": 2137.64895,
+        "max_dd_pct": 0.002977667999999997,
+        "active_ratio": 0.775482450459785,
+        "n_trades": 486
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": 0.0561,
+        "exposure_matched_hold_pnl": 37.65,
+        "exposure_matched_hold_sharpe": 0.0865,
+        "timing_alpha_pnl_vs_exp_hold": 2100.0
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 0.775,
+        "rand_mean_sharpe": 0.5527,
+        "rand_mean_pnl": 3790.4,
+        "rand_mean_max_dd_pct": 0.00263,
+        "ab_beats_rand_prob": 0.025
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 0,
+        "pnl_during_a_flip_delay": 0.0
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": 0.3208,
+        "calmar": 0.1633,
+        "total_pnl": 2137.65,
+        "max_dd_pct": 0.3,
+        "n_trades": 486,
+        "win_rate": 0.4177
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 486,
+        "median_mfe_bps": 225.8,
+        "median_mae_bps": 175.3,
+        "median_capture_ratio": -0.2086,
+        "entry_favorable_rate": 0.821,
+        "win_avg_hold_bars": 39.8,
+        "loss_avg_hold_bars": 13.7
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 1654.03,
+        "top3_share_of_total_pnl": 0.7738,
+        "ex_top3_net_pnl": 483.62
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 14082.83,
+          "sharpe": 6.989
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -14325.37,
+          "sharpe": -8.008
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 13083.44,
+          "sharpe": 9.299
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -10703.25,
+          "sharpe": -9.491
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 248,
+        "long_pnl": 2227.75,
+        "short_trades": 238,
+        "short_pnl": -90.1,
+        "overnight_gross_pnl": -629.5,
+        "intraday_gross_pnl": 3409.0
+      },
+      "cost_drag": {
+        "gross_pnl": 2779.5,
+        "cost_total": 641.85,
+        "cost_drag_ratio": 0.2309
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 63,
+        "passed_delayed": 423,
+        "blocked_filtered": 164,
+        "missed_winners": 4,
+        "avoided_losers": 160,
+        "missed_gain_pnl": 64.95,
+        "avoided_loss_pnl": -8441.29,
+        "net_filter_value": -2786.21
+      },
+      "failure_tags": [
+        "Type_D_Regime_Mismatch",
+        "Type_F_Tail_Dependence"
+      ],
+      "diagnosis_summary": "高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 77.4% 总盈利，高度依赖少数极端行情"
+    }
+  },
+  "B_AnyHighER|event_gate": {
+    "gate": {
+      "gate_mode": "event_gate",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": -0.01936184807576617,
+        "calmar": -0.007102701006440859,
+        "total_pnl": -39.612900000000025,
+        "max_dd_pct": 0.0012687729000000001,
+        "active_ratio": 0.1078228208781246,
+        "n_trades": 62
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": 0.0225,
+        "exposure_matched_hold_pnl": 15.07,
+        "exposure_matched_hold_sharpe": 0.0865,
+        "timing_alpha_pnl_vs_exp_hold": -54.68
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 0.108,
+        "rand_mean_sharpe": 0.1731,
+        "rand_mean_pnl": 514.01,
+        "rand_mean_max_dd_pct": 0.00147,
+        "ab_beats_rand_prob": 0.275
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 0,
+        "pnl_during_a_flip_delay": 0.0
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": -0.0194,
+        "calmar": -0.0071,
+        "total_pnl": -39.61,
+        "max_dd_pct": 0.13,
+        "n_trades": 62,
+        "win_rate": 0.4677
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 62,
+        "median_mfe_bps": 307.7,
+        "median_mae_bps": 140.4,
+        "median_capture_ratio": -0.0739,
+        "entry_favorable_rate": 0.8871,
+        "win_avg_hold_bars": 40.1,
+        "loss_avg_hold_bars": 15.2
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 457.14,
+        "top3_share_of_total_pnl": null,
+        "ex_top3_net_pnl": -496.75
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 1350.68,
+          "sharpe": 2.713
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -1897.5,
+          "sharpe": -3.352
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 1812.37,
+          "sharpe": 3.269
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -1305.16,
+          "sharpe": -3.202
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 35,
+        "long_pnl": 205.69,
+        "short_trades": 27,
+        "short_pnl": -245.3,
+        "overnight_gross_pnl": 392.5,
+        "intraday_gross_pnl": -353.5
+      },
+      "cost_drag": {
+        "gross_pnl": 39.0,
+        "cost_total": 78.61,
+        "cost_drag_ratio": 2.0157
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 62,
+        "passed_delayed": 0,
+        "blocked_filtered": 588,
+        "missed_winners": 229,
+        "avoided_losers": 359,
+        "missed_gain_pnl": 21816.65,
+        "avoided_loss_pnl": -16853.17,
+        "net_filter_value": -4963.47
+      },
+      "failure_tags": [
+        "Type_E_Cost_Drag",
+        "Type_C_Exit_Giveback",
+        "Type_B_Counterfactual_Miss",
+        "Type_D_Regime_Mismatch"
+      ],
+      "diagnosis_summary": "交易成本吞噬 201.6% 毛收益，须降换手或放宽尺度；盘中 MFE 中位数达 308bps 但利润捕获率仅 -7.4%，主因退出回吐；过滤器错过盈利 (21817) 大于避免亏损 (16853)；高效率趋势象限盈利，但低效率震荡象限大幅反手回吐"
+    }
+  },
+  "B_AnyHighER|hard_and": {
+    "gate": {
+      "gate_mode": "hard_and",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": 0.05699668180509385,
+        "calmar": 0.022053100211493714,
+        "total_pnl": 303.7619000000004,
+        "max_dd_pct": 0.003133534199999999,
+        "active_ratio": 0.4979924880196866,
+        "n_trades": 1157
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": 0.0394,
+        "exposure_matched_hold_pnl": 26.4,
+        "exposure_matched_hold_sharpe": 0.0865,
+        "timing_alpha_pnl_vs_exp_hold": 277.36
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 0.498,
+        "rand_mean_sharpe": 0.4571,
+        "rand_mean_pnl": 2535.63,
+        "rand_mean_max_dd_pct": 0.00252,
+        "ab_beats_rand_prob": 0.0
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 0,
+        "pnl_during_a_flip_delay": 0.0
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": 0.057,
+        "calmar": 0.0221,
+        "total_pnl": 303.76,
+        "max_dd_pct": 0.31,
+        "n_trades": 1157,
+        "win_rate": 0.3544
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 1157,
+        "median_mfe_bps": 70.9,
+        "median_mae_bps": 74.6,
+        "median_capture_ratio": -0.2161,
+        "entry_favorable_rate": 0.586,
+        "win_avg_hold_bars": 12.2,
+        "loss_avg_hold_bars": 3.6
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 1230.56,
+        "top3_share_of_total_pnl": 4.0511,
+        "ex_top3_net_pnl": -926.8
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 9823.87,
+          "sharpe": 5.263
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -10580.93,
+          "sharpe": -9.676
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 8660.02,
+          "sharpe": 6.948
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -7599.21,
+          "sharpe": -10.923
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 619,
+        "long_pnl": 558.13,
+        "short_trades": 538,
+        "short_pnl": -254.37,
+        "overnight_gross_pnl": 163.5,
+        "intraday_gross_pnl": 1662.5
+      },
+      "cost_drag": {
+        "gross_pnl": 1826.0,
+        "cost_total": 1522.24,
+        "cost_drag_ratio": 0.8336
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 63,
+        "passed_delayed": 423,
+        "blocked_filtered": 164,
+        "missed_winners": 4,
+        "avoided_losers": 160,
+        "missed_gain_pnl": 64.95,
+        "avoided_loss_pnl": -8441.29,
+        "net_filter_value": -4620.1
+      },
+      "failure_tags": [
+        "Type_E_Cost_Drag",
+        "Type_D_Regime_Mismatch",
+        "Type_F_Tail_Dependence"
+      ],
+      "diagnosis_summary": "交易成本吞噬 83.4% 毛收益，须降换手或放宽尺度；高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 405.1% 总盈利，高度依赖少数极端行情"
+    }
+  },
+  "B_AnyHighER|dual_latch": {
+    "gate": {
+      "gate_mode": "dual_latch",
+      "base_a": {
+        "sharpe": 0.6352461084737239,
+        "calmar": 0.4283148815453151,
+        "total_pnl": 4923.86025,
+        "max_dd_pct": 0.0026152508000000007,
+        "active_ratio": 1.0,
+        "n_trades": 650
+      },
+      "gated_ab": {
+        "sharpe": 0.15528694868022994,
+        "calmar": 0.06393705261048141,
+        "total_pnl": 1202.7668499999997,
+        "max_dd_pct": 0.004279565000000002,
+        "active_ratio": 1.0,
+        "n_trades": 400
+      },
+      "benchmarks": {
+        "buy_and_hold_sharpe": 0.0863815377428868,
+        "sell_and_hold_sharpe": -0.08659506884953638,
+        "mean_signed_exposure": 0.0499,
+        "exposure_matched_hold_pnl": 33.43,
+        "exposure_matched_hold_sharpe": 0.0865,
+        "timing_alpha_pnl_vs_exp_hold": 1169.33
+      },
+      "random_gate_control": {
+        "n_rand": 40,
+        "target_keep_ratio": 1.0,
+        "rand_mean_sharpe": 0.6352,
+        "rand_mean_pnl": 4923.86,
+        "rand_mean_max_dd_pct": 0.00262,
+        "ab_beats_rand_prob": 0.0
+      },
+      "gate_diagnostics": {
+        "bars_held_after_a_flip": 2778,
+        "pnl_during_a_flip_delay": -2150.5
+      }
+    },
+    "diagnostics": {
+      "mode": "python_ledger",
+      "overall": {
+        "sharpe": 0.1553,
+        "calmar": 0.0639,
+        "total_pnl": 1202.77,
+        "max_dd_pct": 0.43,
+        "n_trades": 400,
+        "win_rate": 0.4125
+      },
+      "trade_path_mfe_mae": {
+        "n_path_trades": 400,
+        "median_mfe_bps": 290.5,
+        "median_mae_bps": 213.6,
+        "median_capture_ratio": -0.2868,
+        "entry_favorable_rate": 0.855,
+        "win_avg_hold_bars": 62.6,
+        "loss_avg_hold_bars": 21.7
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 2547.78,
+        "top3_share_of_total_pnl": 2.1183,
+        "ex_top3_net_pnl": -1345.01
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "bars": 3557,
+          "pnl": 11445.72,
+          "sharpe": 5.107
+        },
+        "HighVol_LowER": {
+          "bars": 3876,
+          "pnl": -11891.24,
+          "sharpe": -5.206
+        },
+        "LowVol_HighER": {
+          "bars": 4132,
+          "pnl": 11561.54,
+          "sharpe": 7.551
+        },
+        "LowVol_LowER": {
+          "bars": 3877,
+          "pnl": -9913.25,
+          "sharpe": -7.222
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 200,
+        "long_pnl": 936.53,
+        "short_trades": 200,
+        "short_pnl": 266.23,
+        "overnight_gross_pnl": -389.5,
+        "intraday_gross_pnl": 2120.0
+      },
+      "cost_drag": {
+        "gross_pnl": 1730.5,
+        "cost_total": 527.73,
+        "cost_drag_ratio": 0.305
+      },
+      "gate_counterfactual": {
+        "base_a_trades": 650,
+        "passed_immediate": 174,
+        "passed_delayed": 351,
+        "blocked_filtered": 125,
+        "missed_winners": 3,
+        "avoided_losers": 122,
+        "missed_gain_pnl": 33.15,
+        "avoided_loss_pnl": -7001.85,
+        "net_filter_value": -3721.09
+      },
+      "failure_tags": [
+        "Type_D_Regime_Mismatch",
+        "Type_F_Tail_Dependence"
+      ],
+      "diagnosis_summary": "高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 211.8% 总盈利，高度依赖少数极端行情"
+    }
+  }
+}

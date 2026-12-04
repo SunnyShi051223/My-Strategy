@@ -1,0 +1,22 @@
+// ============================================================
+// 策略：DONCHIAN_REV(40)@LS（纯状态机 · 烧碱 1day 探索对照版，暂不作主力）
+// L3 行为依据：烧碱 1day 在 n=40~60 (h=20) 呈现显著假突破反转 (t=-3.24)
+// Python 验证 (3bps 单边):
+//   烧碱 Dev: SR=0.786 (32笔) | Holdout: SR=-0.388 (多头-1.395 / 空头+2.457)
+//   姊妹纯碱 Dev 未同步通过 (-0.091)，故仅保留作 1day WT8 换月观测对照，待积累更长盲测再评估
+// ============================================================
+N:=40;
+
+HI:REF(HHV(HIGH,N),1);
+LO:REF(LLV(LOW,N),1);
+
+VALID:=BARPOS>N+2 && ISNULL(HI)=0;
+// 反向 Donchian：上破前 N 日高点反手做空(SPK)，下破前 N 日低点反手做多(BPK)
+LC:=VALID && CLOSE<LO;
+SC:=VALID && CLOSE>HI;
+
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

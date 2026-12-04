@@ -16,12 +16,13 @@
 
 * **画像时点约束**：Stage 1 读取的统计画像与行为响应必须严格基于 **`[0 : dev_end]`**（`sop_toolkit.build_dev_stage1_dossier`），不得使用包含 Holdout 的全样本 `stat_profile.json` 来提出研发假设。
 
-### 2. 研究预算（Research Budget）与完整试验台账
-不微调数值参数（不把 `14` 改成 `13/15`）并不等于不会过拟合——**无限扫描指标组合同样会产生结构空间过拟合**。每个品种开题前须锁定预算：
-* **每周期基石候选**：最多 `5` 个（须基于 Stage 1 行为响应而非盲选）；
+### 2. 研究预算（Research Budget）、粗尺度原则与完整试验台账
+禁止无经济意义的单点参数微调（如把 `14` 改成 `13/15`），但**允许粗粒度时间尺度高原检验**（如 `n ∈ [5, 10, 20, 40, 60]`：仅当相邻尺度形成连续正期望高原时采纳，孤立单点盈利一律拒收）。同时严控结构空间过拟合：
+* **每周期基石候选**：最多 `5` 个（须先通过 Stage 1 多尺度条件收益矩阵发现行为优势，再构造策略表达）；
+* **活跃度与可交易性硬门槛（严禁一年不开仓的极稀疏策略）**：日线策略 Dev 期须满足 **年均交易 `>= 10` 笔且最长连续空仓间隔 `<= 120` 天**（`Type_G_Sparse_Signals` 触发即默认淘汰）；小时线须满足 **年均 `>= 25` 笔且最长空仓 `<= 45` 天**；
 * **每个基石的结构过滤 `B`**：最多针对性测试 **`3 ~ 5` 种**异类机制（严禁全库几十个指标无脑扫一遍）；
-* **结构迭代轮数**：最多 `2 ~ 3` 轮，单次仅允许改动 `1` 个逻辑组件；
-* **最终冻结候选**：每周期 `1 ~ 3` 个，**Holdout 仅看一次**；
+* **诊断驱动迭代（最多 `2~3` 轮）**：每轮迭代必须先跑 `strategy_diagnostics.py` 明确 `Type A~F` 失败归因（无 Alpha / 入场滞后 / 退出回吐 / 状态错配 / 成本吞噬 / 尾部集中），再写明单变量修改假设、预期改善指标与撤销条件；
+* **最终冻结候选**：每周期 `1 ~ 3` 个，**Holdout 仅看一次**（允许合理结论为“当前信息边界内某周期无可靠 Alpha”）；
 * **试验记录强制留痕**：所有成功与**失败**试验统一记入 `feature/experiments/V3_1_Curated/sop_workspace/<品种>/research_trials.csv`；**被淘汰的 WT8 `.txt` 源码一律移入 `wt8_test/archived/`，严禁物理删除**，确保历史 CSV 随时可复现逻辑。
 
 ### 3. 纯状态机与换月安全（Target Position Semantics）
@@ -39,26 +40,22 @@
 
 ## 二、五阶段标准执行流程
 
-### Stage 1：Dev 边界画像 + 行为响应前置（`sop_toolkit.build_dev_stage1_dossier`）
-1. 划分 `Dev / Holdout` 边界，仅在 `[0 : dev_end]` 计算统计画像（`as_of_date` 可查）及 **条件行为响应（Behavior Response）**：
-   * 形态/事件：`OutsideBar`、20 根通道突破、`ZScore(±2)` 极值回归、放量冲击、增仓/减仓同反向、隔夜跳空、高/低 `ER_20` 状态下的前向 `h=1,5,10,20` 收益（bps）。
-2. **必须同时列出支持证据与反证**，严防统计误读（如 `hurst_rs > 0.5` 但 `hurst_dfa ≈ 0.5` 不代表线性趋势；`dev20_adf_p ≈ 0` 可能是滚动去趋势人造平稳性；`arch_lm5` 显著不代表方向可预测）。
-3. 圈定每周期 `<= 5` 个标准参数基石候选，转化为纯状态型 WT8 代码初跑。
+### Stage 1：行为发现先于指标（`sop_toolkit.build_dev_stage1_dossier`）
+1. 划分 `Dev / Holdout` 边界，仅在 `[0 : dev_end]` 严格区分三层统计产物（**L1 描述 → L2 状态 → L3 条件预测**）：
+   * **L1 描述画像**：`stat_profile_dev`（波动率、流动性、DFA、VR、量仓关系与矛盾自检）。
+   * **L3 多尺度行为矩阵与冲击/四象限**（`behavior_matrix_{1day,1h}.csv`、`behavior_response_{1day,1h}.csv`、`regime_shock_{1day,1h}.json`）：检验 `Momentum / Deviation_Revert / Breakout` 在 `[5,10,20,40,60] × [1,3,5,10,20]` 的扣漂移超额收益（含 Newey-West `t` 检验）、`Shock_t = r_t/sigma` 极端冲击、隔夜跳空及因果 `2x2` 状态象限表现，并跑通 `Ridge / 单层决策树` OOS 线性与阈值可预测性天花板验证。
+2. **输出可证伪假设卡（不凭 L1 直接猜指标）**：必须基于 L3 显著高原与 4 象限差异列出支持/反证，并形成待检验假设后再选出每周期 `<= 5` 个基石候选。
 
-### Stage 2：双周期 WT8 麦语言导出与长短周期诊断
+### Stage 2：双周期 WT8 麦语言导出与策略失败诊断（`strategy_diagnostics.py`）
 1. 为 **`1day` 与 `1h` 分别输出 `1~3` 份纯状态型 WT8 `.txt` 源码** 交由研究者跑通文华 WT8 全上市历史换月回测并回传信号明细 `.csv`。
-2. 用 `sop_toolkit.evaluate_wt8_csv_by_eras(..., reveal_holdout=False)` 解析全部 `1day / 1h` WT8 信号明细（处理 GBK/GB18030、`手数(平,开)` 逗号拆列与 `全清` 换月行），重建逐日盯市净值并拆分**早期历史段（如 `2016` 前）**与 **`Dev`** 独立核算（**此时严禁依赖 Holdout 表现淘汰/修改规则**）。
-3. 若 `1h` 高频换月/滑点磨损严重，在下一轮迭代切换**成体系标准大尺度**（如 `BOLL(60,2)`、`ATR(14,3.5)`、`VolRegime`）或调整持仓方向，不得逐个微调参数。
+2. 用 `sop_toolkit.evaluate_wt8_csv_by_eras(..., reveal_holdout=False)` 与 **`strategy_diagnostics.diagnose_wt8_csv(..., end_date=dev_end)`** 解析全部 WT8 信号，在不泄露 Holdout 的前提下输出：**逐笔 MFE/MAE 浮盈捕获率、Top-3 尾部集中度、4 象限归因、以及 `Type A~F` 失败归因标签**。
+3. 若诊断为 `Type E` 成本吞噬或 `Type D` 状态错配，仅允许切换**粗粒度大尺度**或状态门控（先定位死因再单变量修改，不得无假设微调）。
 
-### Stage 3：预算约束下的 `A + B` 结构共振动因与暴露对照
-1. 根据 Stage 1 行为响应差异，仅挑选 `3~5` 个有机制理由的异类标准指标 `B` 做复合，并在 `Dev`（及关联/姊妹品种对应 `Dev` 期）上对比 4 种门控机制：
-   * `State Gate`（`A` 状态持续期间允许 `B` 延迟入场，`A` 独立退出）
-   * `Event Gate`（仅 `A` 新发信号当下检查 `B`）
-   * `Hard AND`（`A` 与 `B` 必须同时满足才能持仓）
-   * `Dual Latch`（双向同向共振才反手，等价同时过滤入场与退出）
-2. **强制对照校验（`sop_toolkit.evaluate_gate_with_exposure_control`）**：
-   * 必须跑赢 **原基石 `A`** 与 **同暴露随机门控（Exposure-Matched Random Gate）**，证明回撤改善来自 `B` 的真择时增益，而不是单纯靠“多空仓减少暴露”降低波动。
-   * 准入判定**仅基于 `Dev` + 关联品种 `Dev`**，选出冻结候选后再去 WT8 跑全历史。
+### Stage 3：预算约束下的 `A + B` 结构共振动因、反事实与暴露对照
+1. 根据 Stage 2 诊断出的 `Type B/C/D` 病因，挑选 `3~5` 个有机制理由的异类标准指标 `B` 并在 `Dev` + 姊妹品种 `Dev` 上对比 `State Gate` / `Event Gate` / `Hard AND` / `Dual Latch`。
+2. **双重强制校验（同暴露随机 + GATE 反事实）**：
+   * 使用 `sop_toolkit.evaluate_gate_with_exposure_control` 证明跑赢 **原基石 `A`** 与 **同暴露随机门控（`ab_beats_rand_prob >= 0.65`）**；
+   * 使用 `strategy_diagnostics.diagnose_python_strategy(..., base_pos_a=pos_a)`（或 `diagnose_wt8_csv(..., base_wt8_csv_path=...)`）核查 **被过滤阻断交易的事后盈亏（`missed_gain_pnl` vs `avoided_loss_pnl`）**，确认没有因过滤掉少数趋势主升浪而制造“高胜率假象”。
 
 ### Stage 4：多空分离、Alpha/Beta 拆解与 Holdout 终审
 1. 对比 `LS`、`LongOnly`、`ShortOnly` 并结合 **同暴露基准（`Buy&Hold` / `Sell&Hold` / `Exposure-Matched Hold`）**，明确收益中多少来自品种长期漂移 Beta、多少来自信号协方差 Alpha；同时保留空头腿在危机熊市中的独立护城河评价。

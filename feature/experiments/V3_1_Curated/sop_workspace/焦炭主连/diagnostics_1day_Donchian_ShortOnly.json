@@ -1,0 +1,67 @@
+{
+  "mode": "python_ledger",
+  "overall": {
+    "sharpe": -0.1739,
+    "calmar": -0.0492,
+    "total_pnl": -835.06,
+    "max_dd_pct": 0.4,
+    "n_trades": 26,
+    "win_rate": 0.4231
+  },
+  "trade_path_mfe_mae": {
+    "n_path_trades": 26,
+    "median_mfe_bps": 1052.9,
+    "median_mae_bps": 726.7,
+    "median_capture_ratio": -0.0516,
+    "entry_favorable_rate": 0.9615,
+    "win_avg_hold_bars": 58.5,
+    "loss_avg_hold_bars": 24.6
+  },
+  "tail_dependence": {
+    "top3_trades_pnl": 895.54,
+    "top3_share_of_total_pnl": null,
+    "ex_top3_net_pnl": -1730.6
+  },
+  "regime_attribution": {
+    "HighVol_HighER": {
+      "bars": 473,
+      "pnl": 4060.65,
+      "sharpe": 2.973
+    },
+    "HighVol_LowER": {
+      "bars": 563,
+      "pnl": -2466.44,
+      "sharpe": -1.626
+    },
+    "LowVol_HighER": {
+      "bars": 540,
+      "pnl": 170.9,
+      "sharpe": 0.228
+    },
+    "LowVol_LowER": {
+      "bars": 570,
+      "pnl": -2600.18,
+      "sharpe": -2.853
+    }
+  },
+  "direction_and_session": {
+    "long_trades": 0,
+    "long_pnl": 0.0,
+    "short_trades": 26,
+    "short_pnl": -835.06,
+    "overnight_gross_pnl": 1219.0,
+    "intraday_gross_pnl": -2020.0
+  },
+  "cost_drag": {
+    "gross_pnl": -801.0,
+    "cost_total": 34.06,
+    "cost_drag_ratio": 1.0
+  },
+  "gate_counterfactual": null,
+  "failure_tags": [
+    "Type_A_No_Alpha",
+    "Type_C_Exit_Giveback",
+    "Type_D_Regime_Mismatch"
+  ],
+  "diagnosis_summary": "扣费前毛收益未建立正期望优势，优先淘汰或重设信号机制；盘中 MFE 中位数达 1053bps 但利润捕获率仅 -5.2%，主因退出回吐；高效率趋势象限盈利，但低效率震荡象限大幅反手回吐"
+}

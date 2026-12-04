@@ -1,0 +1,67 @@
+{
+  "mode": "python_ledger",
+  "overall": {
+    "sharpe": 0.3047,
+    "calmar": 0.1429,
+    "total_pnl": 1736.38,
+    "max_dd_pct": 0.28,
+    "n_trades": 144,
+    "win_rate": 0.3958
+  },
+  "trade_path_mfe_mae": {
+    "n_path_trades": 144,
+    "median_mfe_bps": 371.6,
+    "median_mae_bps": 252.9,
+    "median_capture_ratio": -0.1887,
+    "entry_favorable_rate": 0.8472,
+    "win_avg_hold_bars": 95.6,
+    "loss_avg_hold_bars": 31.1
+  },
+  "tail_dependence": {
+    "top3_trades_pnl": 2019.1,
+    "top3_share_of_total_pnl": 1.1628,
+    "ex_top3_net_pnl": -282.72
+  },
+  "regime_attribution": {
+    "HighVol_HighER": {
+      "bars": 3557,
+      "pnl": -95.11,
+      "sharpe": -0.057
+    },
+    "HighVol_LowER": {
+      "bars": 3876,
+      "pnl": -3545.9,
+      "sharpe": -2.281
+    },
+    "LowVol_HighER": {
+      "bars": 4132,
+      "pnl": 8105.42,
+      "sharpe": 6.55
+    },
+    "LowVol_LowER": {
+      "bars": 3877,
+      "pnl": -2728.04,
+      "sharpe": -2.451
+    }
+  },
+  "direction_and_session": {
+    "long_trades": 144,
+    "long_pnl": 1736.38,
+    "short_trades": 0,
+    "short_pnl": 0.0,
+    "overnight_gross_pnl": -631.5,
+    "intraday_gross_pnl": 2555.0
+  },
+  "cost_drag": {
+    "gross_pnl": 1923.5,
+    "cost_total": 187.12,
+    "cost_drag_ratio": 0.0973
+  },
+  "gate_counterfactual": null,
+  "failure_tags": [
+    "Type_C_Exit_Giveback",
+    "Type_D_Regime_Mismatch",
+    "Type_F_Tail_Dependence"
+  ],
+  "diagnosis_summary": "盘中 MFE 中位数达 372bps 但利润捕获率仅 -18.9%，主因退出回吐；高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 116.3% 总盈利，高度依赖少数极端行情"
+}

@@ -1,0 +1,22 @@
+// ============================================================
+// 策略：DKX(20,10)@LS（纯状态机 · 焦炭 1h 趋势对照组，待 WT8 15年 1bps 真实换月验证）
+// Python 验证 (3bps 成本):
+//   焦炭 Dev: SR=+0.640 (677笔, H1=+0.916/H2=+0.503, 跨焦煤+0.312/铁矿+0.606)
+//   焦炭 Holdout (3bps): SR=-0.203 (注: 焦煤同版在 WT8 1bps 真换月下大胜, 交付 WT8 验证真实摩擦)
+// ============================================================
+WLEN:=20;
+MLEN:=10;
+
+MID:=(3*CLOSE+LOW+OPEN+HIGH)/6;
+DKXV:EMA2(MID,WLEN);
+MADKXV:MA(DKXV,MLEN);
+
+VALID:=BARPOS>WLEN+MLEN+5 && ISNULL(DKXV)=0 && ISNULL(MADKXV)=0;
+LC:=VALID && DKXV>MADKXV;
+SC:=VALID && DKXV<MADKXV;
+
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

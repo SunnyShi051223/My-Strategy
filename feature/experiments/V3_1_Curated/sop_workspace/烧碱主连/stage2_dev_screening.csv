@@ -1,0 +1,11 @@
+﻿tf,candidate,best_dir,sr3,cal3,dd3_pct,trades,wr,med_mfe,cap_ratio,top3_share,cost_drag,tags,sis_sa_sr3
+1day,ZScore_Revert(w=40),ShortOnly,0.159,0.151,0.07,4,0.5,470.1,0.2773,3.0694,0.055,Type_F_Tail_Dependence,-1.0118
+1day,ZScore_Revert(w=60),ShortOnly,0.128,0.125,0.07,4,0.5,539.4,0.1591,3.5547,0.067,Type_F_Tail_Dependence,0.0816
+1day,BOLL_Rev(n=40),ShortOnly,-0.546,-0.326,0.19,4,0.0,945.6,-0.8828,,1.0,Type_A_No_Alpha,0.5312
+1day,BOLL_Rev(n=60),ShortOnly,-0.556,-0.3155,0.18,3,0.0,1224.2,-0.2843,,1.0,Type_A_No_Alpha,0.0925
+1day,Donchian_Rev(n=40),LS,0.786,0.9757,0.12,32,0.5625,184.5,0.5469,0.8504,0.0376,Type_F_Tail_Dependence,-0.0905
+1h,"MA_Cross(20,60)",ShortOnly,0.668,0.4443,0.16,37,0.4595,375.7,-0.1156,1.0096,0.0578,"Type_C_Exit_Giveback,Type_D_Regime_Mismatch,Type_F_Tail_Dependence",0.6439
+1h,"DKX(40,10)",ShortOnly,0.385,0.2086,0.2,64,0.2969,177.5,-0.33,1.842,0.1503,"Type_D_Regime_Mismatch,Type_F_Tail_Dependence",0.3292
+1h,"Supertrend(14,3.5)",ShortOnly,-0.287,-0.1251,0.26,48,0.375,281.6,-0.6277,,1.0,"Type_A_No_Alpha,Type_D_Regime_Mismatch",0.1706
+1h,"ZScore_Fixed3(w=10,h=3)",LS,0.607,0.454,0.08,248,0.5403,71.2,0.2837,0.7109,0.4322,Type_F_Tail_Dependence,-0.6002
+1h,"ZScore_Fixed3(w=20,h=3)",ShortOnly,0.011,0.005,0.09,102,0.5196,75.2,0.2213,49.7865,0.9653,"Type_A_No_Alpha,Type_E_Cost_Drag,Type_F_Tail_Dependence",-0.6623

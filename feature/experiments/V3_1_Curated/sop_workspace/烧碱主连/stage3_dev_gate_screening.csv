@@ -1,0 +1,8 @@
+﻿tf,base,dir,filter,gate,a_sr3,ab_sr3,ab_trades,beats_rand,alpha_vs_exp,blocked,missed_w,avoided_l,net_flt_val,sis_a_sr3,sis_ab_sr3,tags
+1day,ZScore_Revert(w=60),LS,LowER_Only,state_gate,0.111,0.318,6,0.75,183.0,3,1,2,109.88,0.177,0.096,Type_F_Tail_Dependence
+1day,BOLL_Rev(n=60),LS,LowER_Only,state_gate,-1.113,-0.912,7,0.9,-1267.2,0,0,0,464.98,0.055,0.0,"Type_A_No_Alpha,Type_C_Exit_Giveback"
+1day,Donchian_Rev(n=40),LS,HighVol_Filter,state_gate,0.786,1.164,17,1.0,1546.3,15,8,7,358.94,-0.09,-0.077,Healthy_Pass
+1h,"DKX(40,10)",LS,HighVol_HighER,state_gate,0.226,0.349,74,0.75,556.7,53,8,45,155.06,0.343,0.281,"Type_D_Regime_Mismatch,Type_F_Tail_Dependence"
+1h,"DKX(40,10)",LS,OBV_60,state_gate,0.226,0.485,109,0.95,817.0,18,0,18,440.21,0.343,0.429,"Type_D_Regime_Mismatch,Type_F_Tail_Dependence"
+1h,"ZScore_Fixed3(w=10,h=3)",LongOnly,HighVol_LowER,hard_and,0.371,1.009,43,1.0,312.5,97,49,48,75.27,-0.235,-0.299,Type_F_Tail_Dependence
+1h,"ZScore_Fixed3(w=20,h=3)",LongOnly,HighVol_LowER,hard_and,-0.239,0.333,34,0.85,90.5,89,43,46,214.22,-0.397,-0.349,"Type_B_Entry_Lag_Or_Weak,Type_F_Tail_Dependence"

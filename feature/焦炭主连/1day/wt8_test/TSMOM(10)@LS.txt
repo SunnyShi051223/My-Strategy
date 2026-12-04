@@ -1,0 +1,16 @@
+// ============================================================
+// 策略：TSMOM(10)@LS（极简全天候纯时间序列动量 · 焦炭 1day 零空仓锚点）
+// 说明：10日动量双向反手 BPK/SPK，年均约 29.4 笔、最长空仓 3 天，无任何编译或锁仓风险
+// Python 验证 (3bps 单边): 焦炭 Dev SR=+0.333 (260笔)
+// ============================================================
+N:=10;
+
+VALID:=BARPOS>N+2;
+LC:=VALID && CLOSE>REF(CLOSE,N);
+SC:=VALID && CLOSE<REF(CLOSE,N);
+
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

@@ -29,7 +29,7 @@
    - **`ret_mean_ann > 0`（正历史漂移）不等于长期仅做多**：历史漂移是样本期 Beta，不保证未来持续。
    - **`corr_vol_absret > 0` 不等于 OBV 预测涨跌**：同期成交量与绝对收益相关主要反映量波同步，方向预测须查看 `corr_doi_next_ret` 及条件收益检验。
    - **`overnight_var_ratio` 较高时不可武断“规避夜盘”**：须在后续条件收益检验中区分跳空延续还是跳空回补与隔夜尾部风险。
-   - 若输入包含 `sop_stage1_dev_dossier`（严格截止开发期 `dev_end` 的无泄漏统计与 7 类事件条件收益响应），优先以此区分真实条件优势与假性统计信号。
+   - 若输入包含 `sop_stage1_dev_dossier`（严格截止开发期 `dev_end` 的无泄漏 L1 统计、L2/L3 多尺度条件收益矩阵、冲击响应、4 象限映射与 Ridge/决策树桩天花板检验），**优先以 L3 行为条件收益（`|nw_t_stat| >= 2.0` 及跨尺度连续高原）为研发依据**，严禁仅凭 L1 描述指标直接推荐策略；每条推荐策略必须在 `hypothesis_cards` 中给出明确的市场行为依据、适用状态和**证伪条件**。
 7. **输出格式**：严格输出以下 Schema 的单个合法 JSON 对象。
 
 ---
@@ -63,6 +63,15 @@
       "明确写出尚需条件收益检验或受样本/滚动去趋势伪平稳限制的不确定性边界"
     ]
   },
+  "hypothesis_cards": [
+    {
+      "hypothesis_id": "如 H001",
+      "market_behavior_basis": "基于哪个多尺度矩阵单元格/冲击/回归事件的实证收益与显著性依据",
+      "regime_condition": "适用哪类市场状态 (如 HighVol_HighER / 全状态)",
+      "candidate_expression": "对应的低复杂度策略表达方式 (如 OutsideBar_Rev 或 Donchian)",
+      "falsification_rule": "明确的证伪或淘汰标准 (如扣 3bps 成本后 Dev Alpha 为负、同暴露随机门控胜率 < 65% 或依赖孤立单点尺度)"
+    }
+  ],
   "timeframe_profiles": {
     "1day": {
       "data_tier_and_grade": "如 Standard_Holdout / B_Survive_3bps",

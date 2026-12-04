@@ -9,9 +9,9 @@
 每启动一个新品种 `<SYM>`，所有过程文件统一收口在两个隔离位置，不污染 `ts_features.csv` 与 `88 品种初筛库`：
 
 1. **过程研发区**：`feature/experiments/V3_1_Curated/sop_workspace/<SYM>/`
-   * `dev_dossier.json` & `behavior_response_{1day,1h}.csv`（Stage 1 Dev-only 产物）
-   * `stage2_dev_screening.csv`（Stage 2 基石初筛表）
-   * `stage3_dev_gate_screening.csv`（Stage 3 `A+B` 门控与随机对照表）
+   * `dev_dossier.json`、`behavior_response_{1day,1h}.csv`、`behavior_matrix_{1day,1h}.csv` & `regime_shock_{1day,1h}.json`（Stage 1 Dev-only 行为发现档案）
+   * `stage2_dev_screening.csv` & `diagnostics_*.json`（Stage 2 基石与 `strategy_diagnostics.py` 体检表）
+   * `stage3_dev_gate_screening.csv`（Stage 3 `A+B` 门控、反事实与随机对照表）
    * `stage4_frozen_holdout_results.csv`（Stage 4 冻结后唯一一次 Holdout 终审表）
    * `research_trials.csv`（全流程成功+失败试验台账）
 2. **WT8 实盘与迭代源码区**：`feature/<SYM>/<1day|1h>/wt8_test/`
@@ -25,23 +25,22 @@
 ```powershell
 D:\Anaconda3\envs\TqSDK\python.exe -c "import sop_toolkit as st; st.build_dev_stage1_dossier('<品种名>')"
 ```
-* **输出必查**：
-  1. 看 `dev_dossier.json` 中的 `evidence_contradictions`（避免被 `hurst_rs` / `dev20_adf_p` 幻觉误导）；
-  2. 看 `behavior_response_{1day,1h}.csv` 判断该品种究竟偏**追高延续**、**下破陷阱反转**、**高波动放量回归**还是**毫无行为优势（直接跳过）**。
+* **输出必查（行为发现先于指标）**：
+  1. 看 `dev_dossier.json` 中的 `evidence_contradictions` 与 `stat_learning_ceiling`（确认基础量价是否存在线性/阈值可提取信息）；
+  2. 看 `behavior_matrix_{1day,1h}.csv`（`[5,10,20,40,60] × [1,3,5,10,20]` 动量/偏离/突破超额收益与 Newey-West `t` 值）及 `regime_shock_{1day,1h}.json`（极端冲击与 `Vol × ER` 四象限），**先识别哪个尺度与象限存在稳定行为高原，再构造策略表达**。
 
-### Step 2：物理截断 `[:dev_end]` 筛出最多 5 个标准基石，并导出双周期首批 WT8 `.txt`
-* 根据 Step 1 的行为假设，每周期只选 **`<= 5`** 个标准默认参数策略（严禁全库盲扫后再“假装假设”）。
-* 同步评估 `LS / LongOnly / ShortOnly` × `0bps / 3bps` × `Dev_H1 / Dev_H2` 半程稳定性 + `Alpha vs Exposure-Matched Hold`。
-* **必须为 `1day` 与 `1h` 各自导出 `1~3` 份纯状态机 WT8 `.txt`**（交付你直接在文华 WT8 跑全上市历史换月回测），并告知各策略在 Python Dev 中的预期定位（主力 / 探索 / 观察对照）。
+### Step 2：物理截断 `[:dev_end]` 筛出最多 5 个基石（含粗粒度尺度），导出双周期 WT8 `.txt`
+* 根据 Step 1 发现的行为高原，每周期只选 **`<= 5`** 个候选（支持粗粒度时间尺度高原检验，禁止孤立单点微调）。
+* **活跃度准入红线**：日线年均交易 `< 10` 笔或最长空仓 `> 120` 天（`Type_G_Sparse_Signals`）、小时线年均 `< 25` 笔或空仓 `> 45` 天，直接淘汰，禁止拿一年不开一单的极稀疏策略凑数。
+* 同步评估 `LS / LongOnly / ShortOnly` × `3bps` × `Dev_H1 / Dev_H2` + `Alpha vs Exposure-Matched Hold`，并跑 `strategy_diagnostics.diagnose_python_strategy()` 标注 `Type A~G` 初步病因。
+* **必须为 `1day` 与 `1h` 各自导出 `1~3` 份纯状态机 WT8 `.txt`**（交付你直接在文华 WT8 跑全上市历史换月回测）。
 
-### Step 3：WT8 信号回传诊断 × `3~5` 个有机制理由的 `B` 滤波（`2~3` 轮闭环迭代）
-* 你在 WT8 跑完双周期回测后，导出信号明细 `.csv` 放回 `wt8_test/`；Agent 用 `sop_toolkit.evaluate_wt8_csv_by_eras(..., reveal_holdout=False)` 分时代核算 **Early (<2016) + Dev** 逐日盯市 MTM 与真实换月损耗（严禁偷看末尾 Holdout），诊断“早年是否存活、日内是否过密磨损、浮亏回撤有多大”。
+### Step 3：WT8 信号回传与 `strategy_diagnostics` 失败归因迭代（`2~3` 轮闭环）
+* 你在 WT8 跑完双周期回测后，导出信号明细 `.csv` 放回 `wt8_test/`；Agent 用 `sop_toolkit.evaluate_wt8_csv_by_eras(..., reveal_holdout=False)` 与 **`strategy_diagnostics.diagnose_wt8_csv(..., end_date=dev_end)`** 输出分时代 MTM、MFE/MAE 捕获率、Top-3 集中度与 `Type A~F` 死因。
+* 每轮改代码前必须明确 **“当前死因 (`Type A~F`) → 数据证据 → 单变量修正 → 预期改善 → 副作用 → 撤销条件”**；
 * **参考姊妹配对**：`焦煤↔焦炭`、`沪铜↔国际铜`、`烧碱↔纯碱/PVC`、`工业硅↔多晶硅`、`锰硅↔硅铁`、`热卷↔螺纹`。
-* 使用 `sop_toolkit.evaluate_gate_with_exposure_control()` 检验 `A+B` 必须同时满足：
-  1. 实质性提升原基石 `A` 或显著修复 `Dev_H1/H2` 薄弱半区；
-  2. `ab_beats_rand_prob >= 0.65`（真正击败**同暴露随机门控**，而非单纯缩仓位）；
-  3. 在姊妹品种对应 Dev 期至少不造成结构性恶化（或明确记录是否可跨品种迁移）。
-* **若全部滤波均不优于原始 `A`，立刻保留原始 `A`（如焦煤 `OutsideBar_Rev`）；每轮迭代后更新双周期 WT8 `.txt` 再交由你跑 WT8 验证，最多迭代 `2~3` 轮后锁定冻结名单。**
+* 使用 `evaluate_gate_with_exposure_control()` + **`diagnose_python_strategy(..., base_pos_a=...)` 反事实过滤检验**，证明 `A+B` 既击败同暴露随机门控（`>= 0.65`），又未因错杀关键盈利波段制造“高胜率假象”。
+* **若全部滤波均不优于原始 `A`，立刻保留原始 `A`；每轮迭代后更新双周期 WT8 `.txt` 再交由你跑 WT8 验证，最多迭代 `2~3` 轮后锁定冻结名单。**
 
 ### Step 4：冻结候选后，执行唯一一次 Holdout + 多空归因终审
 * 冻结每周期 `1~3` 个候选，一次性跑通 Holdout（`evaluate` 一次并写入 `research_trials.csv`）：

@@ -1,0 +1,19 @@
+// ============================================================
+// 策略：OUTSIDEBAR_REV@LongOnly（焦炭主连 1day · Dev-only 探索对照）
+// 研究状态：无显著正向 L3 高原；本文件仅供 WT8 全历史换月对照，不作为部署建议。
+// Dev Python (3bps 单边): SR=0.003，H1=-0.385 / H2=+0.211，盈亏平衡费率仅 0.70bps。
+// 初步诊断：Type A 无可靠 Alpha、Type E 成本吞噬、Type D 状态错配、Type F 尾部集中。
+// 机制：外包阴线反向做多；外包阳线触发空头信号并将 LongOnly 目标仓位归零。
+// 状态语义：DIRV 锁存目标仓位；仅做多及空仓状态使用 BK / SP。
+// ============================================================
+
+OUTSIDE:=HIGH>REF(HIGH,1) && LOW<REF(LOW,1);
+
+LC:=BARPOS>2 && OUTSIDE && CLOSE<OPEN;
+SC:=BARPOS>2 && OUTSIDE && CLOSE>OPEN;
+
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,0)),NODRAW;
+
+BARPOS>2 && DIRV=1,BK;
+BARPOS>2 && DIRV=0,SP;
+AUTOFILTER;

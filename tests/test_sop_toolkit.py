@@ -14,7 +14,9 @@ if str(ROOT) not in sys.path:
 
 import research_engine as re_eng
 import sop_toolkit as st
+import strategy_diagnostics as sd
 import llm_variety_profiler as lvp
+from strategy import custom_primitives as cp
 
 
 def test_dev_stage1_dossier_holdout_isolation():
@@ -55,6 +57,15 @@ def test_dev_stage1_dossier_holdout_isolation():
         beh_a = (out_a / sym / "behavior_response_1day.csv").read_text(encoding="utf-8-sig")
         beh_b = (out_b / sym / "behavior_response_1day.csv").read_text(encoding="utf-8-sig")
         assert beh_a == beh_b, "Holdout corruption leaked into Dev behavior response"
+
+        mat_a = (out_a / sym / "behavior_matrix_1day.csv").read_text(encoding="utf-8-sig")
+        mat_b = (out_b / sym / "behavior_matrix_1day.csv").read_text(encoding="utf-8-sig")
+        assert mat_a == mat_b and len(mat_a) > 100, "Holdout corruption leaked into L3 multiscale behavior_matrix"
+
+        rs_a = json.loads((out_a / sym / "regime_shock_1day.json").read_text(encoding="utf-8"))
+        rs_b = json.loads((out_b / sym / "regime_shock_1day.json").read_text(encoding="utf-8"))
+        assert rs_a["shock_and_quadrants"] == rs_b["shock_and_quadrants"]
+        assert rs_a["stat_learning_ceiling"] == rs_b["stat_learning_ceiling"]
 
 
 def test_gate_modes_and_exposure_control():
@@ -171,9 +182,94 @@ def test_research_trial_budget_and_portrait_compatibility():
     assert "hurst_dfa=0.5038" in md_new
 
 
+def test_strategy_diagnostics_mfe_mae_counterfactual_and_causality():
+    """验证 strategy_diagnostics 的精确 MFE/MAE 捕获率、GATE 反事实、失败标签与因果状态切分。"""
+    n = 180
+    dates = pd.date_range("2024-01-01", periods=n, freq="B").strftime("%Y-%m-%d")
+    close = np.full(n, 100.0)
+    high = np.full(n, 101.0)
+    low = np.full(n, 99.0)
+    open_px = np.full(n, 100.0)
+    # 构造一笔精确多头交易 [entry=150 -> 最高165(+10% MFE) -> 平仓153(+2% real, 捕获率=20%)]
+    open_px[151] = 100.0
+    high[151:160] = 110.0
+    low[151:160] = 99.0
+    open_px[160] = 102.0
+    close[151:160] = 102.0
+    open_px[137] = 95.0
+    df = pd.DataFrame({"datetime": dates, "open": open_px, "high": high, "low": low, "close": close})
+
+    # 基石 A 有 2 笔：第1笔[130:136]亏(-5)，第2笔[150:159]小赢(+2)但盘中曾大赚回吐；AB 过滤掉第1笔
+    pos_a = np.zeros(n, dtype=np.int8)
+    pos_a[130:136] = 1
+    pos_a[150:159] = 1
+    pos_ab = np.zeros(n, dtype=np.int8)
+    pos_ab[150:159] = 1
+
+    diag = sd.diagnose_python_strategy(pos_ab, df, start_idx=120, end_idx=n - 1, ann_factor=252.0, cost_per_side=0.0, base_pos_a=pos_a)
+    mfe_mae = diag["trade_path_mfe_mae"]
+    assert mfe_mae["n_path_trades"] == 1
+    assert abs(mfe_mae["median_mfe_bps"] - 1000.0) < 1e-6  # (110-100)/100 = 1000bps
+    assert abs(mfe_mae["median_capture_ratio"] - 0.2) < 1e-6  # 200bps / 1000bps = 0.20
+    assert "Type_C_Exit_Giveback" in diag["failure_tags"]
+    assert "Type_G_Sparse_Signals" in diag["failure_tags"]  # 180天仅1笔交易必定触发稀疏告警
+    assert diag["overall"]["trades_per_year"] < 8.0
+
+    cf = diag["gate_counterfactual"]
+    assert cf["blocked_filtered"] == 1
+    assert cf["avoided_losers"] == 1
+    assert cf["avoided_loss_pnl"] < 0
+
+    # 验证因果 2x2 状态标签无未来函数（篡改后半段不改变前半段标签）
+    reg_orig = sd.build_causal_regime_labels(df, "1day")
+    df_bad = df.copy()
+    df_bad.loc[150:, ["open", "high", "low", "close"]] *= 4.0
+    reg_bad = sd.build_causal_regime_labels(df_bad, "1day")
+    assert list(reg_orig[:149]) == list(reg_bad[:149])
+
+
+def test_custom_primitives_causality_and_exits():
+    """验证新增信号原语与独立退出模块的前缀因果性，以及吊灯止损不立刻当波重入语义。"""
+    df = pd.read_csv(ROOT / "feature" / "焦炭主连" / "1day" / "ts_features.csv").iloc[:350].copy()
+    cut = 200
+    df_pref = df.iloc[:cut].copy()
+
+    for name, fn in (
+        ("tsmom", lambda d: cp.tsmom_signal(d, n=20)),
+        ("shock", lambda d: cp.shock_signal(d, k_sigma=1.5, n_vol=20, hold_bars=5, mode="cont")),
+        ("gap", lambda d: cp.gap_signal(d, k_sigma=1.2, n_vol=40, hold_bars=5, mode="cont")),
+        ("oi_bo", lambda d: cp.oi_vol_breakout_signal(d, n=20, k_vol=1.1, oi_lb=1)),
+    ):
+        p_full = fn(df)
+        p_pref = fn(df_pref)
+        np.testing.assert_array_equal(p_full[:cut], p_pref, err_msg=f"Causality fail: {name}")
+
+    base = cp.tsmom_signal(df, n=20)
+    for emode, ep in (("chandelier", {"atr_n": 14, "atr_mult": 2.5}), ("time_decay", {"hold_bars": 10}), ("vol_exhaustion", {"k_sigma": 2.0})):
+        pf = cp.compose_custom_strategy(df, base, exit_mode=emode, exit_params=ep)
+        pp = cp.compose_custom_strategy(df_pref, cp.tsmom_signal(df_pref, n=20), exit_mode=emode, exit_params=ep)
+        np.testing.assert_array_equal(pf[:cut], pp, err_msg=f"Exit causality fail: {emode}")
+
+    # 验证吊灯止盈平仓后同一持续多头波段内不会立刻重入
+    n_s = 40
+    ds = pd.DataFrame({
+        "datetime": pd.date_range("2024-01-01", periods=n_s, freq="B").strftime("%Y-%m-%d"),
+        "open": np.full(n_s, 100.0), "high": np.full(n_s, 102.0),
+        "low": np.full(n_s, 99.0), "close": np.full(n_s, 101.0),
+    })
+    ds.loc[20:25, ["high", "close"]] = [120.0, 119.0]
+    ds.loc[26:, ["open", "high", "low", "close"]] = 100.0  # 跌破吊灯止盈线
+    sustained_entry = np.zeros(n_s, dtype=np.int8)
+    sustained_entry[16:] = 1  # 入场信号一直持续为 1
+    out_ch = cp.apply_chandelier_trailing_exit(sustained_entry, ds, atr_n=5, atr_mult=1.5)
+    assert out_ch[22] == 1 and out_ch[28] == 0 and out_ch[35] == 0
+
+
 if __name__ == "__main__":
     test_dev_stage1_dossier_holdout_isolation()
     test_gate_modes_and_exposure_control()
     test_wt8_daily_mtm_reconstruction_gbk_and_rollover()
     test_research_trial_budget_and_portrait_compatibility()
+    test_strategy_diagnostics_mfe_mae_counterfactual_and_causality()
+    test_custom_primitives_causality_and_exits()
     print("ALL SOP TOOLKIT TESTS PASSED")

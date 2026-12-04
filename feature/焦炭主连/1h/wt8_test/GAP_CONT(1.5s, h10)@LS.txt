@@ -1,0 +1,30 @@
+// ============================================================
+// 策略：GAP_CONT(1.5s, h10)@LS（新隔夜跳空冲击原语 · 焦炭 1h 主力）
+// 设计依据：Stage 1 跳空研究发现焦炭 1h 显著隔夜跳空后 10h 呈现正向延续 (+33.9bps, n=689)
+// Python 验证 (3bps 单边成本):
+//   焦炭 Dev: SR=+0.441 (746笔, H1=+0.650/H2=+0.343, 跨焦煤+0.184/铁矿+0.311, Healthy_Pass)
+//   焦炭 Holdout (2025.02-2026.10): SR=+0.072 (136笔, WR=52.94%, Alpha=+31.8, 与趋势相关仅 0.03~0.22)
+// ============================================================
+NVOL:=60;
+KSIG:=1.5;
+HBARS:=10;
+
+OV:=LN(OPEN/IFELSE(REF(CLOSE,1)>0.000001,REF(CLOSE,1),OPEN));
+OVSD:REF(STD(OV,NVOL),1);
+OVZ:OV/IFELSE(OVSD>0.000001,OVSD,1);
+
+VALID:=BARPOS>NVOL+5 && ISNULL(OVSD)=0;
+
+HOLD_CNT:=IF(BARPOS<=NVOL+5 || ISNULL(OVSD),0,
+          IF(REF(HOLD_CNT,1)=0,IF(ABS(OVZ)>=KSIG,1,0),
+          IF(REF(HOLD_CNT,1)>=HBARS,0,REF(HOLD_CNT,1)+1)));
+
+DIRV:IF(BARPOS<=NVOL+5 || ISNULL(OVSD),0,
+     IF(HOLD_CNT=0,0,
+     IF(HOLD_CNT=1,IF(OVZ>=KSIG,1,-1),REF(DIRV,1)))),NODRAW;
+
+VALID && DIRV=1,BK;
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

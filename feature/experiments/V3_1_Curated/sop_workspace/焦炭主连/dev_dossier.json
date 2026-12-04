@@ -1,0 +1,192 @@
+{
+  "variety_name": "焦炭主连",
+  "created_at_utc": "2026-12-04T08:12:59.881491+00:00",
+  "timeframes": {
+    "1day": {
+      "stat_profile_dev": {
+        "timeframe": "1day",
+        "as_of_date": "2025-03-07 00:00:00+0800",
+        "dev_bars": 2227,
+        "holdout_start_idx": 2232,
+        "holdout_start_time_sealed": "2025-03-17 00:00:00+0800",
+        "ann_factor_dev": 252.0,
+        "avg_volume_dev": 138985.19,
+        "avg_close_oi_dev": 96903.6,
+        "zero_vol_ratio_dev": 0.0,
+        "ret_mean_ann_dev": 0.1077,
+        "ret_std_ann_dev": 0.3805,
+        "hurst_dfa_dev": 0.4835,
+        "vr_5_dev": 1.013,
+        "vr_20_dev": 1.0835,
+        "acf_1_dev": -0.0078,
+        "er_10_med_dev": 0.3234,
+        "er_20_med_dev": 0.2131,
+        "wick_ratio_med_dev": 0.5342,
+        "spec_ratio_med_dev": 1.1448,
+        "overnight_var_ratio_dev": 0.1306,
+        "has_night_session_dev": null,
+        "corr_ret_doi_dev": 0.0416,
+        "corr_doi_next_ret_dev": 0.0213,
+        "corr_vol_absret_dev": 0.11,
+        "evidence_contradictions": [
+          "存在明显历史年化漂移，但 DFA 接近随机游走，需拆解 Alpha 与漂移 Beta",
+          "线性方差比接近随机游走，趋势或均值回归均需条件收益拆解而非盲猜",
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout"
+      },
+      "behavior_response_file": "behavior_response_1day.csv",
+      "behavior_events_count": 12,
+      "behavior_matrix_file": "behavior_matrix_1day.csv",
+      "regime_shock_file": "regime_shock_1day.json",
+      "multiscale_sig_cells_count": 1,
+      "top_multiscale_discoveries": [
+        {
+          "timeframe": "1day",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 60,
+          "horizon_h": 1,
+          "n_obs": 163,
+          "mean_bps": -42.56,
+          "excess_vs_drift_bps": -33.12,
+          "hit_rate": 0.4356,
+          "nw_t_stat": -2.17,
+          "is_sig_2t": true
+        }
+      ],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 1322,
+        "ridge_oos_ic": -0.0246,
+        "ridge_sign_gross_bps": -16.98,
+        "stump_oos_ic": -0.0548,
+        "stump_sign_gross_bps": 7.26,
+        "ceiling_verdict": "Weak_Linear_Tree_Ceiling"
+      }
+    },
+    "1h": {
+      "stat_profile_dev": {
+        "timeframe": "1h",
+        "as_of_date": "2025-02-21 22:00:00+0800",
+        "dev_bars": 16043,
+        "holdout_start_idx": 16048,
+        "holdout_start_time_sealed": "2025-02-24 21:00:00+0800",
+        "ann_factor_dev": 1756.48,
+        "avg_volume_dev": 19280.11,
+        "avg_close_oi_dev": 93572.69,
+        "zero_vol_ratio_dev": 0.0005,
+        "ret_mean_ann_dev": 0.1079,
+        "ret_std_ann_dev": 0.3637,
+        "hurst_dfa_dev": 0.5002,
+        "vr_5_dev": 0.9789,
+        "vr_20_dev": 1.0065,
+        "acf_1_dev": -0.0035,
+        "er_10_med_dev": 0.3213,
+        "er_20_med_dev": 0.2355,
+        "wick_ratio_med_dev": 0.5714,
+        "spec_ratio_med_dev": 0.1453,
+        "overnight_var_ratio_dev": 0.1474,
+        "has_night_session_dev": true,
+        "corr_ret_doi_dev": 0.0379,
+        "corr_doi_next_ret_dev": -0.0065,
+        "corr_vol_absret_dev": 0.2906,
+        "evidence_contradictions": [
+          "存在明显历史年化漂移，但 DFA 接近随机游走，需拆解 Alpha 与漂移 Beta",
+          "线性方差比接近随机游走，趋势或均值回归均需条件收益拆解而非盲猜",
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout"
+      },
+      "behavior_response_file": "behavior_response_1h.csv",
+      "behavior_events_count": 14,
+      "behavior_matrix_file": "behavior_matrix_1h.csv",
+      "regime_shock_file": "regime_shock_1h.json",
+      "multiscale_sig_cells_count": 10,
+      "top_multiscale_discoveries": [
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Long",
+          "lookback_n": 60,
+          "horizon_h": 20,
+          "n_obs": 990,
+          "mean_bps": -53.69,
+          "excess_vs_drift_bps": -74.12,
+          "hit_rate": 0.4061,
+          "nw_t_stat": -2.12,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Momentum",
+          "lookback_n": 60,
+          "horizon_h": 20,
+          "n_obs": 15943,
+          "mean_bps": 25.28,
+          "excess_vs_drift_bps": 23.82,
+          "hit_rate": 0.5363,
+          "nw_t_stat": 2.53,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Momentum",
+          "lookback_n": 20,
+          "horizon_h": 20,
+          "n_obs": 15920,
+          "mean_bps": 21.68,
+          "excess_vs_drift_bps": 20.24,
+          "hit_rate": 0.5288,
+          "nw_t_stat": 2.5,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Momentum",
+          "lookback_n": 10,
+          "horizon_h": 20,
+          "n_obs": 15892,
+          "mean_bps": 14.64,
+          "excess_vs_drift_bps": 13.45,
+          "hit_rate": 0.5264,
+          "nw_t_stat": 2.04,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Momentum",
+          "lookback_n": 20,
+          "horizon_h": 10,
+          "n_obs": 15920,
+          "mean_bps": 13.86,
+          "excess_vs_drift_bps": 13.14,
+          "hit_rate": 0.5251,
+          "nw_t_stat": 2.88,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Momentum",
+          "lookback_n": 20,
+          "horizon_h": 5,
+          "n_obs": 15920,
+          "mean_bps": 7.56,
+          "excess_vs_drift_bps": 7.19,
+          "hit_rate": 0.5068,
+          "nw_t_stat": 2.95,
+          "is_sig_2t": true
+        }
+      ],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 9611,
+        "ridge_oos_ic": 0.0141,
+        "ridge_sign_gross_bps": 1.1,
+        "stump_oos_ic": 0.0251,
+        "stump_sign_gross_bps": 0.64,
+        "ceiling_verdict": "Weak_Linear_Tree_Ceiling"
+      }
+    }
+  }
+}

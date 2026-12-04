@@ -1,0 +1,31 @@
+// ============================================================
+// 策略：OIVOL_BO(20,1.2) + TIMEEXIT(10)@LongOnly（新量仓突破原语 · 焦炭 1day 15年验证版）
+// 设计依据：L3 事件研究发现焦炭 1day 放量与增仓向上突破在 h=5~10 日均收益暴涨 (+457~+650bps)，h=20 回落；
+//           在突破前20日高点时叠加 VOL>=1.2*MA20 与持仓量 OPI 净增加确认，持有 10 日退出
+// Python 验证 (3bps 单边成本):
+//   焦炭 Dev: SR=+0.438 (11笔, WR=81.8%, 捕获率 85.5%, 跨焦煤+0.280/铁矿+0.268, Healthy_Pass)
+//   说明：因近期 Holdout(1.6年) 仅触发 2 笔 (-25.8)，交付 WT8 跑焦炭 2011 上市至今 15 年换月检验大样本
+// ============================================================
+N:=20;
+KVOL:=1.2;
+HBARS:=10;
+
+HI:REF(HHV(HIGH,N),1);
+LO:REF(LLV(LOW,N),1);
+VOLMA:REF(MA(VOL,N),1);
+
+VALID:=BARPOS>N+5 && ISNULL(HI)=0 && ISNULL(VOLMA)=0;
+LC_A:=VALID && CLOSE>HI && VOL>=KVOL*VOLMA && OPI>REF(OPI,1);
+SC_A:=VALID && CLOSE<LO && VOL>=KVOL*VOLMA && OPI>REF(OPI,1);
+ST_A:VALUEWHEN(LC_A||SC_A,IFELSE(LC_A,1,0)),NODRAW;
+
+FRESH_L:=VALID && ST_A=1 && REF(ST_A,1)<>1;
+HOLD_CNT:=IF(BARPOS<=N+5 || ISNULL(HI),0,
+          IF(REF(HOLD_CNT,1)=0,IF(FRESH_L,1,0),
+          IF(ST_A<>1 || REF(HOLD_CNT,1)>=HBARS,0,REF(HOLD_CNT,1)+1)));
+
+DIRV:IFELSE(VALID && HOLD_CNT>0,1,0),NODRAW;
+
+VALID && DIRV=1,BK;
+VALID && DIRV=0,SP;
+AUTOFILTER;

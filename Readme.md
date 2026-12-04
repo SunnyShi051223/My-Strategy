@@ -59,17 +59,20 @@ My Strategy/
 │   ├── SOP_Core.md                    # 通用防泄漏 5 阶段研究方法规范 (四级隔离/研究预算/MTM/GATE)
 │   ├── Single_Variety_SOP_Template.md # 单品种定制可复用五步范式与作战清单
 │   ├── Case_Study_SHFE_CU.md          # 沪铜 30 年实证案例汇编 (含路径索引与避坑提示)
-│   └── Case_Study_DCE_JM.md           # 焦煤防泄漏 5 阶段定制全流程实战与双核 WT8 沉淀
+│   ├── Case_Study_DCE_JM.md           # 焦煤防泄漏 5 阶段定制全流程实战与双核/三剑客 WT8 沉淀
+│   ├── Case_Study_DCE_J.md            # 焦炭定制原语 (TSMOM/Gap/OIVol) 与独立退出模块(TimeExit/吊灯)消融案例
+│   └── Case_Study_CZCE_SH.md          # 烧碱主连 L3 行为发现首战盲测验收 (1h 慢动量高原双品种通过)
 ├── 择时指标库.md                      # 指标原理与策略注册清单说明
 ├── 期货88品种实盘与策略分类.md        # 已实盘 / 待实盘 / 待回测个人追踪台账
 ├── research_engine.py                 # 核心回测引擎 (WF / 账本 / 消融 / 交易日对齐 / Holdout)
-├── sop_toolkit.py                     # 单品种 SOP 工具箱 (Dev档案/GATE同暴露对照/WT8逐日MTM/预算台账)
+├── sop_toolkit.py                     # 单品种 SOP 工具箱 (L3 多尺度行为矩阵/冲击/4象限/GATE对照/WT8逐日MTM/预算台账)
+├── strategy_diagnostics.py            # 确定性策略失败归因引擎 (MFE/MAE捕获率/GATE反事实/尾部依赖/Type A~F标签)
 ├── llm_variety_profiler.py            # AI 品种画像与四大类适配批量生成脚本 (支持 P0~P3 分目录)
 ├── notebook.ipynb                     # 研究开发笔记本
 ├── prompts/
 │   └── variety_portrait_prompt.md     # AI 品种画像提示词规范 (含防误读红线与 evidence_audit Schema)
 ├── data/                              # 88 品种原始行情 ({1day,1hour}.csv) 与 future_list.csv
-├── strategy/                          # 92 个模块化择时策略 (trend / mean_reversion / breakout / volume_combo)
+├── strategy/                          # 92 个初筛策略 + custom_primitives.py (4类行为原语与3类独立退出积木)
 ├── tests/
 │   ├── test_research_engine.py        # 因果性、非零成本账本、隔离性、strategy_spec 与交易日单测
 │   └── test_sop_toolkit.py            # Dev-only防泄漏、GATE对照、WT8逐日MTM、预算与画像兼容单测
@@ -92,7 +95,7 @@ My Strategy/
     │       ├── ablation/              # Stage B: 5 组消融、交易日截面检验、成本阶梯及总图
     │       ├── behavior/              # Stage C: 信号前向衰减与含流动性门控分级表
     │       ├── holdout/               # Stage D: Holdout 全市场明细、按分级/方向汇总与验收总图
-    │       ├── sop_workspace/         # 单品种定制研究档案 (dev_dossier.json / behavior_response_*.csv / research_trials.csv)
+    │       ├── sop_workspace/         # 单品种定制研究档案 (dev_dossier / behavior_matrix / regime_shock / research_trials.csv)
     │       └── ai_portraits/          # 88 品种 AI 画像最终档案
     │           ├── ai_variety_portraits.csv   # 88 品种四大类评分、大致策略与卡片路径总表
     │           ├── ALL_VARIETIES_PORTRAIT.md  # 全市场画像手册汇总
@@ -110,9 +113,13 @@ My Strategy/
    D:\Anaconda3\envs\TqSDK\python.exe tests/test_research_engine.py
    D:\Anaconda3\envs\TqSDK\python.exe tests/test_sop_toolkit.py
    ```
-2. **生成单个重点品种的 Stage 1 Dev-only 行为研究档案**：
+2. **生成单个重点品种的 Stage 1 L3 行为发现与 Dev-only 档案**（自动产出多尺度矩阵 + 冲击/四象限 + Ridge/决策树天花板）：
    ```powershell
    D:\Anaconda3\envs\TqSDK\python.exe -c "import sop_toolkit as st; st.build_dev_stage1_dossier('烧碱主连')"
+   ```
+3. **对 WT8 信号明细执行透视病理诊断**（含 MFE/MAE、4象限、尾部占比与 `Type A~F` 标签）：
+   ```powershell
+   D:\Anaconda3\envs\TqSDK\python.exe -c "import strategy_diagnostics as sd; print(sd.diagnose_wt8_csv('feature/焦煤主连/1day/wt8_test/OUTSIDEBAR_REV@LS.csv', 'feature/焦煤主连/1day/ts_features.csv', multiplier=60.0)['diagnosis_summary'])"
    ```
 3. **重跑或增量生成 AI 品种画像卡**（自动按 `P0/P1/P2/P3` 归档，支持断点续跑）：
    ```powershell

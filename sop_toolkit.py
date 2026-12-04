@@ -215,10 +215,328 @@ def compute_dev_behavior_response(
     return pd.DataFrame(rows)
 
 
+def _nw_tstat(x: np.ndarray, max_lag: int = 1) -> float:
+    """Newey-West HAC t 统计量，防止重叠持有期 h 制造虚假高 t 值。"""
+    arr = np.asarray(x, dtype=float)
+    arr = arr[np.isfinite(arr)]
+    n = len(arr)
+    if n < 15:
+        return 0.0
+    mu = float(np.mean(arr))
+    d = arr - mu
+    gamma0 = float(np.dot(d, d) / n)
+    var = gamma0
+    lags = min(max(int(max_lag), 0), max(n // 5, 1))
+    for k in range(1, lags + 1):
+        w = 1.0 - k / (lags + 1.0)
+        gk = float(np.dot(d[k:], d[:-k]) / n)
+        var += 2.0 * w * gk
+    se = np.sqrt(max(var / n, 1e-18))
+    return float(mu / se)
+
+
+def compute_dev_multiscale_matrix(
+    ts_df: pd.DataFrame,
+    dev_end: int,
+    timeframe: str,
+    lookbacks: Tuple[int, ...] = (5, 10, 20, 40, 60),
+    horizons: Tuple[int, ...] = (1, 3, 5, 10, 20),
+) -> pd.DataFrame:
+    """
+    L3 多尺度市场行为原语响应矩阵 (严格仅使用 [0 : dev_end]):
+      - Momentum: sign(C_t/C_{t-n}-1) 顺势持有 h 根 (O_{t+1} -> C_{t+h})
+      - Deviation_Revert_Long / Short: (ln C - MA_n)/STD_n 极端偏离(±2σ)回归
+      - Breakout: n 根极值通道突破顺势
+      同步汇报扣长期漂移超额收益 (excess_vs_drift_bps) 与 Newey-West HAC t 值。
+    """
+    df = ts_df.iloc[:dev_end].copy().reset_index(drop=True)
+    n_len = len(df)
+    max_n = max(lookbacks)
+    max_h = max(horizons)
+    if n_len < max_n + max_h + 20:
+        return pd.DataFrame()
+
+    o = df["open"].to_numpy(dtype=float)
+    h_px = df["high"].to_numpy(dtype=float)
+    l_px = df["low"].to_numpy(dtype=float)
+    c = df["close"].to_numpy(dtype=float)
+    log_c = np.log(np.maximum(c, 1e-8))
+    c_ser = pd.Series(c)
+    lc_ser = pd.Series(log_c)
+    h_ser = pd.Series(h_px)
+    l_ser = pd.Series(l_px)
+
+    # 预先计算各持有期从次根开盘成交的前向收益 R_{t,h}^{exec} (bps) 及无条件漂移基线
+    fwd_bps: Dict[int, np.ndarray] = {}
+    drift_bps: Dict[int, float] = {}
+    entry = np.concatenate((o[1:], [np.nan]))
+    ok_e = np.isfinite(entry) & (entry > 0)
+    for hz in horizons:
+        ex = np.concatenate((c[hz:], np.full(hz, np.nan)))
+        r = np.where(ok_e & np.isfinite(ex), (ex - entry) / np.maximum(entry, 1e-8) * 10000.0, np.nan)
+        fwd_bps[hz] = r
+        valid_r = r[max_n : n_len - max_h]
+        drift_bps[hz] = float(np.nanmean(valid_r)) if np.isfinite(valid_r).any() else 0.0
+
+    rows = []
+    sl = slice(max_n, n_len - max_h)
+
+    def _record(prim: str, lb: int, hz: int, sig: np.ndarray, idxs: np.ndarray):
+        if len(idxs) < 15:
+            return
+        r_raw = fwd_bps[hz][idxs]
+        ok = np.isfinite(r_raw)
+        if np.sum(ok) < 15:
+            return
+        s_ok = sig[idxs][ok]
+        r_ok = r_raw[ok]
+        strat_ret = s_ok * r_ok
+        excess = s_ok * (r_ok - drift_bps[hz])
+        t_val = _nw_tstat(strat_ret, max_lag=hz)
+        rows.append({
+            "timeframe": timeframe,
+            "primitive": prim,
+            "lookback_n": int(lb),
+            "horizon_h": int(hz),
+            "n_obs": int(len(strat_ret)),
+            "mean_bps": round(float(np.mean(strat_ret)), 2),
+            "excess_vs_drift_bps": round(float(np.mean(excess)), 2),
+            "hit_rate": round(float(np.mean(strat_ret > 0)), 4),
+            "nw_t_stat": round(t_val, 2),
+            "is_sig_2t": bool(abs(t_val) >= 2.0),
+        })
+
+    for lb in lookbacks:
+        mom = c_ser.pct_change(lb).to_numpy(dtype=float)
+        sig_m = np.where(mom > 0, 1.0, np.where(mom < 0, -1.0, 0.0))
+        idx_m = np.where((sig_m != 0) & (np.arange(n_len) >= max_n) & (np.arange(n_len) < n_len - max_h))[0]
+
+        mu = lc_ser.rolling(lb, min_periods=lb).mean().to_numpy(dtype=float)
+        sd = lc_ser.rolling(lb, min_periods=lb).std(ddof=1).to_numpy(dtype=float)
+        z = np.where(sd > 1e-12, (log_c - mu) / sd, np.nan)
+        idx_zl = np.where((z < -2.0) & (np.arange(n_len) >= max_n) & (np.arange(n_len) < n_len - max_h))[0]
+        idx_zs = np.where((z > 2.0) & (np.arange(n_len) >= max_n) & (np.arange(n_len) < n_len - max_h))[0]
+
+        for hz in horizons:
+            _record("Momentum", lb, hz, sig_m, idx_m)
+            _record("Deviation_Revert_Long", lb, hz, np.ones(n_len), idx_zl)
+            _record("Deviation_Revert_Short", lb, hz, -np.ones(n_len), idx_zs)
+
+        if lb >= 10:
+            hi_prev = h_ser.rolling(lb, min_periods=lb).max().shift(1).to_numpy(dtype=float)
+            lo_prev = l_ser.rolling(lb, min_periods=lb).min().shift(1).to_numpy(dtype=float)
+            sig_bo = np.where(c > hi_prev, 1.0, np.where(c < lo_prev, -1.0, 0.0))
+            idx_bo = np.where((sig_bo != 0) & (np.arange(n_len) >= max_n) & (np.arange(n_len) < n_len - max_h))[0]
+            for hz in horizons:
+                if hz >= 5:
+                    _record("Breakout", lb, hz, sig_bo, idx_bo)
+
+    return pd.DataFrame(rows)
+
+
+def compute_dev_shock_and_quadrants(ts_df: pd.DataFrame, dev_end: int, timeframe: str) -> dict:
+    """
+    L2/L3 状态与极端冲击响应表 (严格 Dev-only):
+      1. 波动率标准化冲击 Shock_t = r_t / sigma_{t-1} (1~2σ, 2~3σ, >3σ 分多空)
+      2. 隔夜跳空冲击 (|gap| > 1.5σ 上/下跳空后续延续 vs 回补)
+      3. 因果 2x2 状态象限 (High/Low Vol x High/Low ER) 下的漂移、动量(20,10)与回归(20,5)
+    """
+    df = ts_df.iloc[:dev_end].copy().reset_index(drop=True)
+    n_len = len(df)
+    if n_len < 160:
+        return {"sufficient": False}
+
+    o = df["open"].to_numpy(dtype=float)
+    c = df["close"].to_numpy(dtype=float)
+    lr = df["log_ret"].to_numpy(dtype=float) if "log_ret" in df.columns else np.concatenate(([0.0], np.diff(np.log(np.maximum(c, 1e-8)))))
+    sigma_lag = pd.Series(lr).rolling(20, min_periods=15).std(ddof=1).shift(1).to_numpy(dtype=float)
+    shock = np.where(sigma_lag > 1e-12, lr / sigma_lag, np.nan)
+
+    entry = np.concatenate((o[1:], [np.nan]))
+    ok_e = np.isfinite(entry) & (entry > 0)
+    fwd = {}
+    for hz in (1, 5, 10, 20):
+        ex = np.concatenate((c[hz:], np.full(hz, np.nan)))
+        fwd[hz] = np.where(ok_e & np.isfinite(ex), (ex - entry) / np.maximum(entry, 1e-8) * 10000.0, np.nan)
+
+    valid_idx = (np.arange(n_len) >= 40) & (np.arange(n_len) < n_len - 20)
+    shock_rows = []
+    buckets = [
+        ("Up_1_2s", 1.0, 2.0, 1.0), ("Up_2_3s", 2.0, 3.0, 1.0), ("Up_gt3s", 3.0, 99.0, 1.0),
+        ("Down_1_2s", -2.0, -1.0, -1.0), ("Down_2_3s", -3.0, -2.0, -1.0), ("Down_gt3s", -99.0, -3.0, -1.0),
+    ]
+    for bname, lo_b, hi_b, d in buckets:
+        idxs = np.where(valid_idx & np.isfinite(shock) & (shock >= lo_b) & (shock < hi_b))[0]
+        if len(idxs) < 8:
+            continue
+        rec = {"bucket": bname, "dir": int(d), "n_events": int(len(idxs))}
+        for hz in (1, 5, 10, 20):
+            r = d * fwd[hz][idxs]
+            rec[f"cont_bps_h{hz}"] = round(float(np.nanmean(r)), 1)
+            rec[f"cont_hit_h{hz}"] = round(float(np.nanmean(r > 0)), 3)
+        shock_rows.append(rec)
+
+    # 隔夜跳空冲击
+    gap_rows = []
+    if "overnight_ret" in df.columns:
+        ov = df["overnight_ret"].to_numpy(dtype=float)
+        ov_sd = pd.Series(ov).rolling(60, min_periods=20).std(ddof=1).shift(1).to_numpy(dtype=float)
+        ov_z = np.where(ov_sd > 1e-12, ov / ov_sd, np.nan)
+        for gname, mask, d in (
+            ("GapUp_gt1.5s", valid_idx & (ov_z > 1.5), 1.0),
+            ("GapDown_lt1.5s", valid_idx & (ov_z < -1.5), -1.0),
+        ):
+            idxs = np.where(mask)[0]
+            if len(idxs) >= 8:
+                gap_rows.append({
+                    "gap_event": gname, "n_events": int(len(idxs)),
+                    "cont_bps_h1": round(float(np.nanmean(d * fwd[1][idxs])), 1),
+                    "cont_bps_h5": round(float(np.nanmean(d * fwd[5][idxs])), 1),
+                    "cont_bps_h10": round(float(np.nanmean(d * fwd[10][idxs])), 1),
+                })
+
+    # 因果 2x2 市场状态象限
+    win_q = 120 if timeframe == "1day" else 360
+    min_q = 40 if timeframe == "1day" else 120
+    natr = pd.Series(df["natr_14"].to_numpy(float)) if "natr_14" in df.columns else pd.Series(sigma_lag)
+    er20 = pd.Series(df["er_20"].to_numpy(float)) if "er_20" in df.columns else (pd.Series(c).diff(20).abs() / pd.Series(c).diff().abs().rolling(20).sum())
+    vm = natr.rolling(win_q, min_periods=min_q).median().shift(1).to_numpy(float)
+    em = er20.rolling(win_q, min_periods=min_q).median().shift(1).to_numpy(float)
+    v_a, e_a = natr.to_numpy(float), er20.to_numpy(float)
+    ok_q = valid_idx & np.isfinite(vm) & np.isfinite(em) & np.isfinite(v_a) & np.isfinite(e_a)
+
+    mom20 = pd.Series(c).pct_change(20).to_numpy(float)
+    sig_m20 = np.where(mom20 > 0, 1.0, np.where(mom20 < 0, -1.0, np.nan))
+    lc = np.log(np.maximum(c, 1e-8))
+    z20 = ((pd.Series(lc) - pd.Series(lc).rolling(20).mean()) / pd.Series(lc).rolling(20).std(ddof=1)).to_numpy(float)
+
+    quad_out = {}
+    for qlbl, qmask in (
+        ("HighVol_HighER", ok_q & (v_a >= vm) & (e_a >= em)),
+        ("HighVol_LowER", ok_q & (v_a >= vm) & (e_a < em)),
+        ("LowVol_HighER", ok_q & (v_a < vm) & (e_a >= em)),
+        ("LowVol_LowER", ok_q & (v_a < vm) & (e_a < em)),
+    ):
+        idxs = np.where(qmask)[0]
+        if len(idxs) < 20:
+            continue
+        m_ret = sig_m20[idxs] * fwd[10][idxs]
+        z_idx = idxs[np.abs(z20[idxs]) > 2.0]
+        z_ret = (-np.sign(z20[z_idx])) * fwd[5][z_idx] if len(z_idx) >= 5 else np.array([])
+        quad_out[qlbl] = {
+            "n_bars": int(len(idxs)),
+            "drift_bps_h5": round(float(np.nanmean(fwd[5][idxs])), 1),
+            "mom20_h10_bps": round(float(np.nanmean(m_ret)), 1) if np.isfinite(m_ret).any() else None,
+            "mom20_h10_t": round(_nw_tstat(m_ret, 10), 2),
+            "z20_rev_h5_bps": round(float(np.nanmean(z_ret)), 1) if len(z_ret) >= 5 else None,
+            "z20_rev_n": int(len(z_ret)),
+        }
+
+    return {"sufficient": True, "shock_ladder": shock_rows, "gap_shocks": gap_rows, "regime_quadrants": quad_out}
+
+
+def check_linear_tree_predictability(ts_df: pd.DataFrame, dev_end: int, horizon: int = 5) -> dict:
+    """
+    Dev 期时间序列可预测性天花板基准 (纯 NumPy 滚动 OOS):
+      用 7 个基础因果特征 (mom_5, mom_20, z_20, er_20, natr_14, vol_z20, doi_chg)
+      做 3 折扩展窗口 Ridge 回归与单层决策树桩预测 h 根后收益，判断量价特征空间是否存在可提取信号。
+    """
+    df = ts_df.iloc[:dev_end].copy().reset_index(drop=True)
+    n_len = len(df)
+    if n_len < 300:
+        return {"sufficient": False}
+
+    o = df["open"].to_numpy(float)
+    c = df["close"].to_numpy(float)
+    v = df["volume"].to_numpy(float)
+    cs = pd.Series(c)
+    lc = pd.Series(np.log(np.maximum(c, 1e-8)))
+    vs = pd.Series(v)
+
+    feats = pd.DataFrame({
+        "mom5": cs.pct_change(5),
+        "mom20": cs.pct_change(20),
+        "z20": (lc - lc.rolling(20).mean()) / lc.rolling(20).std(ddof=1).replace(0, np.nan),
+        "er20": df["er_20"] if "er_20" in df.columns else cs.diff(20).abs() / cs.diff().abs().rolling(20).sum(),
+        "natr14": df["natr_14"] if "natr_14" in df.columns else cs.pct_change().rolling(14).std(),
+        "vol_z20": (vs - vs.rolling(20).mean()) / vs.rolling(20).std(ddof=1).replace(0, np.nan),
+        "doi_chg": df["oi_chg_pct"] if "oi_chg_pct" in df.columns else 0.0,
+    })
+    entry = np.concatenate((o[1:], [np.nan]))
+    ex = np.concatenate((c[horizon:], np.full(horizon, np.nan)))
+    y = np.where((entry > 0) & np.isfinite(entry) & np.isfinite(ex), (ex - entry) / np.maximum(entry, 1e-8), np.nan)
+
+    valid = np.all(np.isfinite(feats.to_numpy(float)), axis=1) & np.isfinite(y)
+    X_all = feats.to_numpy(float)
+    idx_v = np.where(valid)[0]
+    if len(idx_v) < 200:
+        return {"sufficient": False}
+
+    # 3 折严格时间序列扩展窗口验证 (后 60% 分 3 段 OOS)
+    start_v = idx_v[0]
+    n_v = len(idx_v)
+    cuts = [int(n_v * 0.4), int(n_v * 0.6), int(n_v * 0.8), n_v]
+    ridge_preds, stump_preds, y_true = [], [], []
+
+    for f_i in range(3):
+        tr_idx = idx_v[: cuts[f_i] - horizon]
+        te_idx = idx_v[cuts[f_i] : cuts[f_i + 1]]
+        if len(tr_idx) < 80 or len(te_idx) < 20:
+            continue
+        X_tr, y_tr = X_all[tr_idx], y[tr_idx]
+        X_te, y_te = X_all[te_idx], y[te_idx]
+        mu_x = X_tr.mean(axis=0)
+        sd_x = np.where(X_tr.std(axis=0) > 1e-12, X_tr.std(axis=0), 1.0)
+        Z_tr = (X_tr - mu_x) / sd_x
+        Z_te = (X_te - mu_x) / sd_x
+        y_mu = float(y_tr.mean())
+        # Ridge 求解 (lambda = 50)
+        d_f = Z_tr.shape[1]
+        w = np.linalg.solve(Z_tr.T @ Z_tr + 50.0 * np.eye(d_f), Z_tr.T @ (y_tr - y_mu))
+        ridge_preds.append(y_mu + Z_te @ w)
+
+        # 单层最佳特征阈值树桩 (在训练集搜 5 分位切点)
+        best_j, best_thr, best_left, best_right, best_sse = 0, 0.0, y_mu, y_mu, 1e18
+        for j in range(d_f):
+            col = Z_tr[:, j]
+            for q in (0.2, 0.35, 0.5, 0.65, 0.8):
+                thr = float(np.quantile(col, q))
+                m_l = col <= thr
+                if np.sum(m_l) < 15 or np.sum(~m_l) < 15:
+                    continue
+                ml, mr = float(y_tr[m_l].mean()), float(y_tr[~m_l].mean())
+                sse = float(np.sum((y_tr[m_l] - ml) ** 2) + np.sum((y_tr[~m_l] - mr) ** 2))
+                if sse < best_sse:
+                    best_sse, best_j, best_thr, best_left, best_right = sse, j, thr, ml, mr
+        stump_preds.append(np.where(Z_te[:, best_j] <= best_thr, best_left, best_right))
+        y_true.append(y_te)
+
+    if not y_true:
+        return {"sufficient": False}
+    yp_r = np.concatenate(ridge_preds)
+    yp_s = np.concatenate(stump_preds)
+    yt = np.concatenate(y_true)
+    ic_r = _safe_corr(yp_r, yt)
+    ic_s = _safe_corr(yp_s, yt)
+    gross_r_bps = float(np.mean(np.sign(yp_r) * yt) * 10000.0)
+    gross_s_bps = float(np.mean(np.sign(yp_s) * yt) * 10000.0)
+    verdict = "Signal_Present" if ((ic_r or 0) > 0.04 or (ic_s or 0) > 0.04) else "Weak_Linear_Tree_Ceiling"
+    return {
+        "sufficient": True,
+        "horizon_bars": horizon,
+        "oos_samples": int(len(yt)),
+        "ridge_oos_ic": ic_r,
+        "ridge_sign_gross_bps": round(gross_r_bps, 2),
+        "stump_oos_ic": ic_s,
+        "stump_sign_gross_bps": round(gross_s_bps, 2),
+        "ceiling_verdict": verdict,
+    }
+
+
 def build_dev_stage1_dossier(
     sym: str, feature_dir: Path = FEATURE_DIR, out_root: Path = SOP_WORKSPACE_DIR
 ) -> dict:
-    """生成严格仅含开发期数据的 Stage 1 档案 (dev_dossier.json + behavior_response_{1day,1h}.csv)。"""
+    """生成严格仅含开发期数据的 Stage 1 档案 (stat_profile_dev + behavior_response + L3 多尺度矩阵 + 冲击/四象限 + 模型天花板)。"""
     var_out = out_root / sym
     var_out.mkdir(parents=True, exist_ok=True)
     dossier = {"variety_name": sym, "created_at_utc": datetime.now(timezone.utc).isoformat(), "timeframes": {}}
@@ -238,10 +556,29 @@ def build_dev_stage1_dossier(
         beh_df = compute_dev_behavior_response(ts_df, dev_end, tf)
         beh_path = var_out / f"behavior_response_{tf}.csv"
         beh_df.to_csv(beh_path, index=False, encoding="utf-8-sig")
+
+        mat_df = compute_dev_multiscale_matrix(ts_df, dev_end, tf)
+        mat_path = var_out / f"behavior_matrix_{tf}.csv"
+        mat_df.to_csv(mat_path, index=False, encoding="utf-8-sig")
+
+        shock_quad = compute_dev_shock_and_quadrants(ts_df, dev_end, tf)
+        ceil = check_linear_tree_predictability(ts_df, dev_end, horizon=5)
+        rs_obj = {"timeframe": tf, "as_of_date": prof["as_of_date"], "shock_and_quadrants": shock_quad, "stat_learning_ceiling": ceil}
+        rs_path = var_out / f"regime_shock_{tf}.json"
+        rs_path.write_text(json.dumps(rs_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        sig_cells = mat_df[mat_df["is_sig_2t"]] if len(mat_df) > 0 else pd.DataFrame()
+        top_cells = sig_cells.reindex(sig_cells["excess_vs_drift_bps"].abs().sort_values(ascending=False).index).head(6).to_dict(orient="records") if len(sig_cells) > 0 else []
+
         dossier["timeframes"][tf] = {
             "stat_profile_dev": prof,
             "behavior_response_file": str(beh_path.name),
             "behavior_events_count": int(len(beh_df)),
+            "behavior_matrix_file": str(mat_path.name),
+            "regime_shock_file": str(rs_path.name),
+            "multiscale_sig_cells_count": int(len(sig_cells)),
+            "top_multiscale_discoveries": top_cells,
+            "stat_learning_ceiling": ceil,
         }
 
     dos_path = var_out / "dev_dossier.json"

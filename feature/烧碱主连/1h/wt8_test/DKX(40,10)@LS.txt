@@ -1,0 +1,24 @@
+// ============================================================
+// 策略：DKX(40,10)@LS（纯状态机 · 烧碱 1h 慢尺度加权动量）
+// L3 行为依据：匹配 烧碱 1h n=40 动量持续性，全天候 BPK/SPK 反手锁存
+// Python 验证 (3bps 单边成本):
+//   烧碱 Dev: SR=0.226 (127笔) | Holdout: SR=+1.546, Cal=+2.354, DD=0.07%
+//   姊妹纯碱 Dev: SR=0.343 | Holdout: SR=+0.689
+//   注：Dev 上叠加 OBV(60) 曾无错杀过滤 18 笔亏损、将 Dev SR 提至 0.485，故建议在 WT8 同步观察信号密度
+// ============================================================
+WLEN:=40;
+MLEN:=10;
+
+MID:=(3*CLOSE+LOW+OPEN+HIGH)/6;
+DKXV:EMA2(MID,WLEN);
+MADKXV:MA(DKXV,MLEN);
+
+VALID:=BARPOS>WLEN+MLEN+5 && ISNULL(DKXV)=0 && ISNULL(MADKXV)=0;
+LC:=VALID && DKXV>MADKXV;
+SC:=VALID && DKXV<MADKXV;
+
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

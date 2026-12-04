@@ -1,0 +1,21 @@
+// ============================================================
+// 策略：MA_CROSS(20,60)@ShortOnly（纯状态机 · 烧碱 1h 偏空动量主力）
+// Python 验证 (3bps 单边成本):
+//   烧碱 Dev: SR=0.668 (37笔) | 唯一一次 Holdout (2026.05-10): SR=+1.967, Cal=+3.217, DD=0.05%
+//   姊妹纯碱 Dev: SR=0.644 | Holdout: SR=+0.987 (跨品种双盲大胜)
+// ============================================================
+N1:=20;
+N2:=60;
+
+MA1:MA(CLOSE,N1);
+MA2:MA(CLOSE,N2);
+
+VALID:=BARPOS>N2+5 && ISNULL(MA2)=0;
+SC:=VALID && MA1<MA2;
+EC:=VALID && MA1>MA2;
+
+DIRV:VALUEWHEN(SC||EC,IFELSE(SC,-1,0)),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;
