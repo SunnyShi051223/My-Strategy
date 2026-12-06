@@ -1,0 +1,79 @@
+// ============================================================
+// 策略：1day TSMOM(10)+CHANDELIER(14,3.0) + 黑色扩散共振 Breadth_3of5(N=20, HardAnd)@LS
+// 适用图表：焦炭主连 / 焦煤主连 / 螺纹主连 / 热卷主连 日线(1day)图
+// Python Dev实证(3bps):
+//   • 黑色5品种组合: SR 0.172 -> 0.414 (2.4x) | MaxDD 50.97% -> 29.46% | Calmar 0.079 -> 0.317 (4x)
+//   • 5/5 全部品种均击败同暴露随机门控 (beats_rand = 0.733 ~ 0.967)
+//   • 焦炭活跃度: 23.8笔/年, 最长空仓仅 30 天
+// 部署前置条件：
+//   1. 先在指标库建好 FER_MOM (见 0_指标库新建保存_FER_MOM.txt)
+//   2. 本文件共使用 4 条 #IMPORT (4 个兄弟主连 + 本图自身直接算 UP20)，未超 6 个限制；
+//      若放到焦煤/螺纹/热卷日线图，只需把本品种对应那行替换成 J0000；#IMPORT 行尾勿加分号
+// ============================================================
+
+#CALL [8394, FER_MOM] AS SB1
+#CALL [1934, FER_MOM] AS SB2
+#CALL [6894, FER_MOM] AS SB3
+#CALL [2453, FER_MOM] AS SB4
+
+N:=10;
+ATRN:=14;
+MULT:=3.0;
+
+// 1. 昨日已收盘的黑色5品种 20日扩散共振度
+V_0 := IFELSE(BARPOS>22 && ISNULL(REF(CLOSE,21))=0, 1, 0);
+U_0 := IFELSE(V_0=1 && REF(CLOSE,1)>REF(CLOSE,21), 1, 0);
+
+V_1 := IFELSE(ISNULL(SB1.OK20), 0, SB1.OK20);
+V_2 := IFELSE(ISNULL(SB2.OK20), 0, SB2.OK20);
+V_3 := IFELSE(ISNULL(SB3.OK20), 0, SB3.OK20);
+V_4 := IFELSE(ISNULL(SB4.OK20), 0, SB4.OK20);
+VALID_N:V_0 + V_1 + V_2 + V_3 + V_4,NODRAW;
+
+U_1 := IFELSE(ISNULL(SB1.UP20), 0, SB1.UP20);
+U_2 := IFELSE(ISNULL(SB2.UP20), 0, SB2.UP20);
+U_3 := IFELSE(ISNULL(SB3.UP20), 0, SB3.UP20);
+U_4 := IFELSE(ISNULL(SB4.UP20), 0, SB4.UP20);
+BULL_CNT:U_0 + U_1 + U_2 + U_3 + U_4,NODRAW;
+
+BULL_RATIO:BULL_CNT / MAX(VALID_N, 1),NODRAW;
+// 5品种全部上市时: >=0.59 等价于 >=3/5; <=0.41 等价于 <=2/5
+GATE_L := VALID_N>=2 && BULL_RATIO>=0.59;
+GATE_S := VALID_N>=2 && BULL_RATIO<=0.41;
+
+// 2. 本品种纯表达式 TSMOM(10) + 双向 Chandelier(14, 3.0)
+TRV := MAX(MAX(HIGH-LOW, ABS(HIGH-REF(CLOSE,1))), ABS(LOW-REF(CLOSE,1)));
+ATRV:MA(TRV, ATRN);
+
+VALID_BASE := BARPOS>MAX(N+ATRN+2, 24) && ISNULL(ATRV)=0 && VALID_N>=2;
+ENT_L := CLOSE>REF(CLOSE, N);
+ENT_S := CLOSE<REF(CLOSE, N);
+
+FRESH_L := VALID_BASE && ENT_L && REF(ENT_L,1)=0;
+FRESH_S := VALID_BASE && ENT_S && REF(ENT_S,1)=0;
+
+BL_L := BARSLAST(FRESH_L);
+DN_L := IFELSE(ISNULL(BL_L), 1, BL_L+1);
+PEAK_H:HHV(HIGH, DN_L),NODRAW;
+
+BL_S := BARSLAST(FRESH_S);
+DN_S := IFELSE(ISNULL(BL_S), 1, BL_S+1);
+TROUGH_L:LLV(LOW, DN_S),NODRAW;
+
+EXIT_L := VALID_BASE && FRESH_L=0 && (ENT_L=0 || CLOSE<PEAK_H-MULT*ATRV);
+EXIT_S := VALID_BASE && FRESH_S=0 && (ENT_S=0 || CLOSE>TROUGH_L+MULT*ATRV);
+
+RAW_L := VALUEWHEN(FRESH_L || EXIT_L, IFELSE(FRESH_L, 1, 0));
+RAW_S := VALUEWHEN(FRESH_S || EXIT_S, IFELSE(FRESH_S, -1, 0));
+A_POS := IFELSE(RAW_L=1, 1, IFELSE(RAW_S=-1, -1, 0));
+
+// 3. HardAnd 门控: 必须同时满足基石持仓 + 板块扩散共振方向
+POS_STATE:IFELSE(VALID_BASE && A_POS=1 && GATE_L, 1, IFELSE(VALID_BASE && A_POS=-1 && GATE_S, -1, 0)),NODRAW;
+
+VALID_BASE && POS_STATE=1 && REF(POS_STATE,1)=-1, BPK;
+VALID_BASE && POS_STATE=-1 && REF(POS_STATE,1)=1, SPK;
+VALID_BASE && POS_STATE=1, BK;
+VALID_BASE && POS_STATE=-1, SK;
+VALID_BASE && POS_STATE=0, SP;
+VALID_BASE && POS_STATE=0, BP;
+AUTOFILTER;

@@ -351,6 +351,8 @@ def diagnose_wt8_csv(
     init_capital: float = INIT_CAPITAL,
     end_date: Optional[str] = None,
     base_wt8_csv_path: Optional[Path] = None,
+    *,
+    contract_ohlc: Optional[pd.DataFrame] = None,
 ) -> dict:
     """
     基于 WT8 信号明细 CSV 与主连日线 OHLCV/状态，完成透视体检：
@@ -363,11 +365,10 @@ def diagnose_wt8_csv(
     daily_df = daily_df.sort_values("trade_date").drop_duplicates("trade_date", keep="last").reset_index(drop=True)
     daily_df["regime"] = build_causal_regime_labels(daily_df, timeframe="1day")
 
-    sig_df = st._parse_wt8_signal_rows(Path(wt8_csv_path))
+    sig_df = st._parse_wt8_signal_rows(Path(wt8_csv_path), end_date=end_date)
     if end_date is not None:
-        end_dt = pd.to_datetime(end_date) + pd.Timedelta(days=1) - pd.Timedelta(seconds=1)
-        sig_df = sig_df[sig_df["datetime"] <= end_dt].reset_index(drop=True)
-        daily_df = daily_df[daily_df["trade_date"] <= pd.to_datetime(end_date)].reset_index(drop=True)
+        cutoff = pd.Timestamp(end_date).tz_localize(None).normalize()
+        daily_df = daily_df[daily_df["trade_date"] <= cutoff].reset_index(drop=True)
 
     # 逐笔重建真实开平交易及持仓窗口
     sig_df["trade_date"] = _strip_tz(map_futures_trading_day(sig_df["datetime"])) if len(sig_df) else pd.DatetimeIndex([])
@@ -375,6 +376,11 @@ def diagnose_wt8_csv(
     min_daily = daily_df["trade_date"].min()
     h_arr = daily_df["high"].to_numpy(dtype=float)
     l_arr = daily_df["low"].to_numpy(dtype=float)
+    contract_paths = {}
+    if contract_ohlc is not None:
+        marks = contract_ohlc.assign(trade_date=_strip_tz(contract_ohlc["datetime"]).normalize())
+        contract_paths = {contract: group.set_index("trade_date").sort_index()
+                          for contract, group in marks.groupby("contract")}
 
     trades_out = []
     cur_pos = 0
@@ -388,21 +394,26 @@ def diagnose_wt8_csv(
             ed, xd = open_ev["trade_date"], ev["trade_date"]
             hold_days = max(int((xd - ed).days), 1)
             mfe_bps, mae_bps, cap = np.nan, np.nan, np.nan
-            if ed >= min_daily and xd in date_to_idx and ed in date_to_idx and ep > 0:
+            hi_w, lo_w = np.nan, np.nan
+            contract_path = contract_paths.get(open_ev["contract"])
+            if contract_path is not None and ed in contract_path.index and xd in contract_path.index:
+                # Exclude entry/exit-day ranges whose extremes may fall outside the fill interval.
+                inside = contract_path[(contract_path.index > ed) & (contract_path.index < xd)]
+                hi_w = max(ep, float(ev["price"]), inside["high"].max())
+                lo_w = min(ep, float(ev["price"]), inside["low"].min())
+            elif contract_ohlc is None and ed >= min_daily and xd in date_to_idx and ed in date_to_idx:
                 i0, i1 = date_to_idx[ed], date_to_idx[xd]
-                if i1 >= i0:
-                    hi_w = float(np.max(h_arr[i0 : i1 + 1]))
-                    lo_w = float(np.min(l_arr[i0 : i1 + 1]))
-                    if cur_pos > 0:
-                        mfe_bps = max((hi_w - ep) / ep * 10000.0, 0.0)
-                        mae_bps = max((ep - lo_w) / ep * 10000.0, 0.0)
-                    else:
-                        mfe_bps = max((ep - lo_w) / ep * 10000.0, 0.0)
-                        mae_bps = max((hi_w - ep) / ep * 10000.0, 0.0)
-                    ret_bps = (net_tr / max(multiplier * ep, 1e-9)) * 10000.0
-                    cap = (ret_bps / mfe_bps) if mfe_bps > 1e-6 else np.nan
+                hi_w = float(np.max(h_arr[i0 : i1 + 1]))
+                lo_w = float(np.min(l_arr[i0 : i1 + 1]))
+            if ep > 0 and np.isfinite(hi_w) and np.isfinite(lo_w):
+                up, down = (hi_w - ep) / ep * 10000.0, (ep - lo_w) / ep * 10000.0
+                mfe_bps, mae_bps = (max(up, 0.0), max(down, 0.0)) if cur_pos > 0 else (max(down, 0.0), max(up, 0.0))
+                ret_bps = (net_tr / (multiplier * ep)) * 10000.0
+                cap = (ret_bps / mfe_bps) if mfe_bps > 1e-6 else np.nan
             trades_out.append({
                 "entry_date": ed, "exit_date": xd, "dir": cur_pos, "hold_days": hold_days,
+                "contract": open_ev["contract"], "entry_time": open_ev["datetime"], "exit_time": ev["datetime"],
+                "entry_price": ep, "exit_price": float(ev["price"]), "exit_signal": ev["signal"],
                 "pnl": net_tr, "fee": float(open_ev["fee"]) + float(ev["fee"]),
                 "mfe_bps": mfe_bps, "mae_bps": mae_bps, "capture": cap,
             })
@@ -412,10 +423,11 @@ def diagnose_wt8_csv(
         cur_pos = new_pos
 
     # 逐日 MTM
-    mtm_res = st.reconstruct_wt8_daily_mtm(wt8_csv_path, daily_df, multiplier=multiplier, init_capital=init_capital)
+    mtm_res = st.reconstruct_wt8_daily_mtm(
+        wt8_csv_path, daily_df, multiplier=multiplier, init_capital=init_capital, end_date=end_date,
+        contract_ohlc=contract_ohlc,
+    )
     mtm_df = mtm_res["mtm_df"]
-    if end_date is not None and len(mtm_df) > 0:
-        mtm_df = mtm_df[mtm_df["trade_date"] <= end_date].reset_index(drop=True)
     mtm_sum = st._summarize_mtm_slice(mtm_df, init_capital) if len(mtm_df) >= 2 else {}
 
     tr_df = pd.DataFrame(trades_out)
@@ -470,7 +482,8 @@ def diagnose_wt8_csv(
     # 若提供基准基石 WT8 CSV，则做 GATE 反事实比较（匹配 +-2 天同向入场）
     counterfactual = None
     if base_wt8_csv_path is not None and len(tr_df) > 0:
-        base_diag = diagnose_wt8_csv(base_wt8_csv_path, daily_df, multiplier=multiplier, init_capital=init_capital, end_date=end_date, base_wt8_csv_path=None)
+        base_diag = diagnose_wt8_csv(base_wt8_csv_path, daily_df, multiplier=multiplier,
+                                     init_capital=init_capital, end_date=end_date, contract_ohlc=contract_ohlc)
         b_trades = base_diag.get("_trades_df", pd.DataFrame())
         if len(b_trades) > 0:
             passed_cnt, blocked_cnt = 0, 0

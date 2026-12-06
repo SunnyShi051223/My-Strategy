@@ -1,0 +1,62 @@
+{
+  "frozen_at_utc": "2026-12-05T15:32:23.764880+00:00",
+  "dev_report_sha": "98d54419bb49552ec17a30e85352bc257db1be79ec954206432097921e8d4887",
+  "audit_sha": "ad85320a91ef3bb0905b4a6fb6c5bcaa6fe041aecadf82996c5d2488f2aaef32",
+  "toolkit_sha": "81aae5b070dc90e0dbf527650d76d406d002dd25a8519e18fd5aee1543f57400",
+  "dossier_sha": "1a8238a6b3ea7e89fbdea4cca84daa5969889ab0374784e82f906527bfc50b3d",
+  "criteria": {
+    "net_pnl_gt": 0,
+    "daily_mtm_sharpe_gt": 0.15,
+    "net_exposure_adjusted_pnl_gt": 0
+  },
+  "basis": "PVC/focal-coal Stage 4 precedent; WT8 one lot, 5 tonnes, actual reported fees, RMB 500000.",
+  "period_policy": "Start at sealed bar index, omit incomplete hourly opening trade day. Carry positions through purge. End at last complete joint market day. WT8 exports were supplied as full-history runs; carry the last target through days without an execution. Mark with main-continuous closes.",
+  "candidates": [
+    {
+      "timeframe": "1day",
+      "candidate": "TSMOM(20)_LS_Stage1_Explore",
+      "direction": "LS",
+      "disposition": "FROZEN",
+      "reason": "Top WT8 Dev daily MTM Sharpe among eligible bases.",
+      "formula_sha": "28daca38d3eb9629703e4a9b3df29d653938c9beeb6d8b4fac6075113bcc4dea",
+      "export_sha": "41076ddd818f3ce935a03a546ae4eec06b4f53a75f7992be9f1de1bc5ef300d5"
+    },
+    {
+      "timeframe": "1day",
+      "candidate": "BREAKOUT(10)_LS_Stage1_Explore",
+      "direction": "LS",
+      "disposition": "REJECTED_DEV_RANK",
+      "reason": "Lower Dev WT8 daily MTM Sharpe than the admitted base."
+    },
+    {
+      "timeframe": "1h",
+      "candidate": "GAP_CONT(1.5S,5)_LS_Stage1_Explore",
+      "direction": "LS",
+      "disposition": "REJECTED_PRIOR_STAGE",
+      "reason": "Prior Stage 2 rejection of hourly LS."
+    },
+    {
+      "timeframe": "1h",
+      "candidate": "GAP_REVERT(1.5S,5)_LS_Stage1_Explore",
+      "direction": "LS",
+      "disposition": "REJECTED_PRIOR_STAGE",
+      "reason": "Prior Stage 2 rejection of hourly LS."
+    },
+    {
+      "timeframe": "1h",
+      "candidate": "GAP_CONT(1.5S,5)_ShortOnly_Stage2",
+      "direction": "ShortOnly",
+      "disposition": "FROZEN",
+      "reason": "Top WT8 Dev daily MTM Sharpe among eligible bases.",
+      "formula_sha": "42246e527d09c726ab84c9252660dbd252ebeeb5b3e6f288343e2bf7aeb1d45b",
+      "export_sha": "44a48ea5cf510e7cf504cfde5db997b4960bcb24c6815944723dd52a64199571"
+    },
+    {
+      "timeframe": "1h",
+      "candidate": "GAP_REVERT(1.5S,5)_ShortOnly_Stage2",
+      "direction": "ShortOnly",
+      "disposition": "REJECTED_DEV_RANK",
+      "reason": "Lower Dev WT8 daily MTM Sharpe than the admitted base."
+    }
+  ]
+}

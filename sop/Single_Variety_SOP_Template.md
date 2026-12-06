@@ -21,7 +21,13 @@
 
 ## 二、五步可复用人机闭环清单（Python + WT8 信号回传迭代）
 
-### Step 1：先封存 Holdout，生成 Dev-only 档案
+### Step 0（立项与定向导航）：先读 AI 品种画像卡（`ai_portraits`）
+* 读取 `feature/experiments/V3_1_Curated/ai_portraits/ai_variety_portraits.csv` 与对应 `cards/<P1|P2|P3>/<品种名>.md`，明确 3 件事：
+  1. **选品优先级**：优先推进 `P1 (25)` / `P2 (20)` 品种；若推进 `P3`，须提前预判“可能全周期或某周期无可靠 Alpha”。
+  2. **微结构线索定向假设**：提取卡片中的**夜盘跳空占比（如焦炭 `night_open_gap_share=0.76` 定向提示测 `gap_signal`）**、**影线毛刺（`wick_ratio_med` 提示防窄止损/测 `Chandelier`）**、**量仓相关性与负尾偏度**，形成初步行为假设方向。
+  3. **老指标排雷与边界隔离**：避开卡片中 V3.1 已证伪的失效模式；**严禁依据卡片里的 V3.1 Holdout 数值去挑策略或调参数**（后续筛选仍以 Step 1 严格 `[:dev_end]` 的 `dev_dossier` 为准）。
+
+### Step 1：封存 Holdout，用 Dev-only L3 行为矩阵验证 Step 0 线索
 ```powershell
 D:\Anaconda3\envs\TqSDK\python.exe -c "import sop_toolkit as st; st.build_dev_stage1_dossier('<品种名>')"
 ```

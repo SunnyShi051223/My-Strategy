@@ -67,6 +67,19 @@ def test_dev_stage1_dossier_holdout_isolation():
         assert rs_a["shock_and_quadrants"] == rs_b["shock_and_quadrants"]
         assert rs_a["stat_learning_ceiling"] == rs_b["stat_learning_ceiling"]
 
+        # A malformed sealed suffix must never reach CSV decoding via the locked path.
+        sealed_csv = feat_corrupt / "ts_features.csv"
+        dev_lines = sealed_csv.read_bytes().splitlines(keepends=True)[: dev_end + 1]
+        sealed_csv.write_bytes(b"".join(dev_lines) + b"\xff\xfe\n")
+        dos_sealed = st.build_dev_stage1_dossier(
+            sym, feature_dir=tmp_path / "feat_corrupt", out_root=out_b,
+            sealed_dev_ends={"1day": dev_end},
+        )
+        sealed_profile = dos_sealed["timeframes"]["1day"]["stat_profile_dev"]
+        assert sealed_profile["holdout_start_time_sealed"] is None
+        assert sealed_profile["as_of_date"] == p_a["as_of_date"]
+        assert (out_b / sym / "behavior_response_1day.csv").read_text(encoding="utf-8-sig") == beh_a
+
 
 def test_gate_modes_and_exposure_control():
     """验证 4 种 GATE 组合语义无未来函数，以及同暴露/随机对照拆解输出。"""
@@ -103,6 +116,14 @@ def test_gate_modes_and_exposure_control():
     assert "exposure_matched_hold_sharpe" in res["benchmarks"]
     assert "timing_alpha_pnl_vs_exp_hold" in res["benchmarks"]
     assert res["random_gate_control"]["n_rand"] == 10
+    shifted = st.evaluate_gate_with_exposure_control(
+        pos_a, cond_l, df, start_idx=5, end_idx=n - 1, ann_factor=252.0,
+        cond_short_b=cond_s, gate_mode="dual_latch", n_rand=10, seed=7,
+        random_method="exposure_shift",
+    )["random_gate_control"]
+    assert 0 < shifted["n_rand"] <= 10
+    assert 0 <= shifted["ab_beats_rand_prob"] <= 1
+    assert 0 <= shifted["ab_uplift_beats_rand_prob"] <= 1
     assert res["gate_diagnostics"]["bars_held_after_a_flip"] >= 0
 
 
@@ -143,6 +164,32 @@ def test_wt8_daily_mtm_reconstruction_gbk_and_rollover():
         e_full = st.evaluate_wt8_csv_by_eras(wt8_path, daily_df, dev_end_date="2024-01-05", early_cutoff_date="2024-01-03", multiplier=10.0, init_capital=100_000.0, reveal_holdout=True)
         assert "holdout_once" in e_full["eras"]
         assert len(e_full["mtm_df"]) == 5
+        sealed_start = st.evaluate_wt8_csv_by_eras(
+            st._parse_wt8_signal_rows(wt8_path), daily_df, dev_end_date="2024-01-03",
+            holdout_start_date="2024-01-05", evaluation_end_date="2024-01-08",
+            multiplier=10.0, init_capital=100_000.0, reveal_holdout=True,
+        )
+        assert sealed_start["eras"]["holdout_once"]["start"] == "2024-01-05"
+        assert sealed_start["eras"]["holdout_once"]["n_days"] == 2
+        assert sealed_start["mtm_df"].loc[2, "eod_pos"] == 0
+
+        # A bad byte in the first sealed row must not reach the decoder.
+        sealed = csv_lines[:3] + ["2024-01-05 21:00:00,cu2405,卖开,110.0,0,1,2.0"]
+        wt8_path.write_bytes("\n".join(sealed).encode("gbk") + b"\xff\n")
+        contract_marks = pd.DataFrame({
+            "datetime": ["2024-01-02", "2024-01-03", "2024-01-04"],
+            "contract": ["cu2403"] * 3,
+            "close": [100.0, 85.0, 105.0],
+        })
+        result = st.evaluate_wt8_csv_by_eras(
+            wt8_path, daily_df, dev_end_date="2024-01-05", multiplier=10.0,
+            init_capital=100_000.0, reveal_holdout=False, contract_ohlc=contract_marks,
+        )
+        sealed_mtm = result["mtm_df"]
+        assert sealed_mtm["trade_date"].iloc[-1] == "2024-01-05"
+        assert sealed_mtm["eod_pos"].iloc[-1] == 0
+        assert sealed_mtm.loc[1, "mark_source"] == "contract_close"
+        assert sealed_mtm.loc[1, "unrealized_pnl"] == -150
 
 
 def test_research_trial_budget_and_portrait_compatibility():

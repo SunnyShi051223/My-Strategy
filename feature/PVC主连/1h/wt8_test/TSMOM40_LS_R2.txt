@@ -1,0 +1,13 @@
+// PVC continuous, 60 minutes. Round 2 exploratory baseline. Fixed 1 lot.
+// Compare close with the close 40 bars ago. Equal prices retain the previous target.
+N:=40;
+PREVC:=REF(CLOSE,N);
+READY:=BARPOS>N && ISNULL(PREVC)=0 && PREVC>0;
+LC:=READY && CLOSE>PREVC;
+SC:=READY && CLOSE<PREVC;
+LASTDIR:=VALUEWHEN(LC||SC,IFELSE(LC,1,-1));
+DIRV:IF(ISNULL(LASTDIR),0,LASTDIR),NODRAW;
+
+DIRV=1,BPK;
+DIRV=-1,SPK;
+AUTOFILTER;

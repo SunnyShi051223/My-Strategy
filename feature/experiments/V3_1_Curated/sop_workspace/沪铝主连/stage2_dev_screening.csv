@@ -1,0 +1,5 @@
+﻿timeframe,candidate,csv_found,early_realized_net_pnl,early_trades,early_daily_mtm_sr,dev_realized_net_pnl,dev_trades,dev_daily_mtm_net_pnl,dev_daily_mtm_sr,dev_daily_mtm_maxdd_pct,dev_failure_tags,decision,reason
+1day,TSMOM(20)_LS_Stage1_Explore,False,,,,,,,,,UNVERIFIED,待回传CSV,1day/wt8_test目录未发现WT8信号明细CSV，保留原源码，暂不能执行Stage2 MTM与诊断。
+1day,BREAKOUT(10)_LS_Stage1_Explore,False,,,,,,,,,UNVERIFIED,待回传CSV,1day/wt8_test目录未发现WT8信号明细CSV，保留原源码，暂不能执行Stage2 MTM与诊断。
+1h,"GAP_CONT(1.5S,5)_LS_Stage1_Explore",True,-34836.0,1081.0,,794.0,1126.0,794.0,0.012,5.85,Type_A_No_Alpha;Type_E_Cost_Drag;Type_F_Tail_Dependence,淘汰LS；保留ShortOnly方向纠偏探索,Dev MTM SR 0.012且净利794，1126笔。Dev已实现多头-20266、空头+21060；Top-3净利10882高于总净利，交易成本拖累严重。
+1h,"GAP_REVERT(1.5S,5)_LS_Stage1_Explore",True,21864.0,1081.0,,-14306.0,1126.0,-14306.0,-0.2159,8.27,Type_A_No_Alpha;Type_E_Cost_Drag;Type_F_Tail_Dependence,淘汰LS；保留ShortOnly方向纠偏探索,Dev MTM为负，MaxDD 8.27%。Dev已实现多头-27240、空头+12934；Top-3净利13632但剔除Top-3后-27938，成本拖累明显。

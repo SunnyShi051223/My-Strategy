@@ -1,0 +1,14 @@
+// PVC continuous, daily. Round 2 exploratory comparison. Fixed 1 lot.
+// Compare the completed close with the close 10 bars ago.
+// Equal prices carry the previous target. Opposite targets reverse the position.
+N:=10;
+PREVC:=REF(CLOSE,N);
+READY:=BARPOS>N && ISNULL(PREVC)=0 && PREVC>0;
+LC:=READY && CLOSE>PREVC;
+SC:=READY && CLOSE<PREVC;
+LASTDIR:=VALUEWHEN(LC||SC,IFELSE(LC,1,-1));
+DIRV:IF(ISNULL(LASTDIR),0,LASTDIR),NODRAW;
+
+DIRV=1,BPK;
+DIRV=-1,SPK;
+AUTOFILTER;

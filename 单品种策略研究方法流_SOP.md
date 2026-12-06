@@ -11,7 +11,9 @@
 ## 一、五阶段流水线速览（严格执行四级信息隔离）
 
 ```text
-Stage 1: Dev-only 统计画像 + L3 行为原语发现 (sop_toolkit) + 研究预算锁定
+Stage 0: 读 AI 品种画像卡 (ai_portraits/cards/{P1,P2,P3}/) → 定向立项、提炼微结构线索与老指标排雷
+   ↓  (严禁直接照抄 AI 卡 V3.1 Holdout 数值挑策略，仅作行为方向导航)
+Stage 1: Dev-only L3 行为原语发现 (sop_toolkit.build_dev_stage1_dossier) → 用数据证实/证伪 Stage 0 线索
    ↓  (严禁触碰 Holdout)
 Stage 2: 双周期 (1day + 1h) 纯表达式 WT8 导出 → 用户 WT8 回测 → Type A~G 诊断 & 活跃度门禁
    ↓  (仅基于 Early+Dev 与关联品种 Dev 迭代，最多 2~3 轮；严禁同期象限错觉式过滤)
@@ -31,18 +33,27 @@ Stage 5: WT8 逐日盯市重建 (Daily MTM) + 整数手数跨品种装配 + 归�
 ```markdown
 你正在接手我的期货量化研究项目（工作区：`d:\HuaweiMoveData\Users\32874\Desktop\My Strategy`，Python 环境：`D:\Anaconda3\envs\TqSDK\python.exe`）。
 
-### 第一步：先阅读项目核心规范与最新实战案例（不要跳过）
+### 第一步：先阅读项目核心规范、已有品种画像与实战案例（不要跳过）
 请先按顺序读取以下文件，建立完整上下文后再开始任何分析或改码：
 1. 核心研究纪律与五阶段 SOP：`sop/SOP_Core.md`
 2. 单品种标准化执行清单：`sop/Single_Variety_SOP_Template.md`
 3. 行为原语库与多周期实证标杆案例：`sop/Case_Study_DCE_J.md`、`sop/Case_Study_DCE_JM.md`
-4. 核心代码模块职责概览（按需查阅对应函数）：
+4. **88 品种 AI 定量画像资产（Stage 0 导航必备）**：
+   - 全市场优先级总表：`feature/experiments/V3_1_Curated/ai_portraits/ai_variety_portraits.csv`（`P1:25` / `P2:20` / `P3:43`）
+   - 目标品种画像卡：`feature/experiments/V3_1_Curated/ai_portraits/cards/<P1|P2|P3>/<品种名>.md`
+5. 核心代码模块职责概览（按需查阅对应函数）：
    - Stage 1 行为矩阵 & WT8 逐日 MTM 重建 & 暴露控制校验：`sop_toolkit.py`
    - Type A~G 策略病理诊断与 GATE 反事实引擎：`strategy_diagnostics.py`
    - 行为原语与独立退出解耦模块：`strategy/custom_primitives.py`
    - 回测与划分底座：`research_engine.py`
 
-### 第二步：必须严格遵守的 7 条工程与统计红线
+### 第二步：如何正确使用「AI 品种画像卡」（Stage 0 -> Stage 1 分工，严防泄漏）
+AI 品种画像卡**必须用上，但不能用错**：
+1. **用它来定立项与风险预期**：优先在 `P1 / P2` 中选品种推进；若研究 `P3` 品种，先通过卡片看清它是否属于低持续震荡硬骨头。
+2. **用它的“微观统计画像归因”指导 L3 研究假设**：提取卡片中已经提炼好的微结构线索（如 `night_open_gap_share` 夜盘跳空占比高 → 定向检查 `gap_signal`；`wick_ratio_med` 影线重 → 防窄止损、考虑 `Chandelier`；`corr_doi_next_ret` 弱 → 不盲目加量仓过滤；`ret_skew` 负偏尾部风险 → 警惕空头/尾部依赖），并在 Stage 1 调用 `sop_toolkit.build_dev_stage1_dossier("<品种名>")` 在严格 `[:dev_end]` 上用 **L3 行为矩阵定量证实或证伪**这些线索。
+3. **用它做“老指标排雷”，但严禁用来偷看 Holdout 调参**：避开卡片里已记录失效的老 92 指标路径；卡片中含 V3.1 时期的全样本统计与 Holdout 记录，**绝对禁止**据此反向挑选策略参数，后续所有参数与方向检验必须严格限定在 `dev_dossier` 的 `[:dev_end]` 与 WT8 `reveal_holdout=False`。
+
+### 第三步：必须严格遵守的 7 条工程与统计红线
 1. **严禁 Holdout 泄漏**：Stage 1~3 的画像、原语筛选、A/B 消融与 WT8 人机迭代期一律严格限定在 `[:dev_end]`，调用 WT8 评估必须传 `reveal_holdout=False`。仅当规则完全冻结后，才允许执行**唯一一次** `reveal_holdout=True` 终审。
 2. **行为发现先于指标，不被策略库限制**：优先依据 Stage 1 `behavior_matrix / behavior_response / regime_shock` 发现交易优势再设计逻辑；合理调用或扩展 `strategy/custom_primitives.py`（入场原语 + 独立退出解耦），禁止拿传统 92 指标全库盲目暴力扫描。
 3. **活跃度硬门槛（严禁一年不开仓策略）**：
@@ -67,7 +78,7 @@ Stage 5: WT8 逐日盯市重建 (Daily MTM) + 整数手数跨品种装配 + 归�
 请先完整阅读 `sop/SOP_Core.md`（参考 `sop/Case_Study_SHFE_CU.md`，但不得将沪铜机制套用为默认模板），严格按 SOP 对新目标品种【品种名】执行 Stage 1：
 1. 调用 `sop_toolkit.build_dev_stage1_dossier("【品种名】")` 生成严格仅含开发期 `[0 : dev_end]` 的统计画像与 7 类条件行为响应表（`behavior_response_{1day,1h}.csv`）。严禁读取或偷看 Holdout 区间。
 2. 结合开发期统计画像与条件收益差异，显式列出【支持证据】与【冲突反证】（警惕 Hurst R/S vs DFA 分歧与滚动去趋势 ADF 伪平稳），锁定研究预算并记录入 `research_trials.csv`。
-3. 圈定每周期 <= 5 个有行为依据的标准默认参数基石，**为 `1day` 与 `1h` 各自生成至少 1~3 个纯状态型 WT8 `.txt` 代码**（事件触发必须锁存为 DIRV + AUTOFILTER;，严禁参数微调），交由我跑 WT8 全历史换月回测。
+3. 圈定每周期 <= 5 个有行为依据的标准默认参数基石，**为 `1day` 与 `1h` 各自生成至少 2~5 个纯状态型 WT8 `.txt` 代码**（事件触发必须锁存为 DIRV + AUTOFILTER;，严禁参数微调），交由我跑 WT8 全历史换月回测。
 ```
 
 ### Stage 2 提示词（双周期 WT8 信号明细回传 + Early/Dev MTM 诊断）

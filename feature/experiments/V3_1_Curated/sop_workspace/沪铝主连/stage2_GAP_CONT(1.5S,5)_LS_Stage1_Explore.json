@@ -1,0 +1,115 @@
+{
+  "candidate": "GAP_CONT(1.5S,5)_LS_Stage1_Explore.csv",
+  "mark_data_range": [
+    "2016-01-05 00:00:00+0800",
+    "2024-07-10 00:00:00+0800"
+  ],
+  "dev_end": "2024-07-10",
+  "reveal_holdout": false,
+  "early_mtm": {
+    "status": "UNAVAILABLE",
+    "reason": "No daily OHLC before 2016 in the provided data/沪铝主连/1day.csv. Pre-2016 event-date/last-fill marks are not valid Daily MTM and are excluded."
+  },
+  "eras": {
+    "dev_window": {
+      "start": "2016-01-04",
+      "end": "2024-07-10",
+      "n_days": 2070,
+      "net_pnl": 794.0,
+      "ann_ret_pct": 0.02,
+      "max_dd_rmb": 29227.0,
+      "max_dd_pct": 5.85,
+      "daily_mtm_sharpe": 0.012,
+      "daily_mtm_calmar": 0.0033
+    }
+  },
+  "dev_drawdown_detail": {
+    "peak_trade_date": "2022-01-11",
+    "trough_trade_date": "2024-07-08",
+    "max_dd_rmb": 29227.0,
+    "trough_equity_reset_dev": 500175.0,
+    "largest_daily_loss": {
+      "trade_date": "2021-11-05",
+      "daily_mtm_pnl": -4428.0
+    },
+    "mark_sources": {
+      "daily_close": 2069,
+      "last_fill": 1
+    },
+    "dev_trade_path": {
+      "n": 1126,
+      "median_mfe_bps": 63.32,
+      "median_mae_bps": 64.49,
+      "median_capture": -0.0121,
+      "top3_pnl": 10882.0,
+      "net_closed_pnl": 794.0
+    }
+  },
+  "dev_diagnostics": {
+    "failure_tags": [
+      "Type_A_No_Alpha"
+    ],
+    "summary": "扣费前毛收益未建立正期望优势，优先淘汰或重设信号机制",
+    "overall_partial_early_dev": {
+      "sharpe": -0.2476,
+      "calmar": -0.0383,
+      "total_pnl": -34042.0,
+      "max_dd_pct": 11.58,
+      "n_trades": 2207,
+      "trades_per_year": 100.49,
+      "max_flat_gap_days": 28,
+      "win_rate": 0.4649
+    },
+    "direction_and_session_partial_early_dev": {
+      "long_trades": 1155,
+      "long_pnl": -47605.0,
+      "short_trades": 1052,
+      "short_pnl": 13563.0
+    },
+    "regime_attribution_partial_early_dev": {
+      "HighVol_HighER": {
+        "days": 473,
+        "pnl": 3159.0,
+        "sharpe": 0.165
+      },
+      "HighVol_LowER": {
+        "days": 394,
+        "pnl": 8470.0,
+        "sharpe": 0.56
+      },
+      "LowVol_HighER": {
+        "days": 525,
+        "pnl": 379.0,
+        "sharpe": 0.029
+      },
+      "LowVol_LowER": {
+        "days": 617,
+        "pnl": -8829.0,
+        "sharpe": -0.551
+      }
+    },
+    "trade_path_mfe_mae_partial_path": {
+      "n_total_trades": 2207,
+      "n_path_trades": 1125,
+      "median_mfe_bps": 63.3,
+      "median_mae_bps": 64.5,
+      "median_capture_ratio": 0.0633,
+      "entry_favorable_rate": 0.6276,
+      "win_avg_hold_days": 1.2,
+      "loss_avg_hold_days": 1.2
+    },
+    "tail_dependence_partial_early_dev": {
+      "top3_trades_pnl": 14732.0,
+      "top3_share_of_total_pnl": null,
+      "ex_top3_net_pnl": -48774.0
+    },
+    "dev_closed_trade_path": {
+      "n": 1126,
+      "median_mfe_bps": 63.32,
+      "median_mae_bps": 64.49,
+      "median_capture": -0.0121,
+      "top3_pnl": 10882.0,
+      "net_closed_pnl": 794.0
+    }
+  }
+}

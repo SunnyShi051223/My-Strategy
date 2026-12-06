@@ -11,6 +11,8 @@ from __future__ import annotations
 import csv
 import json
 from datetime import datetime, timezone
+from io import BytesIO
+from itertools import islice
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -26,6 +28,7 @@ from research_engine import (
     calc_bar_trade_stats,
     compute_dev_holdout_split,
     estimate_train_ann_factor,
+    eval_fast_1lot_metrics,
     map_futures_trading_day,
     simulate_1lot_ledger,
 )
@@ -163,6 +166,14 @@ def compute_dev_behavior_response(
     oi_chg = df["oi_chg_pct"].to_numpy(dtype=float) if "oi_chg_pct" in df.columns else np.full(n, np.nan)
     oi_q80 = pd.Series(oi_chg).rolling(120, min_periods=30).quantile(0.80).shift(1).to_numpy(dtype=float)
 
+    log_price = np.log(cs.where(cs > 0))
+    bar_ret = df["log_ret"] if "log_ret" in df else log_price.diff()
+    gap_ret = df["overnight_ret"] if "overnight_ret" in df else np.log(o) - log_price.shift(1)
+    shock_scale = bar_ret.rolling(20, min_periods=15).std().shift(1)
+    gap_scale = gap_ret.rolling(60, min_periods=20).std().shift(1)
+    shock_z = bar_ret / shock_scale.where(shock_scale > 1e-12)
+    gap_z = gap_ret / gap_scale.where(gap_scale > 1e-12)
+
     triggers: List[Tuple[str, np.ndarray, int]] = [
         ("OutsideBar_Bull(+1)", outside & (c > o), 1),
         ("OutsideBar_Bear(-1)", outside & (c < o), -1),
@@ -178,6 +189,10 @@ def compute_dev_behavior_response(
         ("OISurge_Down(-1)", (oi_chg > oi_q80) & (c < o), -1),
         ("GapUp_Cont(+1)", ov_ret > 1.5 * natr14, 1),
         ("GapDown_Cont(-1)", ov_ret < -1.5 * natr14, -1),
+        ("GapUp_1p5Sigma_Cont(+1)", gap_z >= 1.5, 1),
+        ("GapDown_1p5Sigma_Cont(-1)", gap_z <= -1.5, -1),
+        ("ShockUp_2Sigma_Cont(+1)", shock_z >= 2.0, 1),
+        ("ShockDown_2Sigma_Cont(-1)", shock_z <= -2.0, -1),
     ]
 
     rows = []
@@ -533,10 +548,27 @@ def check_linear_tree_predictability(ts_df: pd.DataFrame, dev_end: int, horizon:
     }
 
 
+def _read_dev_csv_prefix(ts_path: Path, dev_end: int) -> pd.DataFrame:
+    """Parse only the header and the locked Dev rows of a ts_features.csv."""
+    if dev_end < 1:
+        raise ValueError(f"{ts_path}: dev_end must be positive")
+    # ts_features.csv has one physical line per bar. Pass only the prefix to pandas.
+    with ts_path.open("rb") as stream:
+        prefix = BytesIO(b"".join(islice(stream, dev_end + 1)))
+    dev_df = pd.read_csv(prefix)
+    if len(dev_df) != dev_end:
+        raise ValueError(f"{ts_path}: expected {dev_end} Dev rows, read {len(dev_df)}")
+    return dev_df
+
+
 def build_dev_stage1_dossier(
-    sym: str, feature_dir: Path = FEATURE_DIR, out_root: Path = SOP_WORKSPACE_DIR
+    sym: str,
+    feature_dir: Path = FEATURE_DIR,
+    out_root: Path = SOP_WORKSPACE_DIR,
+    *,
+    sealed_dev_ends: Optional[Dict[str, int]] = None,
 ) -> dict:
-    """生成严格仅含开发期数据的 Stage 1 档案 (stat_profile_dev + behavior_response + L3 多尺度矩阵 + 冲击/四象限 + 模型天花板)。"""
+    """生成 Dev-only 档案。已有 Standard_Holdout 边界可用 sealed_dev_ends 仅读取 CSV 前缀。"""
     var_out = out_root / sym
     var_out.mkdir(parents=True, exist_ok=True)
     dossier = {"variety_name": sym, "created_at_utc": datetime.now(timezone.utc).isoformat(), "timeframes": {}}
@@ -545,14 +577,22 @@ def build_dev_stage1_dossier(
         ts_path = feature_dir / sym / tf / "ts_features.csv"
         if not ts_path.exists():
             continue
-        ts_df = pd.read_csv(ts_path)
-        split = compute_dev_holdout_split(len(ts_df), tf, allow_short_history=True)
-        if not split["sufficient"]:
-            dossier["timeframes"][tf] = {"data_tier": split["data_tier"], "sufficient": False}
-            continue
-        dev_end = int(split["dev_end"])
-        prof = compute_dev_stat_profile(ts_df, dev_end, tf, int(split["holdout_start"]))
-        prof["data_tier"] = split["data_tier"]
+        if sealed_dev_ends is not None:
+            dev_end = sealed_dev_ends[tf]
+            ts_df = _read_dev_csv_prefix(ts_path, dev_end)
+            holdout_start = dev_end + PURGE_BARS
+            data_tier = "Standard_Holdout"
+        else:
+            ts_df = pd.read_csv(ts_path)
+            split = compute_dev_holdout_split(len(ts_df), tf, allow_short_history=True)
+            data_tier = split["data_tier"]
+            if not split["sufficient"]:
+                dossier["timeframes"][tf] = {"data_tier": data_tier, "sufficient": False}
+                continue
+            dev_end = int(split["dev_end"])
+            holdout_start = int(split["holdout_start"])
+        prof = compute_dev_stat_profile(ts_df, dev_end, tf, holdout_start)
+        prof["data_tier"] = data_tier
         beh_df = compute_dev_behavior_response(ts_df, dev_end, tf)
         beh_path = var_out / f"behavior_response_{tf}.csv"
         beh_df.to_csv(beh_path, index=False, encoding="utf-8-sig")
@@ -677,11 +717,13 @@ def evaluate_gate_with_exposure_control(
     cost_per_side: float = 0.0,
     n_rand: int = 20,
     seed: int = 42,
+    *,
+    random_method: str = "base_runs",
 ) -> dict:
     """
     定量检验 A+B 门控是否提供真实择时 Alpha:
       - 对比 Base A、A+B、Buy&Hold、Sell&Hold、Exposure-Matched Hold (剥离方向 Beta)
-      - 对比 Exposure-Matched Random Gate (匹配 A+B 在 A 内的开仓激活率与平均持仓长度)
+      - 随机对照可用 base_runs（原基石波段抽样）或 exposure_shift（严格匹配多空暴露和换手）
       - 诊断平均延迟入场步数与 A 反转后的延迟平仓盈亏
     """
     pos_ab = apply_gate_structure(pos_a, cond_long_b, cond_short_b, mode=gate_mode)
@@ -729,16 +771,42 @@ def evaluate_gate_with_exposure_control(
     if cur_s != 0:
         runs.append((cur_start, len(pos_a), cur_s))
 
-    rand_sharpes, rand_pnls, rand_dds = [], [], []
-    for _ in range(n_rand):
-        p_rnd = np.zeros(len(pos_a), dtype=np.int8)
-        for rs, re_i, sv in runs:
-            if rng.random() <= target_keep:
-                p_rnd[rs:re_i] = sv
-        st_r, _ = _run_one(p_rnd)
-        rand_sharpes.append(_sf(st_r["sharpe"]))
-        rand_pnls.append(_sf(st_r["total_pnl"]))
-        rand_dds.append(_sf(st_r["max_dd_pct"]))
+    rand_sharpes, rand_pnls, rand_dds, rand_uplifts = [], [], [], []
+    if random_method == "exposure_shift":
+        # Move A and A+B together, preserving their alignment, signed exposure and
+        # turnover after including entry and liquidation at the evaluation boundaries.
+        joint = np.stack((a_seg, ab_seg))
+        left = np.roll(joint, 1, axis=1)
+        edge_turn = np.abs(left) + np.abs(joint) - np.abs(joint - left)
+        cuts = np.flatnonzero(np.all(edge_turn == edge_turn[:, :1], axis=0))
+        cuts = cuts[cuts != 0]
+        p_a_random = np.zeros_like(pos_a)
+        p_ab_random = np.zeros_like(pos_a)
+        for cut in rng.choice(cuts, size=min(n_rand, len(cuts)), replace=False):
+            p_a_random[start_idx : end_idx - 1] = np.roll(a_seg, -int(cut))
+            p_ab_random[start_idx : end_idx - 1] = np.roll(ab_seg, -int(cut))
+            pnl, sr, dd, _ = eval_fast_1lot_metrics(
+                p_ab_random, o_arr, c_arr, start_idx, end_idx, ann_factor, 1.0, cost_per_side,
+            )
+            _, a_sr, _, _ = eval_fast_1lot_metrics(
+                p_a_random, o_arr, c_arr, start_idx, end_idx, ann_factor, 1.0, cost_per_side,
+            )
+            rand_sharpes.append(sr)
+            rand_pnls.append(pnl)
+            rand_dds.append(dd / INIT_CAPITAL)
+            rand_uplifts.append(sr - a_sr)
+    elif random_method == "base_runs":
+        for _ in range(n_rand):
+            p_rnd = np.zeros(len(pos_a), dtype=np.int8)
+            for rs, re_i, sv in runs:
+                if rng.random() <= target_keep:
+                    p_rnd[rs:re_i] = sv
+            st_r, _ = _run_one(p_rnd)
+            rand_sharpes.append(_sf(st_r["sharpe"]))
+            rand_pnls.append(_sf(st_r["total_pnl"]))
+            rand_dds.append(_sf(st_r["max_dd_pct"]))
+    else:
+        raise ValueError(f"Unknown random gate method: {random_method}")
 
     valid_r_sr = [x for x in rand_sharpes if np.isfinite(x)]
     mean_r_sr = float(np.mean(valid_r_sr)) if valid_r_sr else np.nan
@@ -757,12 +825,16 @@ def evaluate_gate_with_exposure_control(
             "timing_alpha_pnl_vs_exp_hold": round(_sf(st_ab["total_pnl"]) - exp_hold["total_pnl"], 2),
         },
         "random_gate_control": {
-            "n_rand": n_rand,
+            "n_rand": len(valid_r_sr),
+            "random_method": random_method,
             "target_keep_ratio": round(target_keep, 3),
             "rand_mean_sharpe": round(mean_r_sr, 4) if np.isfinite(mean_r_sr) else None,
-            "rand_mean_pnl": round(float(np.nanmean(rand_pnls)), 2),
-            "rand_mean_max_dd_pct": round(float(np.nanmean(rand_dds)), 5),
+            "rand_mean_pnl": round(float(np.nanmean(rand_pnls)), 2) if rand_pnls else None,
+            "rand_mean_max_dd_pct": round(float(np.nanmean(rand_dds)), 5) if rand_dds else None,
             "ab_beats_rand_prob": round(beats_rand_prob, 3) if np.isfinite(beats_rand_prob) else None,
+            "ab_uplift_beats_rand_prob": float(np.mean(
+                st_ab["sharpe"] - st_a["sharpe"] > np.asarray(rand_uplifts)
+            )) if rand_uplifts else None,
         },
         "gate_diagnostics": {
             "bars_held_after_a_flip": bars_after_a_flip,
@@ -771,9 +843,39 @@ def evaluate_gate_with_exposure_control(
     }
 
 
-def _parse_wt8_signal_rows(wt8_csv_path: Path) -> pd.DataFrame:
+def _read_wt8_signal_prefix(path: Path, end_date: pd.Timestamp) -> bytes:
+    """WT8 emits chronological, single-line records. Read only through the sealed trading day."""
+    with path.open("rb") as stream:
+        rows = [stream.readline()]
+        header = next(csv.reader([rows[0].decode("gb18030" if not rows[0].startswith(b"\xef\xbb\xbf") else "utf-8-sig",
+                                                 errors="replace")]))
+        # Header field positions before lots do not depend on the unquoted comma in lots.
+        time_col = next((i for i, key in enumerate(header)
+                         if any(c in key for c in ("时间", "日期", "datetime"))), None)
+        if time_col is None:
+            header = next(csv.reader([rows[0].decode("utf-8-sig", errors="replace")]))
+            time_col = next((i for i, key in enumerate(header)
+                             if any(c in key for c in ("时间", "日期", "datetime"))), None)
+        if time_col is None:
+            raise ValueError(f"{path}: missing WT8 timestamp column")
+        for line in stream:
+            fields = line.split(b",", time_col + 1)
+            if len(fields) <= time_col:
+                continue
+            timestamp = pd.to_datetime(fields[time_col].strip(b' "\t\r\n').decode("ascii", errors="ignore"),
+                                       errors="coerce")
+            if pd.isna(timestamp):
+                continue
+            if map_futures_trading_day([timestamp])[0].tz_localize(None) > end_date:
+                break
+            rows.append(line)
+    return b"".join(rows)
+
+
+def _parse_wt8_signal_rows(wt8_csv_path: Path, end_date: Optional[str] = None) -> pd.DataFrame:
     """兼容 GB18030/GBK/UTF-8 及 WT8 `手数(平,开)` 内置逗号错位问题。"""
-    raw_bytes = wt8_csv_path.read_bytes()
+    raw_bytes = (wt8_csv_path.read_bytes() if end_date is None else
+                 _read_wt8_signal_prefix(wt8_csv_path, pd.Timestamp(end_date).tz_localize(None).normalize()))
     text = None
     for enc in ("utf-8-sig", "gb18030", "gbk"):
         try:
@@ -804,6 +906,8 @@ def _parse_wt8_signal_rows(wt8_csv_path: Path) -> pd.DataFrame:
     i_lots = _find_col(("手数",))
     i_fee = _find_col(("手续费", "fee"))
     i_pnl = _find_col(("平仓盈亏",))
+    i_contract = _find_col(("合约", "contract"))
+    i_equity = _find_col(("权益", "equity"))
     assert i_time is not None and i_px is not None and (i_sig is not None or i_oc is not None), f"WT8 CSV 缺少必要列: {header}"
 
     parsed = []
@@ -843,10 +947,13 @@ def _parse_wt8_signal_rows(wt8_csv_path: Path) -> pd.DataFrame:
             "lots": lots_str,
             "fee": fee_val,
             "wt8_realized_pnl": realized_pnl,
+            "contract": _val(i_contract),
+            "wt8_equity": pd.to_numeric(_val(i_equity).replace(",", ""), errors="coerce"),
         })
     if not parsed:
-        return pd.DataFrame(columns=["datetime", "signal", "price", "lots", "fee", "wt8_realized_pnl"])
-    df_out = pd.DataFrame(parsed).sort_values("datetime").reset_index(drop=True)
+        return pd.DataFrame(columns=["datetime", "signal", "price", "lots", "fee", "wt8_realized_pnl",
+                                     "contract", "wt8_equity"])
+    df_out = pd.DataFrame(parsed).sort_values("datetime", kind="stable").reset_index(drop=True)
     return df_out
 
 
@@ -869,16 +976,27 @@ def _target_pos_after_wt8_signal(cur_pos: int, sig: str) -> int:
 
 
 def reconstruct_wt8_daily_mtm(
-    wt8_csv_path: Path,
+    wt8_csv_path: Path | pd.DataFrame,
     daily_ohlc: pd.DataFrame | Path,
     multiplier: float = 5.0,
     init_capital: float = INIT_CAPITAL,
+    *,
+    end_date: Optional[str] = None,
+    contract_ohlc: Optional[pd.DataFrame] = None,
 ) -> dict:
     """
     结合 WT8 信号成交明细与日线收盘价重建逐交易日盯市权益 (Daily MTM)，
     暴露持仓期未实现浮亏与真实最大回撤。
     """
-    sig_df = _parse_wt8_signal_rows(Path(wt8_csv_path))
+    if isinstance(wt8_csv_path, pd.DataFrame):
+        sig_df = wt8_csv_path.copy()
+        if end_date is not None:
+            sig_dates = map_futures_trading_day(sig_df["datetime"]).tz_localize(None)
+            sig_df = sig_df.loc[sig_dates <= pd.Timestamp(end_date).tz_localize(None).normalize()]
+    else:
+        sig_df = _parse_wt8_signal_rows(Path(wt8_csv_path), end_date=end_date)
+    if sig_df.empty:
+        return {"mtm_df": pd.DataFrame(), "summary": {}}
     ohlc = pd.read_csv(daily_ohlc) if isinstance(daily_ohlc, (str, Path)) else daily_ohlc.copy()
     ohlc_dt = pd.DatetimeIndex(pd.to_datetime(ohlc["datetime"]))
     if ohlc_dt.tz is not None:
@@ -895,11 +1013,18 @@ def reconstruct_wt8_daily_mtm(
         sig_by_date.setdefault(r["trade_date"], []).append(r.to_dict())
 
     start_d = sig_df["trade_date"].min()
-    end_d = sig_df["trade_date"].max()
+    end_d = (pd.Timestamp(end_date).tz_localize(None).normalize() if end_date is not None
+             else sig_df["trade_date"].max())
     ohlc_map = {r["trade_date"]: float(r["close"]) for _, r in ohlc.iterrows()}
-    all_dates = sorted(set(ohlc[(ohlc["trade_date"] >= start_d) & (ohlc["trade_date"] <= end_d)]["trade_date"]) | set(sig_by_date.keys()))
+    contract_marks = {}
+    if contract_ohlc is not None:
+        marks = contract_ohlc.assign(trade_date=pd.to_datetime(contract_ohlc["datetime"]).dt.normalize())
+        contract_marks = marks.set_index(["trade_date", "contract"])["close"].to_dict()
+    calendar = set(ohlc_map) | {day for day, _ in contract_marks} | set(sig_by_date)
+    all_dates = sorted(day for day in calendar if start_d <= day <= end_d)
 
     pos = 0
+    active_contract = ""
     avg_entry = 0.0
     cash_realized = 0.0
     prev_total_eq = init_capital
@@ -925,10 +1050,20 @@ def reconstruct_wt8_daily_mtm(
                         day_realized += pos * multiplier * (px - avg_entry)
                 if new_pos != 0:
                     avg_entry = px
+                    active_contract = ev["contract"]
                 else:
                     avg_entry = 0.0
+                    active_contract = ""
                 pos = new_pos
-        c_px = ohlc_map.get(td, last_px)
+        if (td, active_contract) in contract_marks:
+            c_px = contract_marks[(td, active_contract)]
+            mark_source = "contract_close"
+        elif td in ohlc_map:
+            c_px = ohlc_map[td]
+            mark_source = "daily_close"
+        else:
+            c_px = last_px
+            mark_source = "last_fill"
         cash_realized += day_realized - day_fee
         unrealized = pos * multiplier * (c_px - avg_entry) if pos != 0 else 0.0
         total_eq = init_capital + cash_realized + unrealized
@@ -937,6 +1072,8 @@ def reconstruct_wt8_daily_mtm(
         rows.append({
             "trade_date": td.strftime("%Y-%m-%d"),
             "close": c_px,
+            "mark_source": mark_source,
+            "active_contract": active_contract,
             "eod_pos": int(pos),
             "day_realized_pnl": round(day_realized, 2),
             "day_fee": round(day_fee, 2),
@@ -998,34 +1135,46 @@ def _summarize_mtm_slice(sub_df: pd.DataFrame, init_capital: float) -> dict:
 
 
 def evaluate_wt8_csv_by_eras(
-    wt8_csv_path: Path,
+    wt8_csv_path: Path | pd.DataFrame,
     daily_ohlc: pd.DataFrame | Path,
     dev_end_date: str,
     early_cutoff_date: str = "2016-01-01",
     multiplier: float = 5.0,
     init_capital: float = INIT_CAPITAL,
     reveal_holdout: bool = False,
+    *,
+    contract_ohlc: Optional[pd.DataFrame] = None,
+    holdout_start_date: Optional[str] = None,
+    evaluation_end_date: Optional[str] = None,
 ) -> dict:
     """
     分时代评估 WT8 信号明细的逐日盯市表现 (Early / Pre-2016 vs Dev vs 封存 Holdout):
       - Stage 2~3 人机迭代期默认 `reveal_holdout=False`，仅返回 Early 与 Dev 绩效，防止 WT8 迭代泄漏 Holdout。
       - Stage 4 规则完全冻结后设置 `reveal_holdout=True`，执行唯一一次 Holdout 终审。
     """
-    res = reconstruct_wt8_daily_mtm(wt8_csv_path, daily_ohlc, multiplier=multiplier, init_capital=init_capital)
+    res = reconstruct_wt8_daily_mtm(
+        wt8_csv_path, daily_ohlc, multiplier=multiplier, init_capital=init_capital,
+        end_date=evaluation_end_date if reveal_holdout else dev_end_date,
+        contract_ohlc=contract_ohlc,
+    )
     mtm = res["mtm_df"]
     if len(mtm) == 0:
         return {"eras": {}, "mtm_df": mtm}
     td = pd.to_datetime(mtm["trade_date"])
     early_dt = pd.to_datetime(early_cutoff_date)
-    dev_dt = pd.to_datetime(dev_end_date)
+    dev_dt = pd.Timestamp(dev_end_date).tz_localize(None).normalize()
 
     eras = {
-        "early_pre_cutoff": _summarize_mtm_slice(mtm[td < early_dt], init_capital),
+        "early_pre_cutoff": _summarize_mtm_slice(mtm[(td < early_dt) & (td <= dev_dt)], init_capital),
         "dev_window": _summarize_mtm_slice(mtm[(td >= early_dt) & (td <= dev_dt)], init_capital),
         "early_plus_dev": _summarize_mtm_slice(mtm[td <= dev_dt], init_capital),
     }
     if reveal_holdout:
-        eras["holdout_once"] = _summarize_mtm_slice(mtm[td > dev_dt], init_capital)
+        holdout_start = (pd.Timestamp(holdout_start_date).normalize() if holdout_start_date is not None
+                         else dev_dt + pd.Timedelta(days=1))
+        if holdout_start <= dev_dt:
+            raise ValueError("Holdout must start after Dev")
+        eras["holdout_once"] = _summarize_mtm_slice(mtm[td >= holdout_start], init_capital)
         eras["full_history"] = res["summary"]
     return {"eras": eras, "mtm_df": mtm[td <= dev_dt].copy() if not reveal_holdout else mtm}
 

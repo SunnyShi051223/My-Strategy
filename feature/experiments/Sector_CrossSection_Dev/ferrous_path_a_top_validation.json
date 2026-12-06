@@ -1,0 +1,292 @@
+[
+  {
+    "tf": "1day",
+    "base": "TSMOM(10)+Chand(14,3)@LS",
+    "gate": "Breadth_3of5_N20",
+    "mode": "hard_and",
+    "per_sym": {
+      "焦炭主连": {
+        "base_sr": 0.3876796143369434,
+        "gated_sr": 0.3992159687773111,
+        "base_dd": 0.003468953400000002,
+        "gated_dd": 0.002471161600000001,
+        "rand_mean_sr": 0.3194,
+        "ab_beats_rand": 0.733,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 2554.32
+      },
+      "焦煤主连": {
+        "base_sr": 0.347046817890092,
+        "gated_sr": 0.39854415911111535,
+        "base_dd": 0.0031183206,
+        "gated_dd": 0.0017904552999999978,
+        "rand_mean_sr": 0.3038,
+        "ab_beats_rand": 0.733,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 2061.97
+      },
+      "铁矿主连": {
+        "base_sr": -0.10839101724201455,
+        "gated_sr": -0.003353281436648628,
+        "base_dd": 0.0018595924999999995,
+        "gated_dd": 0.0012692259,
+        "rand_mean_sr": -0.1156,
+        "ab_beats_rand": 0.733,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": -45.01
+      },
+      "螺纹主连": {
+        "base_sr": -0.05513350673150614,
+        "gated_sr": 0.19093463093241891,
+        "base_dd": 0.0048080552,
+        "gated_dd": 0.0034682202000000002,
+        "rand_mean_sr": -0.0746,
+        "ab_beats_rand": 0.967,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 1328.09
+      },
+      "热卷主连": {
+        "base_sr": -0.012988512078976519,
+        "gated_sr": 0.24933760594754717,
+        "base_dd": 0.004541066400000001,
+        "gated_dd": 0.0035399282000000004,
+        "rand_mean_sr": -0.0262,
+        "ab_beats_rand": 0.967,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 1774.08
+      }
+    }
+  },
+  {
+    "tf": "1day",
+    "base": "TSMOM(10)+Chand(14,3)@LongOnly",
+    "gate": "Breadth_3of5_N20",
+    "mode": "hard_and",
+    "per_sym": {
+      "焦炭主连": {
+        "base_sr": 0.34635088634699623,
+        "gated_sr": 0.47349628198202903,
+        "base_dd": 0.0025153235000000013,
+        "gated_dd": 0.002246304399999999,
+        "rand_mean_sr": 0.2931,
+        "ab_beats_rand": 0.967,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 2102.5
+      },
+      "焦煤主连": {
+        "base_sr": 0.27619512312816386,
+        "gated_sr": 0.503691237535631,
+        "base_dd": 0.0019930741,
+        "gated_dd": 0.0015566629999999987,
+        "rand_mean_sr": 0.1771,
+        "ab_beats_rand": 1.0,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 1877.39
+      },
+      "铁矿主连": {
+        "base_sr": -0.009104581038582025,
+        "gated_sr": 0.05180851505660771,
+        "base_dd": 0.0010882792999999998,
+        "gated_dd": 0.0009089137,
+        "rand_mean_sr": -0.0218,
+        "ab_beats_rand": 0.733,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": -45.25
+      },
+      "螺纹主连": {
+        "base_sr": 0.03897302070699676,
+        "gated_sr": 0.06146276649539116,
+        "base_dd": 0.0035280345999999995,
+        "gated_dd": 0.003833785399999999,
+        "rand_mean_sr": -0.0035,
+        "ab_beats_rand": 0.7,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": -27.61
+      },
+      "热卷主连": {
+        "base_sr": 0.07123648008748573,
+        "gated_sr": -0.060131239829421396,
+        "base_dd": 0.0039430794,
+        "gated_dd": 0.0045754359999999996,
+        "rand_mean_sr": 0.0628,
+        "ab_beats_rand": 0.3,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": -665.46
+      }
+    }
+  },
+  {
+    "tf": "1h",
+    "base": "DKX(20,10)@LS",
+    "gate": "Breadth_4of5_N10",
+    "mode": "state_gate",
+    "per_sym": {
+      "焦炭主连": {
+        "base_sr": 0.6521516553580436,
+        "gated_sr": 1.0353922308339412,
+        "base_dd": 0.0026152508000000015,
+        "gated_dd": 0.0015385725000000002,
+        "rand_mean_sr": 0.4689,
+        "ab_beats_rand": 1.0,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 5975.94
+      },
+      "焦煤主连": {
+        "base_sr": 0.3237796926854577,
+        "gated_sr": 0.6890567466706018,
+        "base_dd": 0.003324501200000002,
+        "gated_dd": 0.0017589863999999998,
+        "rand_mean_sr": 0.2188,
+        "ab_beats_rand": 0.967,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 3363.2
+      },
+      "铁矿主连": {
+        "base_sr": 0.6095954077509801,
+        "gated_sr": 0.15872723859242213,
+        "base_dd": 0.0008507653999999994,
+        "gated_dd": 0.0013111079999999996,
+        "rand_mean_sr": 0.4442,
+        "ab_beats_rand": 0.1,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 262.25
+      },
+      "螺纹主连": {
+        "base_sr": 0.15873284074965976,
+        "gated_sr": 0.42411764249026546,
+        "base_dd": 0.0047087044,
+        "gated_dd": 0.0020498508,
+        "rand_mean_sr": 0.1592,
+        "ab_beats_rand": 0.867,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 2741.13
+      },
+      "热卷主连": {
+        "base_sr": 0.006239446932434696,
+        "gated_sr": 0.32419469113685667,
+        "base_dd": 0.007294073200000002,
+        "gated_dd": 0.003402023600000001,
+        "rand_mean_sr": 0.0448,
+        "ab_beats_rand": 0.967,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 2167.53
+      }
+    }
+  },
+  {
+    "tf": "1h",
+    "base": "DKX(20,10)@LS",
+    "gate": "Breadth_3of5_N10",
+    "mode": "hard_and",
+    "per_sym": {
+      "焦炭主连": {
+        "base_sr": 0.6521516553580436,
+        "gated_sr": 1.0889520588340915,
+        "base_dd": 0.0026152508000000015,
+        "gated_dd": 0.0012490497999999997,
+        "rand_mean_sr": 0.5044,
+        "ab_beats_rand": 1.0,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 6543.9
+      },
+      "焦煤主连": {
+        "base_sr": 0.3237796926854577,
+        "gated_sr": 0.619236508626591,
+        "base_dd": 0.003324501200000002,
+        "gated_dd": 0.0015480830999999998,
+        "rand_mean_sr": 0.2635,
+        "ab_beats_rand": 0.9,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 3120.92
+      },
+      "铁矿主连": {
+        "base_sr": 0.6095954077509801,
+        "gated_sr": 0.2936172413308115,
+        "base_dd": 0.0008507653999999994,
+        "gated_dd": 0.0008408144,
+        "rand_mean_sr": 0.4801,
+        "ab_beats_rand": 0.2,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 555.5
+      },
+      "螺纹主连": {
+        "base_sr": 0.15873284074965976,
+        "gated_sr": 0.3116421164692981,
+        "base_dd": 0.0047087044,
+        "gated_dd": 0.0036565959999999994,
+        "rand_mean_sr": 0.1624,
+        "ab_beats_rand": 0.833,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 2115.7
+      },
+      "热卷主连": {
+        "base_sr": 0.006239446932434696,
+        "gated_sr": 0.15566114865373726,
+        "base_dd": 0.007294073200000002,
+        "gated_dd": 0.004680433,
+        "rand_mean_sr": 0.0528,
+        "ab_beats_rand": 0.667,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 1053.31
+      }
+    }
+  },
+  {
+    "tf": "1h",
+    "base": "GAP_CONT(1.5s,h10)@LS",
+    "gate": "Breadth_3of5_N10",
+    "mode": "state_gate",
+    "per_sym": {
+      "焦炭主连": {
+        "base_sr": 0.45996140665107693,
+        "gated_sr": 0.5313697836130157,
+        "base_dd": 0.0030409658000000016,
+        "gated_dd": 0.0023794471,
+        "rand_mean_sr": 0.4062,
+        "ab_beats_rand": 0.667,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 2081.81
+      },
+      "焦煤主连": {
+        "base_sr": 0.17554221249162835,
+        "gated_sr": 0.4453248347913251,
+        "base_dd": 0.0033448749,
+        "gated_dd": 0.0015034334999999997,
+        "rand_mean_sr": 0.1737,
+        "ab_beats_rand": 0.9,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 1416.09
+      },
+      "铁矿主连": {
+        "base_sr": 0.3256856698451737,
+        "gated_sr": 0.16152682513070624,
+        "base_dd": 0.0011353069,
+        "gated_dd": 0.0006590649000000004,
+        "rand_mean_sr": 0.2467,
+        "ab_beats_rand": 0.467,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": 183.26
+      },
+      "螺纹主连": {
+        "base_sr": -0.31412747784808015,
+        "gated_sr": -0.3477318333670484,
+        "base_dd": 0.0062646010000000025,
+        "gated_dd": 0.004591023799999997,
+        "rand_mean_sr": -0.2548,
+        "ab_beats_rand": 0.233,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": -1507.15
+      },
+      "热卷主连": {
+        "base_sr": -0.5703805972215935,
+        "gated_sr": -0.1781477911601485,
+        "base_dd": 0.009483564000000005,
+        "gated_dd": 0.003956055399999998,
+        "rand_mean_sr": -0.4447,
+        "ab_beats_rand": 0.833,
+        "uplift_beats_rand": null,
+        "alpha_vs_exp": -812.55
+      }
+    }
+  }
+]

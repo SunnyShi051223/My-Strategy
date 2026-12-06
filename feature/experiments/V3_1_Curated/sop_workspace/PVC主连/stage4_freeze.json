@@ -1,0 +1,68 @@
+{
+  "frozen_at_utc": "2026-12-04T16:25:35.206486+00:00",
+  "portfolio_assumption": "One lot, PVC 5 tonnes/lot, initial 500000 RMB, WT8 actual fees.",
+  "end_policy": "Cap at complete joint OHLC session. Score from holdout_start_idx; omit a partially held hourly start trading day. Carry positions across purge.",
+  "criteria": {
+    "min_holdout_sharpe_exclusive": 0.15,
+    "require_positive_net": true,
+    "require_positive_exposure_adjusted_net_on_matched_days": true
+  },
+  "threshold_precedent": "jm_stage4_wt8_final_audit.py uses WT8 Sharpe > 0.15.",
+  "dev_report_sha256": "bab49b69f7580feee9475611c56d7b840964e6e64912c8cc69f421900d1cca31",
+  "candidates": [
+    {
+      "timeframe": "1day",
+      "candidate": "SHOCK_CONT_2S_H5_LS",
+      "direction": "LS",
+      "gate": "none",
+      "dev_end_date": "2025-03-07",
+      "holdout_start_idx": 2232,
+      "dev_disposition": "FROZEN_LS",
+      "reason": "Best daily WT8 Dev Sharpe; both single legs fail activity.",
+      "source_sha256": "73b117b7567b1fcbdd94303da56ba8d59c50a74f59397965a14eb9162d9a97c9",
+      "signal_export_sha256": "43135faab6b00bf98a7bbabf9fad0132b8facb872c179805537eb60aa3ce38c1"
+    },
+    {
+      "timeframe": "1day",
+      "candidate": "TSMOM10_LS_R2",
+      "direction": "LS",
+      "gate": "none",
+      "dev_end_date": "2025-03-07",
+      "holdout_start_idx": 2232,
+      "dev_disposition": "REJECTED_DEV",
+      "reason": "Lower WT8 Dev Sharpe (0.503 vs 0.915) and larger drawdown (2.78% vs 1.48%).",
+      "source_sha256": "b7348640135d9b0535839f61b5e11d45575cd36ac5414e8d2a2d09fc67754607",
+      "signal_export_sha256": "cbcff843319e26f3f38fd960ae012c4428d0cbe1e92107d6b45dbc0f76bcbc28"
+    },
+    {
+      "timeframe": "1h",
+      "candidate": "TSMOM40_LS_R2",
+      "direction": "LS",
+      "gate": "none",
+      "dev_end_date": "2025-05-08",
+      "holdout_start_idx": 14092,
+      "dev_disposition": "FROZEN_LS",
+      "reason": "Positive corrected WT8 Dev net, meets activity, short side protects down months.",
+      "source_sha256": "57c1e0c0973f12f6e5457a0ae4667d3b20685bc891c7a23cb6d0bfbd8f6b5d7a",
+      "signal_export_sha256": "3f1e92ba9290a255fd8a909fdc14ed94e55f6648533de053bde1ba826233fbfb"
+    },
+    {
+      "timeframe": "1h",
+      "candidate": "TSMOM40_OBV30_EVENT_GATE_LS_R3",
+      "direction": "LS",
+      "gate": "event_gate",
+      "dev_end_date": "2025-05-08",
+      "holdout_start_idx": 14092,
+      "dev_disposition": "REJECTED_DEV_TYPE_G",
+      "reason": "WT8 Dev flat for 50 days, below bare A on net and Sharpe.",
+      "source_sha256": "ba9bbece3b26fdb8cdd77218d9b5cac723f0ba33eb1237531a1a7112c10c824a",
+      "signal_export_sha256": "f98d7d3b9a56b304d16b8ee2f0e667ef92cf502eb49a7ed4e40a2a13ea6dba67"
+    }
+  ],
+  "data_paths": {
+    "1day": "D:\\HuaweiMoveData\\Users\\32874\\Desktop\\My Strategy\\feature\\PVC主连\\1day\\ts_features.csv",
+    "1h": "D:\\HuaweiMoveData\\Users\\32874\\Desktop\\My Strategy\\feature\\PVC主连\\1h\\ts_features.csv"
+  },
+  "audit_source_sha256": "7c4fd7270427b90368a903cbffc0693e50d82d50a8d45c81e42a26a1b56c807d",
+  "mtm_source_sha256": "81aae5b070dc90e0dbf527650d76d406d002dd25a8519e18fd5aee1543f57400"
+}

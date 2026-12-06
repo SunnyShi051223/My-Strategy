@@ -1,0 +1,35 @@
+// PVC continuous, daily. Stage 2 Dev candidate. Set fixed size to 1 lot.
+// Follow a 2-sigma close-to-close shock. Hold 5 bars, then return to flat.
+// PVC Dev h5 shock response: up +111.85 bps, down +50.39 bps in shock direction.
+NVOL:=20;
+MINOBS:=10;
+KSIG:=2;
+HBARS:=5;
+
+PREVC:=REF(CLOSE,1);
+RETVAL:=IF(BARPOS>1 && ISNULL(PREVC)=0,LN(CLOSE/PREVC),0);
+RET2:=RETVAL*RETVAL;
+NOBS:=MIN(NVOL,MAX(2,BARPOS-2));
+FULLWIN:=BARPOS>=NVOL+2;
+// Previous bars only. Before a full window, use available observations.
+MEAN1:=IF(FULLWIN,REF(MA(RETVAL,NVOL),1),REF(SUM(RETVAL,0),1)/NOBS);
+MEAN2:=IF(FULLWIN,REF(MA(RET2,NVOL),1),REF(SUM(RET2,0),1)/NOBS);
+SIGMA:=SQRT(MAX(0,MEAN2-MEAN1*MEAN1)*NOBS/(NOBS-1));
+READY:=BARPOS>=MINOBS+2 && ISNULL(SIGMA)=0 && SIGMA>0.000000000001;
+EVENTDIR:=IF(READY && RETVAL>=KSIG*SIGMA,1,
+          IF(READY && RETVAL<=-KSIG*SIGMA,-1,0));
+
+// Ignore new shocks in a live window and on the scheduled exit bar.
+HCOUNT:=IF(BARPOS<MINOBS+2,0,
+        IF(REF(HCOUNT,1)>=HBARS,0,
+        IF(REF(HCOUNT,1)>0,REF(HCOUNT,1)+1,IF(EVENTDIR<>0,1,0))));
+FRESH:=HCOUNT=1;
+LASTDIR:=VALUEWHEN(FRESH,EVENTDIR);
+DIRV:IF(HCOUNT>0 && ISNULL(LASTDIR)=0,LASTDIR,0),NODRAW;
+
+DIRV=1,BK;
+DIRV=-1,SK;
+DIRV=0,SP;
+DIRV=0,BP;
+AUTOFILTER;
+// Round 2 reference. Reuse the two-sided shock model as the daily comparator.

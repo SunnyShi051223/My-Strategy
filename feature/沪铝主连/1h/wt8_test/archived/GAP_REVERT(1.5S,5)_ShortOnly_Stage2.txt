@@ -1,0 +1,23 @@
+// 沪铝主连 1h | Stage 2 Dev-only 方向纠偏探索版
+// 依据：原 LS 的 up-gap 空头腿在 2016-01-04 至 2024-07-10 为正，LongOnly 腿为负。
+// 仅切为 ShortOnly，保持原始 1.5 sigma、60-bar 标准化窗口与 5-bar 持有尺度，不调参数。
+// FRESH 的任一方向事件均占用原冷却/持有窗口，目标仓只在 up-gap 事件时设为 -1。
+NVOL:=60;
+KSIG:=1.5;
+HBARS:=5;
+OV:=LN(OPEN/IFELSE(REF(CLOSE,1)>0.000001,REF(CLOSE,1),OPEN));
+OVSD:=REF(STD(OV,NVOL),1);
+OVZ:=OV/IFELSE(OVSD>0.000001,OVSD,1);
+VALID:=BARPOS>NVOL+5 && ISNULL(OVSD)=0;
+FRESH:=VALID && ABS(OVZ)>=KSIG;
+SHORT_EVT:=FRESH && OVZ>=KSIG;
+HOLD_CNT:=IF(BARPOS<=NVOL+5 || ISNULL(OVSD),0,
+          IF(REF(HOLD_CNT,1)=0,IF(FRESH,1,0),
+          IF(REF(HOLD_CNT,1)>=HBARS,0,REF(HOLD_CNT,1)+1)));
+DIRV:IF(BARPOS<=NVOL+5 || ISNULL(OVSD),0,
+     IF(HOLD_CNT=0,0,
+     IF(HOLD_CNT=1,IF(SHORT_EVT,-1,0),REF(DIRV,1)))),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

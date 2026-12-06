@@ -1,0 +1,243 @@
+[
+  {
+    "symbol": "沪铝主连",
+    "mode": "state_gate",
+    "dev_start": "2016-01-04 21:00:00+0800",
+    "dev_end": "2024-07-10 14:00:00+0800",
+    "dev_bars": 18148,
+    "n_rand": 500,
+    "ab_beats_rand_prob": 0.796,
+    "rand_mean_sharpe": -0.0429,
+    "target_keep_ratio": 0.59,
+    "base_a": {
+      "sharpe": -0.06417318511726385,
+      "calmar": -0.01769753380904476,
+      "total_pnl": -575.9205,
+      "max_dd_pct": 0.007708661999999998,
+      "active_ratio": 0.14474634661332444,
+      "n_trades": 506
+    },
+    "gated_ab": {
+      "sharpe": 0.15470095123030506,
+      "calmar": 0.05306834382250529,
+      "total_pnl": 1144.0985,
+      "max_dd_pct": 0.005106897,
+      "active_ratio": 0.08545868755903761,
+      "n_trades": 334
+    },
+    "benchmarks": {
+      "buy_and_hold_sharpe": 0.3582292746742331,
+      "sell_and_hold_sharpe": -0.35894570343551796,
+      "mean_signed_exposure": -0.0855,
+      "exposure_matched_hold_pnl": -798.18,
+      "exposure_matched_hold_sharpe": -0.3586,
+      "timing_alpha_pnl_vs_exp_hold": 1942.28
+    },
+    "gate_counterfactual": {
+      "base_a_trades": 506,
+      "passed_immediate": 271,
+      "passed_delayed": 63,
+      "blocked_filtered": 172,
+      "missed_winners": 72,
+      "avoided_losers": 100,
+      "missed_gain_pnl": 4466.85,
+      "avoided_loss_pnl": -7761.39,
+      "net_filter_value": 1720.02
+    },
+    "diagnostic_failure_tags": [
+      "Type_E_Cost_Drag",
+      "Type_B_Entry_Lag_Or_Weak",
+      "Type_D_Regime_Mismatch",
+      "Type_F_Tail_Dependence"
+    ],
+    "diagnostic_overall": {
+      "sharpe": 0.1547,
+      "calmar": 0.0531,
+      "total_pnl": 1144.1,
+      "max_dd_pct": 0.51,
+      "n_trades": 334,
+      "trades_per_year": 39.52,
+      "max_flat_gap_days": 54,
+      "win_rate": 0.4701
+    }
+  },
+  {
+    "symbol": "沪铝主连",
+    "mode": "event_gate",
+    "dev_start": "2016-01-04 21:00:00+0800",
+    "dev_end": "2024-07-10 14:00:00+0800",
+    "dev_bars": 18148,
+    "n_rand": 500,
+    "ab_beats_rand_prob": 0.936,
+    "rand_mean_sharpe": -0.0436,
+    "target_keep_ratio": 0.54,
+    "base_a": {
+      "sharpe": -0.06417318511726385,
+      "calmar": -0.01769753380904476,
+      "total_pnl": -575.9205,
+      "max_dd_pct": 0.007708661999999998,
+      "active_ratio": 0.14474634661332444,
+      "n_trades": 506
+    },
+    "gated_ab": {
+      "sharpe": 0.30437582561090365,
+      "calmar": 0.11228806978214277,
+      "total_pnl": 2208.2705,
+      "max_dd_pct": 0.004658519,
+      "active_ratio": 0.07823526143246097,
+      "n_trades": 271
+    },
+    "benchmarks": {
+      "buy_and_hold_sharpe": 0.3582292746742331,
+      "sell_and_hold_sharpe": -0.35894570343551796,
+      "mean_signed_exposure": -0.0782,
+      "exposure_matched_hold_pnl": -730.72,
+      "exposure_matched_hold_sharpe": -0.3586,
+      "timing_alpha_pnl_vs_exp_hold": 2938.99
+    },
+    "gate_counterfactual": {
+      "base_a_trades": 506,
+      "passed_immediate": 271,
+      "passed_delayed": 0,
+      "blocked_filtered": 235,
+      "missed_winners": 103,
+      "avoided_losers": 132,
+      "missed_gain_pnl": 7532.47,
+      "avoided_loss_pnl": -10316.66,
+      "net_filter_value": 2784.19
+    },
+    "diagnostic_failure_tags": [
+      "Type_E_Cost_Drag",
+      "Type_F_Tail_Dependence"
+    ],
+    "diagnostic_overall": {
+      "sharpe": 0.3044,
+      "calmar": 0.1123,
+      "total_pnl": 2208.27,
+      "max_dd_pct": 0.47,
+      "n_trades": 271,
+      "trades_per_year": 32.06,
+      "max_flat_gap_days": 54,
+      "win_rate": 0.4982
+    }
+  },
+  {
+    "symbol": "氧化铝主连",
+    "mode": "state_gate",
+    "dev_start": "2023-06-19 09:00:00+0800",
+    "dev_end": "2024-07-10 14:00:00+0800",
+    "dev_bars": 2281,
+    "n_rand": 500,
+    "ab_beats_rand_prob": 0.644,
+    "rand_mean_sharpe": 0.3327,
+    "target_keep_ratio": 0.461,
+    "base_a": {
+      "sharpe": 0.2182775274271276,
+      "calmar": 0.20277093541052446,
+      "total_pnl": 58.4602,
+      "max_dd_pct": 0.0005824729999999999,
+      "active_ratio": 0.11502347417840375,
+      "n_trades": 49
+    },
+    "gated_ab": {
+      "sharpe": 0.6772623195019288,
+      "calmar": 0.6291538311450708,
+      "total_pnl": 159.26479999999998,
+      "max_dd_pct": 0.0005114275999999999,
+      "active_ratio": 0.053051643192488264,
+      "n_trades": 24
+    },
+    "benchmarks": {
+      "buy_and_hold_sharpe": 1.1159202014730678,
+      "sell_and_hold_sharpe": -1.1206502463084076,
+      "mean_signed_exposure": -0.0531,
+      "exposure_matched_hold_pnl": -49.6,
+      "exposure_matched_hold_sharpe": -1.1183,
+      "timing_alpha_pnl_vs_exp_hold": 208.87
+    },
+    "gate_counterfactual": {
+      "base_a_trades": 49,
+      "passed_immediate": 22,
+      "passed_delayed": 2,
+      "blocked_filtered": 25,
+      "missed_winners": 12,
+      "avoided_losers": 13,
+      "missed_gain_pnl": 141.74,
+      "avoided_loss_pnl": -208.56,
+      "net_filter_value": 100.8
+    },
+    "diagnostic_failure_tags": [
+      "Type_B_Entry_Lag_Or_Weak",
+      "Type_F_Tail_Dependence"
+    ],
+    "diagnostic_overall": {
+      "sharpe": 0.6773,
+      "calmar": 0.6292,
+      "total_pnl": 159.26,
+      "max_dd_pct": 0.05,
+      "n_trades": 24,
+      "trades_per_year": 24.22,
+      "max_flat_gap_days": 59,
+      "win_rate": 0.4583
+    }
+  },
+  {
+    "symbol": "氧化铝主连",
+    "mode": "event_gate",
+    "dev_start": "2023-06-19 09:00:00+0800",
+    "dev_end": "2024-07-10 14:00:00+0800",
+    "dev_bars": 2281,
+    "n_rand": 500,
+    "ab_beats_rand_prob": 0.782,
+    "rand_mean_sharpe": 0.1712,
+    "target_keep_ratio": 0.449,
+    "base_a": {
+      "sharpe": 0.2182775274271276,
+      "calmar": 0.20277093541052446,
+      "total_pnl": 58.4602,
+      "max_dd_pct": 0.0005824729999999999,
+      "active_ratio": 0.11502347417840375,
+      "n_trades": 49
+    },
+    "gated_ab": {
+      "sharpe": 0.9178237443289302,
+      "calmar": 0.8269477347236861,
+      "total_pnl": 209.33459999999997,
+      "max_dd_pct": 0.0005114275999999999,
+      "active_ratio": 0.051643192488262914,
+      "n_trades": 22
+    },
+    "benchmarks": {
+      "buy_and_hold_sharpe": 1.1159202014730678,
+      "sell_and_hold_sharpe": -1.1206502463084076,
+      "mean_signed_exposure": -0.0516,
+      "exposure_matched_hold_pnl": -48.29,
+      "exposure_matched_hold_sharpe": -1.1183,
+      "timing_alpha_pnl_vs_exp_hold": 257.62
+    },
+    "gate_counterfactual": {
+      "base_a_trades": 49,
+      "passed_immediate": 22,
+      "passed_delayed": 0,
+      "blocked_filtered": 27,
+      "missed_winners": 12,
+      "avoided_losers": 15,
+      "missed_gain_pnl": 141.74,
+      "avoided_loss_pnl": -292.62,
+      "net_filter_value": 150.87
+    },
+    "diagnostic_failure_tags": [
+      "Type_F_Tail_Dependence"
+    ],
+    "diagnostic_overall": {
+      "sharpe": 0.9178,
+      "calmar": 0.8269,
+      "total_pnl": 209.33,
+      "max_dd_pct": 0.05,
+      "n_trades": 22,
+      "trades_per_year": 22.2,
+      "max_flat_gap_days": 74,
+      "win_rate": 0.5
+    }
+  }
+]

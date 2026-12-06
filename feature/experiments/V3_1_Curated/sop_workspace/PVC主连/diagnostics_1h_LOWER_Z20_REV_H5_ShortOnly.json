@@ -1,0 +1,69 @@
+{
+  "mode": "python_ledger",
+  "overall": {
+    "sharpe": 0.0,
+    "calmar": null,
+    "total_pnl": 0.0,
+    "max_dd_pct": 0.0,
+    "n_trades": 0,
+    "trades_per_year": 0.0,
+    "max_flat_gap_days": 0,
+    "win_rate": null
+  },
+  "trade_path_mfe_mae": {
+    "n_path_trades": 0
+  },
+  "tail_dependence": {
+    "top3_trades_pnl": 0.0,
+    "top3_share_of_total_pnl": null,
+    "ex_top3_net_pnl": 0.0
+  },
+  "regime_attribution": {
+    "HighVol_HighER": {
+      "bars": 3239,
+      "pnl": 0.0,
+      "sharpe": 0.0
+    },
+    "HighVol_LowER": {
+      "bars": 2905,
+      "pnl": 0.0,
+      "sharpe": 0.0
+    },
+    "LowVol_HighER": {
+      "bars": 3691,
+      "pnl": 0.0,
+      "sharpe": 0.0
+    },
+    "LowVol_LowER": {
+      "bars": 4112,
+      "pnl": 0.0,
+      "sharpe": 0.0
+    }
+  },
+  "direction_and_session": {
+    "long_trades": 0,
+    "long_pnl": 0.0,
+    "short_trades": 0,
+    "short_pnl": 0.0,
+    "overnight_gross_pnl": 0.0,
+    "intraday_gross_pnl": 0.0
+  },
+  "cost_drag": {
+    "gross_pnl": 0.0,
+    "cost_total": 0.0,
+    "cost_drag_ratio": 0.0
+  },
+  "gate_counterfactual": null,
+  "failure_tags": [
+    "Type_A_No_Alpha",
+    "Type_G_Sparse_Signals"
+  ],
+  "diagnosis_summary": "扣费前毛收益未建立正期望优势，优先淘汰或重设信号机制；交易过于稀疏 (年均=0.0笔, 最长空仓=0天)，实盘可交易性差",
+  "sop_activity": {
+    "trades_per_year": 0.0,
+    "max_flat_gap_days": 3395.4583333333335,
+    "min_trades_per_year": 25,
+    "max_allowed_flat_days": 45,
+    "failed_gate": true
+  }
+}

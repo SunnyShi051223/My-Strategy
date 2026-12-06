@@ -1,0 +1,3 @@
+﻿timeframe,candidate,direction,verdict,holdout_start,holdout_end,holdout_days,holdout_pnl_rmb,holdout_sharpe,holdout_max_dd_pct,holdout_calmar,buy_hold_pnl_rmb,matched_hold_pnl_rmb,net_alpha_rmb,wt8_long_leg_pnl_rmb,wt8_short_leg_pnl_rmb,short_down_month_pnl_rmb,contract_mark_fallback_days
+1day,SHOCK_CONT_2S_H5_LS,LS,HOLDOUT_NO_GO,2025-03-17,2026-10-29,394,-3243.0,-0.5599,1.18,-0.3527,835.0,44.505076142132054,-3287.5050761421317,-2727.0,-516.0,1285.0,0
+1h,TSMOM40_LS_R2,LS,HOLDOUT_PASS,2025-05-12,2026-10-29,358,13636.0,1.5954,0.49,3.8987,2150.0,-132.12290502793292,13768.122905027933,6169.0,7467.0,8361.0,0

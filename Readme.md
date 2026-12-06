@@ -29,7 +29,7 @@ flowchart TD
 ### 各核心模块职责与防泄漏红线
 1. **底层特征与统计画像（不可变底座）**：逐 Bar 计算 `ts_features.csv`（夜盘映射、跳空标记、效率比 `er_10/er_20`、波动率、`delta_oi`、投机度等 25 维特征）与 `stat_profile.json`（90+ 项市场特征）。
 2. **V3.1 隔离回测与 Holdout 验收（[research_engine.py](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/research_engine.py)）**：全市场实验产物隔离保存在 `feature/experiments/V3_1_Curated/`；严格冻结 `strategy_spec`，`1h` 夜盘（`>=20:00`）归入下一交易日，开发期与 Holdout 彻底物理隔离。
-3. **AI 品种画像建档（[llm_variety_profiler.py](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/llm_variety_profiler.py)）**：结合双周期统计画像与 `V3_1_Curated` 四大类实证生成可审计 JSON（`evidence_audit`）并分级归档 `P1/P2/P3`。
+3. **AI 品种画像建档（[llm_variety_profiler.py](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/llm_variety_profiler.py)）**：结合双周期统计画像与 `V3_1_Curated` 四大类实证生成可审计 JSON（`evidence_audit`）并分级归档 `P1/P2/P3`；在单品种定制中作为 **Stage 0 立项筛选、微结构线索（夜盘跳空/影线毛刺/量仓博弈）与老指标排雷导航**，再交由 Stage 1 严格 `[:dev_end]` 的 L3 行为矩阵定量证实/证伪。
 4. **单品种 L3 行为研究与解耦构建（[sop_toolkit.py](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/sop_toolkit.py) + [custom_primitives.py](file:///d:/HuaweiMoveData/Users/32874/Desktop/My%20Strategy/strategy/custom_primitives.py)）**：
    * 仅基于 `[0 : dev_end]` 计算 `behavior_matrix`（多尺度动量/偏离/突破超额收益）、`behavior_response`、`regime_shock`（极端冲击、隔夜跳空、因果 2×2 象限前瞻）及 `Ridge/决策树` 线性天花板；
    * 4 类入场原语（`tsmom` / `shock` / `gap` / `oi_vol_breakout`）与 3 类退出积木（`chandelier` / `time_decay` / `vol_exhaustion`）自由解耦；

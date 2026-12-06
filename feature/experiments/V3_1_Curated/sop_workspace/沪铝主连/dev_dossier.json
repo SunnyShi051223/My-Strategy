@@ -1,0 +1,164 @@
+{
+  "variety_name": "沪铝主连",
+  "created_at_utc": "2026-12-05T03:37:26.981409+00:00",
+  "timeframes": {
+    "1day": {
+      "stat_profile_dev": {
+        "timeframe": "1day",
+        "as_of_date": "2024-02-08 00:00:00+0800",
+        "dev_bars": 1972,
+        "holdout_start_idx": 1977,
+        "holdout_start_time_sealed": null,
+        "ann_factor_dev": 252.0,
+        "avg_volume_dev": 158401.12,
+        "avg_close_oi_dev": 152939.23,
+        "zero_vol_ratio_dev": 0.0,
+        "ret_mean_ann_dev": 0.0719,
+        "ret_std_ann_dev": 0.184,
+        "hurst_dfa_dev": 0.4754,
+        "vr_5_dev": 0.9375,
+        "vr_20_dev": 0.9969,
+        "acf_1_dev": -0.0162,
+        "er_10_med_dev": 0.2737,
+        "er_20_med_dev": 0.2031,
+        "wick_ratio_med_dev": 0.5455,
+        "spec_ratio_med_dev": 0.8645,
+        "overnight_var_ratio_dev": 0.1559,
+        "has_night_session_dev": null,
+        "corr_ret_doi_dev": 0.1305,
+        "corr_doi_next_ret_dev": -0.0238,
+        "corr_vol_absret_dev": 0.4774,
+        "evidence_contradictions": [
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout"
+      },
+      "behavior_response_file": "behavior_response_1day.csv",
+      "behavior_events_count": 16,
+      "behavior_matrix_file": "behavior_matrix_1day.csv",
+      "regime_shock_file": "regime_shock_1day.json",
+      "multiscale_sig_cells_count": 5,
+      "top_multiscale_discoveries": [
+        {
+          "timeframe": "1day",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 10,
+          "horizon_h": 20,
+          "n_obs": 67,
+          "mean_bps": -155.95,
+          "excess_vs_drift_bps": -97.06,
+          "hit_rate": 0.3881,
+          "nw_t_stat": -2.52,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1day",
+          "primitive": "Breakout",
+          "lookback_n": 10,
+          "horizon_h": 20,
+          "n_obs": 310,
+          "mean_bps": 99.88,
+          "excess_vs_drift_bps": 87.73,
+          "hit_rate": 0.571,
+          "nw_t_stat": 2.02,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1day",
+          "primitive": "Momentum",
+          "lookback_n": 5,
+          "horizon_h": 20,
+          "n_obs": 1882,
+          "mean_bps": 46.67,
+          "excess_vs_drift_bps": 43.35,
+          "hit_rate": 0.5207,
+          "nw_t_stat": 2.01,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1day",
+          "primitive": "Momentum",
+          "lookback_n": 20,
+          "horizon_h": 5,
+          "n_obs": 1887,
+          "mean_bps": 20.71,
+          "excess_vs_drift_bps": 19.4,
+          "hit_rate": 0.5342,
+          "nw_t_stat": 2.17,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1day",
+          "primitive": "Momentum",
+          "lookback_n": 20,
+          "horizon_h": 3,
+          "n_obs": 1887,
+          "mean_bps": 12.7,
+          "excess_vs_drift_bps": 11.91,
+          "hit_rate": 0.514,
+          "nw_t_stat": 2.03,
+          "is_sig_2t": true
+        }
+      ],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 1169,
+        "ridge_oos_ic": 0.0391,
+        "ridge_sign_gross_bps": 14.05,
+        "stump_oos_ic": 0.0365,
+        "stump_sign_gross_bps": 15.15,
+        "ceiling_verdict": "Weak_Linear_Tree_Ceiling"
+      }
+    },
+    "1h": {
+      "stat_profile_dev": {
+        "timeframe": "1h",
+        "as_of_date": "2024-07-10 14:00:00+0800",
+        "dev_bars": 18148,
+        "holdout_start_idx": 18153,
+        "holdout_start_time_sealed": null,
+        "ann_factor_dev": 2131.57,
+        "avg_volume_dev": 18224.5,
+        "avg_close_oi_dev": 158448.6,
+        "zero_vol_ratio_dev": 0.0004,
+        "ret_mean_ann_dev": 0.0748,
+        "ret_std_ann_dev": 0.1776,
+        "hurst_dfa_dev": 0.4734,
+        "vr_5_dev": 0.9721,
+        "vr_20_dev": 0.9675,
+        "acf_1_dev": -0.0167,
+        "er_10_med_dev": 0.3171,
+        "er_20_med_dev": 0.2147,
+        "wick_ratio_med_dev": 0.5714,
+        "spec_ratio_med_dev": 0.0856,
+        "overnight_var_ratio_dev": 0.1735,
+        "has_night_session_dev": true,
+        "corr_ret_doi_dev": 0.0993,
+        "corr_doi_next_ret_dev": 0.016,
+        "corr_vol_absret_dev": 0.6227,
+        "evidence_contradictions": [
+          "线性方差比接近随机游走，趋势或均值回归均需条件收益拆解而非盲猜",
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout"
+      },
+      "behavior_response_file": "behavior_response_1h.csv",
+      "behavior_events_count": 18,
+      "behavior_matrix_file": "behavior_matrix_1h.csv",
+      "regime_shock_file": "regime_shock_1h.json",
+      "multiscale_sig_cells_count": 0,
+      "top_multiscale_discoveries": [],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 10874,
+        "ridge_oos_ic": 0.0265,
+        "ridge_sign_gross_bps": 4.55,
+        "stump_oos_ic": 0.0243,
+        "stump_sign_gross_bps": 2.99,
+        "ceiling_verdict": "Weak_Linear_Tree_Ceiling"
+      }
+    }
+  }
+}

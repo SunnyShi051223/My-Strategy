@@ -1,0 +1,76 @@
+{
+  "mode": "python_ledger",
+  "overall": {
+    "sharpe": 0.382,
+    "calmar": 0.1247,
+    "total_pnl": 9279.66,
+    "max_dd_pct": 1.73,
+    "n_trades": 66,
+    "trades_per_year": 7.4,
+    "max_flat_gap_days": 172,
+    "win_rate": 0.5758
+  },
+  "trade_path_mfe_mae": {
+    "n_path_trades": 66,
+    "median_mfe_bps": 222.3,
+    "median_mae_bps": 125.2,
+    "median_capture_ratio": 0.3178,
+    "entry_favorable_rate": 0.8333,
+    "win_avg_hold_bars": 5.0,
+    "loss_avg_hold_bars": 5.0
+  },
+  "tail_dependence": {
+    "top3_trades_pnl": 7483.42,
+    "top3_share_of_total_pnl": 0.8064,
+    "ex_top3_net_pnl": 1796.24
+  },
+  "regime_attribution": {
+    "HighVol_HighER": {
+      "bars": 519,
+      "pnl": 4345.2,
+      "sharpe": 0.557
+    },
+    "HighVol_LowER": {
+      "bars": 450,
+      "pnl": 1473.9,
+      "sharpe": 0.331
+    },
+    "LowVol_HighER": {
+      "bars": 521,
+      "pnl": -4557.73,
+      "sharpe": -0.873
+    },
+    "LowVol_LowER": {
+      "bars": 676,
+      "pnl": 8018.28,
+      "sharpe": 1.276
+    }
+  },
+  "direction_and_session": {
+    "long_trades": 0,
+    "long_pnl": 0.0,
+    "short_trades": 66,
+    "short_pnl": 9279.66,
+    "overnight_gross_pnl": -1125.0,
+    "intraday_gross_pnl": 11710.0
+  },
+  "cost_drag": {
+    "gross_pnl": 10585.0,
+    "cost_total": 1305.34,
+    "cost_drag_ratio": 0.1233
+  },
+  "gate_counterfactual": null,
+  "failure_tags": [
+    "Type_C_Exit_Giveback",
+    "Type_F_Tail_Dependence",
+    "Type_G_Sparse_Signals"
+  ],
+  "diagnosis_summary": "盘中 MFE 中位数达 222bps 但利润捕获率仅 31.8%，主因退出回吐；Top-3 交易贡献 80.6% 总盈利，高度依赖少数极端行情；交易过于稀疏 (年均=7.4笔, 最长空仓=172天)，实盘可交易性差",
+  "sop_activity": {
+    "trades_per_year": 7.40144304574762,
+    "max_flat_gap_days": 174.0,
+    "min_trades_per_year": 10,
+    "max_allowed_flat_days": 120,
+    "failed_gate": true
+  }
+}

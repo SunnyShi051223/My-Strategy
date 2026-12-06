@@ -1,0 +1,13 @@
+// 沪铝主连 1day | Stage 1 行为假设探索稿
+// L3依据：Momentum(20) 在 h=3/5 超漂移收益 +11.91/+19.40 bps，NW t=2.03/2.17。
+// 执行：收盘确认、下一根执行；DIRV 锁存双向目标，换月清仓后由目标状态恢复。
+// 参数为粗尺度假设，不代表已完成策略筛选。WT8 回测后需按 Dev 边界复核活跃度与成本。
+N:=20;
+VALID:=BARPOS>N+1;
+LC:=VALID && CROSS(CLOSE,REF(CLOSE,N));
+SC:=VALID && CROSSDOWN(CLOSE,REF(CLOSE,N));
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

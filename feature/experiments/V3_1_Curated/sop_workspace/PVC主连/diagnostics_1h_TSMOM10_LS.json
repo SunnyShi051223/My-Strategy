@@ -1,0 +1,76 @@
+{
+  "mode": "python_ledger",
+  "overall": {
+    "sharpe": 0.0732,
+    "calmar": 0.0143,
+    "total_pnl": 5665.42,
+    "max_dd_pct": 8.54,
+    "n_trades": 1864,
+    "trades_per_year": 200.54,
+    "max_flat_gap_days": 0,
+    "win_rate": 0.3305
+  },
+  "trade_path_mfe_mae": {
+    "n_path_trades": 1864,
+    "median_mfe_bps": 53.0,
+    "median_mae_bps": 51.9,
+    "median_capture_ratio": -0.144,
+    "entry_favorable_rate": 0.5129,
+    "win_avg_hold_bars": 14.3,
+    "loss_avg_hold_bars": 4.2
+  },
+  "tail_dependence": {
+    "top3_trades_pnl": 18923.76,
+    "top3_share_of_total_pnl": 3.3402,
+    "ex_top3_net_pnl": -13258.34
+  },
+  "regime_attribution": {
+    "HighVol_HighER": {
+      "bars": 3239,
+      "pnl": 124566.02,
+      "sharpe": 5.278
+    },
+    "HighVol_LowER": {
+      "bars": 2905,
+      "pnl": -113761.61,
+      "sharpe": -5.91
+    },
+    "LowVol_HighER": {
+      "bars": 3691,
+      "pnl": 81863.49,
+      "sharpe": 5.671
+    },
+    "LowVol_LowER": {
+      "bars": 4112,
+      "pnl": -85506.8,
+      "sharpe": -5.353
+    }
+  },
+  "direction_and_session": {
+    "long_trades": 932,
+    "long_pnl": 3075.28,
+    "short_trades": 932,
+    "short_pnl": 2590.14,
+    "overnight_gross_pnl": 11950.0,
+    "intraday_gross_pnl": 31025.0
+  },
+  "cost_drag": {
+    "gross_pnl": 42975.0,
+    "cost_total": 37309.58,
+    "cost_drag_ratio": 0.8682
+  },
+  "gate_counterfactual": null,
+  "failure_tags": [
+    "Type_E_Cost_Drag",
+    "Type_D_Regime_Mismatch",
+    "Type_F_Tail_Dependence"
+  ],
+  "diagnosis_summary": "交易成本吞噬 86.8% 毛收益，须降换手或放宽尺度；高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 334.0% 总盈利，高度依赖少数极端行情",
+  "sop_activity": {
+    "trades_per_year": 200.5083198350758,
+    "max_flat_gap_days": 0.0,
+    "min_trades_per_year": 25,
+    "max_allowed_flat_days": 45,
+    "failed_gate": false
+  }
+}

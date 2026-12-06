@@ -1,0 +1,14 @@
+// 沪铝主连 1day | Stage 1 行为假设探索稿
+// L3依据：Breakout(10) 在 h=20 超漂移收益 +87.73 bps，NW t=2.02；单一显著尺度，列为探索候选。
+// 上轨/下轨均排除当前K线。目标方向由突破事件锁存，反向突破时 BPK/SPK 切换。
+N:=10;
+HH:=REF(HHV(HIGH,N),1);
+LL:=REF(LLV(LOW,N),1);
+VALID:=BARPOS>N+2 && ISNULL(HH)=0 && ISNULL(LL)=0;
+LC:=VALID && CROSS(CLOSE,HH);
+SC:=VALID && CROSSDOWN(CLOSE,LL);
+DIRV:VALUEWHEN(LC||SC,IFELSE(LC,1,-1)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

@@ -1,0 +1,208 @@
+{
+  "eras": {
+    "early_pre_cutoff": {
+      "start": "2009-07-30",
+      "end": "2015-12-31",
+      "n_days": 1562,
+      "net_pnl": -9628.0,
+      "ann_ret_pct": -0.31,
+      "max_dd_rmb": 14053.0,
+      "max_dd_pct": 2.81,
+      "daily_mtm_sharpe": -0.5623,
+      "daily_mtm_calmar": -0.1105
+    },
+    "dev_window": {
+      "start": "2016-01-04",
+      "end": "2025-03-07",
+      "n_days": 2233,
+      "net_pnl": 34901.0,
+      "ann_ret_pct": 0.79,
+      "max_dd_rmb": 7397.0,
+      "max_dd_pct": 1.48,
+      "daily_mtm_sharpe": 0.9139,
+      "daily_mtm_calmar": 0.5325
+    },
+    "early_plus_dev": {
+      "start": "2009-07-30",
+      "end": "2025-03-07",
+      "n_days": 3795,
+      "net_pnl": 25273.0,
+      "ann_ret_pct": 0.34,
+      "max_dd_rmb": 14053.0,
+      "max_dd_pct": 2.81,
+      "daily_mtm_sharpe": 0.447,
+      "daily_mtm_calmar": 0.1194
+    }
+  },
+  "diagnosis": {
+    "mode": "wt8_csv",
+    "overall": {
+      "sharpe": 0.447,
+      "calmar": 0.1194,
+      "total_pnl": 25273.0,
+      "max_dd_pct": 2.81,
+      "n_trades": 186,
+      "trades_per_year": 11.92,
+      "max_flat_gap_days": 110,
+      "win_rate": 0.4839
+    },
+    "trade_path_mfe_mae": {
+      "n_total_trades": 186,
+      "n_path_trades": 186,
+      "median_mfe_bps": 148.9,
+      "median_mae_bps": 128.8,
+      "median_capture_ratio": 0.1477,
+      "entry_favorable_rate": 0.8172,
+      "win_avg_hold_days": 7.3,
+      "loss_avg_hold_days": 7.2
+    },
+    "tail_dependence": {
+      "top3_trades_pnl": 18494.0,
+      "top3_share_of_total_pnl": 0.7318,
+      "ex_top3_net_pnl": 6779.0
+    },
+    "regime_attribution": {
+      "HighVol_HighER": {
+        "days": 519,
+        "pnl": 33079.0,
+        "sharpe": 2.247
+      },
+      "HighVol_LowER": {
+        "days": 451,
+        "pnl": -6477.0,
+        "sharpe": -1.051
+      },
+      "LowVol_HighER": {
+        "days": 521,
+        "pnl": 5854.0,
+        "sharpe": 0.926
+      },
+      "LowVol_LowER": {
+        "days": 676,
+        "pnl": 1854.0,
+        "sharpe": 0.282
+      }
+    },
+    "direction_and_session": {
+      "long_trades": 89,
+      "long_pnl": 22597.0,
+      "short_trades": 97,
+      "short_pnl": 2676.0
+    },
+    "cost_drag": {
+      "gross_pnl": 25645.0,
+      "cost_total": 372.0,
+      "cost_drag_ratio": 0.0145
+    },
+    "gate_counterfactual": null,
+    "failure_tags": [
+      "Type_F_Tail_Dependence"
+    ],
+    "diagnosis_summary": "Top-3 交易贡献 73.2% 总盈利，高度依赖少数极端行情"
+  },
+  "periods": {
+    "early": {
+      "min_equity": 489955.0,
+      "realized_only_drawdown_rmb": 14053.0,
+      "drawdown_peak": "2011-09-26",
+      "drawdown_trough": "2015-10-26",
+      "trough_open_pnl": -0.0,
+      "drawdown_roll_exits": 2,
+      "drawdown_fees": 104.0,
+      "worst_day": "2011-10-24",
+      "worst_day_pnl": -1375.0,
+      "round_trips": 76,
+      "trades_per_year": 11.837526652452025,
+      "max_flat_gap_days": 105,
+      "directions": {
+        "long": {
+          "trades": 31,
+          "pnl": -4737.0
+        },
+        "short": {
+          "trades": 45,
+          "pnl": -4790.0
+        }
+      },
+      "signal_rows": 153,
+      "fees": 153.0,
+      "roll_exits": 6,
+      "roll_exit_pnl": 1350.0,
+      "roll_exit_fees": 6.0,
+      "nearby_switch_reopens": 2,
+      "nearby_reopen_fees": 2.0,
+      "roll_min_calendar_gap": 47.0,
+      "reconciled_equity_error": 0.0,
+      "year_net_pnl": {
+        "2009": -1139.0,
+        "2010": 3884.0,
+        "2011": -2893.0,
+        "2012": -941.0,
+        "2013": -526.0,
+        "2014": -3530.0,
+        "2015": -4483.0
+      },
+      "drawdown_booked_pnl_by_direction": {
+        "long": -8865.0,
+        "short": -2614.0
+      },
+      "open_days_without_contract_close": 1
+    },
+    "dev": {
+      "min_equity": 490045.0,
+      "realized_only_drawdown_rmb": 6648.0,
+      "drawdown_peak": "2020-11-12",
+      "drawdown_trough": "2021-09-17",
+      "trough_open_pnl": -675.0,
+      "drawdown_roll_exits": 0,
+      "drawdown_fees": 22.0,
+      "worst_day": "2020-12-14",
+      "worst_day_pnl": -2150.0,
+      "round_trips": 110,
+      "trades_per_year": 11.993283582089552,
+      "max_flat_gap_days": 110,
+      "directions": {
+        "long": {
+          "trades": 58,
+          "pnl": 27334.0
+        },
+        "short": {
+          "trades": 52,
+          "pnl": 7466.0
+        }
+      },
+      "signal_rows": 219,
+      "fees": 219.0,
+      "roll_exits": 5,
+      "roll_exit_pnl": 4090.0,
+      "roll_exit_fees": 5.0,
+      "nearby_switch_reopens": 4,
+      "nearby_reopen_fees": 4.0,
+      "roll_min_calendar_gap": 365.0,
+      "reconciled_equity_error": 0.0,
+      "year_net_pnl": {
+        "2016": 9698.0,
+        "2017": 3520.0,
+        "2018": 4301.0,
+        "2019": 705.0,
+        "2020": 868.0,
+        "2021": 15378.0,
+        "2022": -604.0,
+        "2023": 3418.0,
+        "2024": -2094.0,
+        "2025": -289.0
+      },
+      "drawdown_booked_pnl_by_direction": {
+        "long": -3418.0,
+        "short": -3229.0
+      },
+      "open_days_without_contract_close": 0
+    }
+  },
+  "dev_activity": {
+    "passes": true,
+    "min_trades_per_year": 10,
+    "max_flat_gap_days_allowed": 120,
+    "failure_tag": null
+  }
+}

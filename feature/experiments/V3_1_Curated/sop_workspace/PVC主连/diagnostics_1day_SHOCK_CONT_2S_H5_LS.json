@@ -1,0 +1,74 @@
+{
+  "mode": "python_ledger",
+  "overall": {
+    "sharpe": 0.9066,
+    "calmar": 0.4824,
+    "total_pnl": 34450.31,
+    "max_dd_pct": 1.66,
+    "n_trades": 106,
+    "trades_per_year": 11.89,
+    "max_flat_gap_days": 110,
+    "win_rate": 0.5566
+  },
+  "trade_path_mfe_mae": {
+    "n_path_trades": 106,
+    "median_mfe_bps": 238.2,
+    "median_mae_bps": 149.9,
+    "median_capture_ratio": 0.258,
+    "entry_favorable_rate": 0.8868,
+    "win_avg_hold_bars": 5.0,
+    "loss_avg_hold_bars": 5.0
+  },
+  "tail_dependence": {
+    "top3_trades_pnl": 18823.4,
+    "top3_share_of_total_pnl": 0.5464,
+    "ex_top3_net_pnl": 15626.91
+  },
+  "regime_attribution": {
+    "HighVol_HighER": {
+      "bars": 519,
+      "pnl": 31481.27,
+      "sharpe": 2.172
+    },
+    "HighVol_LowER": {
+      "bars": 450,
+      "pnl": -2427.29,
+      "sharpe": -0.346
+    },
+    "LowVol_HighER": {
+      "bars": 521,
+      "pnl": 5432.19,
+      "sharpe": 0.834
+    },
+    "LowVol_LowER": {
+      "bars": 676,
+      "pnl": -35.87,
+      "sharpe": -0.005
+    }
+  },
+  "direction_and_session": {
+    "long_trades": 55,
+    "long_pnl": 27369.32,
+    "short_trades": 51,
+    "short_pnl": 7080.98,
+    "overnight_gross_pnl": 11745.0,
+    "intraday_gross_pnl": 24860.0
+  },
+  "cost_drag": {
+    "gross_pnl": 36605.0,
+    "cost_total": 2154.69,
+    "cost_drag_ratio": 0.0589
+  },
+  "gate_counterfactual": null,
+  "failure_tags": [
+    "Type_C_Exit_Giveback"
+  ],
+  "diagnosis_summary": "盘中 MFE 中位数达 238bps 但利润捕获率仅 25.8%，主因退出回吐",
+  "sop_activity": {
+    "trades_per_year": 11.887166103776481,
+    "max_flat_gap_days": 110.0,
+    "min_trades_per_year": 10,
+    "max_allowed_flat_days": 120,
+    "failed_gate": false
+  }
+}

@@ -1,0 +1,35 @@
+// PVC continuous, 60 minutes. Stage 2 Dev candidate. Set fixed size to 1 lot.
+// Follow positive 1.5-sigma opening gaps for 10 bars at next-bar execution.
+// PVC Dev h10 continuation: +16.64 bps after up gaps, -10.73 bps after down gaps.
+NVOL:=60;
+MINOBS:=20;
+KSIG:=1.5;
+HBARS:=10;
+
+PREVC:=REF(CLOSE,1);
+RETVAL:=IF(BARPOS>1 && ISNULL(PREVC)=0,LN(OPEN/PREVC),0);
+RET2:=RETVAL*RETVAL;
+NOBS:=MIN(NVOL,MAX(2,BARPOS-2));
+FULLWIN:=BARPOS>=NVOL+2;
+// Previous bars only. Use gaps on all 60-minute bars, including the day session.
+MEAN1:=IF(FULLWIN,REF(MA(RETVAL,NVOL),1),REF(SUM(RETVAL,0),1)/NOBS);
+MEAN2:=IF(FULLWIN,REF(MA(RET2,NVOL),1),REF(SUM(RET2,0),1)/NOBS);
+SIGMA:=SQRT(MAX(0,MEAN2-MEAN1*MEAN1)*NOBS/(NOBS-1));
+READY:=BARPOS>=MINOBS+2 && ISNULL(SIGMA)=0 && SIGMA>0.000000000001;
+EVENTDIR:=IF(READY && RETVAL>=KSIG*SIGMA,1,
+          IF(READY && RETVAL<=-KSIG*SIGMA,-1,0));
+
+// A negative gap starts the same 10-bar timer while leaving the target flat.
+// Preserve the Python LongOnly projection of the two-sided gap primitive.
+HCOUNT:=IF(BARPOS<MINOBS+2,0,
+        IF(REF(HCOUNT,1)>=HBARS,0,
+        IF(REF(HCOUNT,1)>0,REF(HCOUNT,1)+1,IF(EVENTDIR<>0,1,0))));
+FRESH:=HCOUNT=1;
+LASTDIR:=VALUEWHEN(FRESH,EVENTDIR);
+DIRV:IF(HCOUNT>0 && ISNULL(LASTDIR)=0 && LASTDIR=1,1,0),NODRAW;
+
+DIRV=1,BK;
+DIRV=-1,SK;
+DIRV=0,SP;
+DIRV=0,BP;
+AUTOFILTER;

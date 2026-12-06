@@ -1,0 +1,27 @@
+// PVC continuous, 60 minutes. Stage 3 long-history candidate. Fixed 1 lot.
+// Check signed-volume confirmation when momentum first enters or reverses.
+// A rejected event stays flat until the next momentum direction change.
+N:=40;
+OBVN:=30;
+PREVC:=REF(CLOSE,N);
+READY:=BARPOS>N && ISNULL(PREVC)=0 && PREVC>0;
+LC:=READY && CLOSE>PREVC;
+SC:=READY && CLOSE<PREVC;
+ALAST:=VALUEWHEN(LC||SC,IFELSE(LC,1,-1));
+ADIR:=IF(ISNULL(ALAST),0,ALAST);
+AFRESH:=READY && ADIR<>REF(ADIR,1);
+
+PREVONE:=REF(CLOSE,1);
+SIGNEDVOL:=IF(BARPOS<=1,0,IF(CLOSE>PREVONE,VOL,IF(CLOSE<PREVONE,-VOL,0)));
+OBVV:=SUM(SIGNEDVOL,0);
+OBVMA:=MA(OBVV,OBVN);
+EVENTDIR:=IF(ISNULL(OBVMA),0,
+          IF(ADIR=1 && OBVV>OBVMA,1,IF(ADIR=-1 && OBVV<OBVMA,-1,0)));
+LASTDIR:=VALUEWHEN(AFRESH,EVENTDIR);
+DIRV:IF(ISNULL(LASTDIR),0,LASTDIR),NODRAW;
+
+DIRV=1,BPK;
+DIRV=-1,SPK;
+DIRV=0,SP;
+DIRV=0,BP;
+AUTOFILTER;

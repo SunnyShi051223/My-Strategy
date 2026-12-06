@@ -1,0 +1,268 @@
+{
+  "variety_name": "PVC主连",
+  "created_at_utc": "2026-12-04T15:15:47.416822+00:00",
+  "timeframes": {
+    "1day": {
+      "stat_profile_dev": {
+        "timeframe": "1day",
+        "as_of_date": "2025-03-07 00:00:00+0800",
+        "dev_bars": 2227,
+        "holdout_start_idx": 2232,
+        "holdout_start_time_sealed": null,
+        "ann_factor_dev": 252.0,
+        "avg_volume_dev": 442392.14,
+        "avg_close_oi_dev": 354758.37,
+        "zero_vol_ratio_dev": 0.0,
+        "ret_mean_ann_dev": 0.0068,
+        "ret_std_ann_dev": 0.224,
+        "hurst_dfa_dev": 0.5288,
+        "vr_5_dev": 1.1065,
+        "vr_20_dev": 1.2617,
+        "acf_1_dev": -0.007,
+        "er_10_med_dev": 0.3151,
+        "er_20_med_dev": 0.2057,
+        "wick_ratio_med_dev": 0.5588,
+        "spec_ratio_med_dev": 1.0358,
+        "overnight_var_ratio_dev": 0.1488,
+        "has_night_session_dev": null,
+        "corr_ret_doi_dev": -0.04,
+        "corr_doi_next_ret_dev": -0.0026,
+        "corr_vol_absret_dev": 0.1871,
+        "evidence_contradictions": [
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout"
+      },
+      "behavior_response_file": "behavior_response_1day.csv",
+      "behavior_events_count": 16,
+      "behavior_matrix_file": "behavior_matrix_1day.csv",
+      "regime_shock_file": "regime_shock_1day.json",
+      "multiscale_sig_cells_count": 0,
+      "top_multiscale_discoveries": [],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 1322,
+        "ridge_oos_ic": 0.0571,
+        "ridge_sign_gross_bps": 4.16,
+        "stump_oos_ic": 0.0196,
+        "stump_sign_gross_bps": -15.06,
+        "ceiling_verdict": "Signal_Present"
+      },
+      "stat_robustness_dev": {
+        "hurst_rs_dev": 0.6250345327783109,
+        "hurst_dfa_dev": 0.5288301141835976,
+        "hurst_rs_minus_dfa_dev": 0.09620441859471329,
+        "permutation_runs": 99,
+        "seed": 20261204,
+        "quantiles": [
+          0.025,
+          0.5,
+          0.975
+        ],
+        "shuffled_rs_quantiles": [
+          0.5235366874936355,
+          0.5686520741365794,
+          0.6108436306137952
+        ],
+        "shuffled_dfa_quantiles": [
+          0.44018517357494263,
+          0.4950996911230825,
+          0.5584240000355449
+        ],
+        "adf_log_close": {
+          "statistic": -2.6421618444477346,
+          "p_value": 0.08459253863410177,
+          "lag": 4,
+          "nobs": 2222
+        },
+        "adf_log_close_minus_ma20": {
+          "statistic": -11.049469855622021,
+          "p_value": 5.1231608466906484e-20,
+          "lag": 10,
+          "nobs": 2197
+        },
+        "adf_random_walk": {
+          "statistic": -2.936650661489291,
+          "p_value": 0.041249017868867865,
+          "lag": 0,
+          "nobs": 2226
+        },
+        "adf_random_walk_minus_ma20": {
+          "statistic": -10.843438781674122,
+          "p_value": 1.5943733878851046e-19,
+          "lag": 11,
+          "nobs": 2196
+        }
+      }
+    },
+    "1h": {
+      "stat_profile_dev": {
+        "timeframe": "1h",
+        "as_of_date": "2025-05-08 21:00:00+0800",
+        "dev_bars": 14087,
+        "holdout_start_idx": 14092,
+        "holdout_start_time_sealed": null,
+        "ann_factor_dev": 1508.22,
+        "avg_volume_dev": 71956.36,
+        "avg_close_oi_dev": 398213.88,
+        "zero_vol_ratio_dev": 0.0001,
+        "ret_mean_ann_dev": 0.0004,
+        "ret_std_ann_dev": 0.2215,
+        "hurst_dfa_dev": 0.5093,
+        "vr_5_dev": 0.9791,
+        "vr_20_dev": 1.0271,
+        "acf_1_dev": -0.0098,
+        "er_10_med_dev": 0.3043,
+        "er_20_med_dev": 0.2191,
+        "wick_ratio_med_dev": 0.56,
+        "spec_ratio_med_dev": 0.1446,
+        "overnight_var_ratio_dev": 0.1604,
+        "has_night_session_dev": true,
+        "corr_ret_doi_dev": -0.0107,
+        "corr_doi_next_ret_dev": -0.0091,
+        "corr_vol_absret_dev": 0.3125,
+        "evidence_contradictions": [
+          "线性方差比接近随机游走，趋势或均值回归均需条件收益拆解而非盲猜",
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout"
+      },
+      "behavior_response_file": "behavior_response_1h.csv",
+      "behavior_events_count": 18,
+      "behavior_matrix_file": "behavior_matrix_1h.csv",
+      "regime_shock_file": "regime_shock_1h.json",
+      "multiscale_sig_cells_count": 18,
+      "top_multiscale_discoveries": [
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 20,
+          "horizon_h": 10,
+          "n_obs": 795,
+          "mean_bps": -20.98,
+          "excess_vs_drift_bps": -19.77,
+          "hit_rate": 0.4478,
+          "nw_t_stat": -2.17,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Momentum",
+          "lookback_n": 40,
+          "horizon_h": 20,
+          "n_obs": 13891,
+          "mean_bps": 16.48,
+          "excess_vs_drift_bps": 16.45,
+          "hit_rate": 0.5077,
+          "nw_t_stat": 2.28,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Momentum",
+          "lookback_n": 20,
+          "horizon_h": 20,
+          "n_obs": 13866,
+          "mean_bps": 15.3,
+          "excess_vs_drift_bps": 15.29,
+          "hit_rate": 0.5111,
+          "nw_t_stat": 2.41,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Long",
+          "lookback_n": 20,
+          "horizon_h": 5,
+          "n_obs": 747,
+          "mean_bps": 14.46,
+          "excess_vs_drift_bps": 14.15,
+          "hit_rate": 0.5301,
+          "nw_t_stat": 2.72,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Momentum",
+          "lookback_n": 10,
+          "horizon_h": 20,
+          "n_obs": 13789,
+          "mean_bps": 12.71,
+          "excess_vs_drift_bps": 12.68,
+          "hit_rate": 0.5016,
+          "nw_t_stat": 2.38,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 20,
+          "horizon_h": 5,
+          "n_obs": 795,
+          "mean_bps": -12.73,
+          "excess_vs_drift_bps": -12.42,
+          "hit_rate": 0.4415,
+          "nw_t_stat": -2.22,
+          "is_sig_2t": true
+        }
+      ],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 8438,
+        "ridge_oos_ic": 0.0134,
+        "ridge_sign_gross_bps": -1.76,
+        "stump_oos_ic": 0.0071,
+        "stump_sign_gross_bps": 0.0,
+        "ceiling_verdict": "Weak_Linear_Tree_Ceiling"
+      },
+      "stat_robustness_dev": {
+        "hurst_rs_dev": 0.5761273623358462,
+        "hurst_dfa_dev": 0.5092546867593537,
+        "hurst_rs_minus_dfa_dev": 0.06687267557649246,
+        "permutation_runs": 99,
+        "seed": 20261204,
+        "quantiles": [
+          0.025,
+          0.5,
+          0.975
+        ],
+        "shuffled_rs_quantiles": [
+          0.5289337309594022,
+          0.5513330844842579,
+          0.5741597803707279
+        ],
+        "shuffled_dfa_quantiles": [
+          0.47088542138194983,
+          0.4980712930310018,
+          0.5299577432319418
+        ],
+        "adf_log_close": {
+          "statistic": -2.030724071455278,
+          "p_value": 0.2732662230349533,
+          "lag": 7,
+          "nobs": 14079
+        },
+        "adf_log_close_minus_ma20": {
+          "statistic": -15.815564110135623,
+          "p_value": 1.034527389357969e-28,
+          "lag": 36,
+          "nobs": 14031
+        },
+        "adf_random_walk": {
+          "statistic": -0.917083817809824,
+          "p_value": 0.7822944240444405,
+          "lag": 0,
+          "nobs": 14086
+        },
+        "adf_random_walk_minus_ma20": {
+          "statistic": -19.942008571529414,
+          "p_value": 0.0,
+          "lag": 19,
+          "nobs": 14048
+        }
+      }
+    }
+  }
+}

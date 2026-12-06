@@ -1,0 +1,76 @@
+{
+  "mode": "python_ledger",
+  "overall": {
+    "sharpe": -0.2999,
+    "calmar": -0.0566,
+    "total_pnl": -10347.6,
+    "max_dd_pct": 3.93,
+    "n_trades": 289,
+    "trades_per_year": 31.09,
+    "max_flat_gap_days": 76,
+    "win_rate": 0.481
+  },
+  "trade_path_mfe_mae": {
+    "n_path_trades": 289,
+    "median_mfe_bps": 97.2,
+    "median_mae_bps": 94.8,
+    "median_capture_ratio": 0.1248,
+    "entry_favorable_rate": 0.7232,
+    "win_avg_hold_bars": 10.0,
+    "loss_avg_hold_bars": 10.0
+  },
+  "tail_dependence": {
+    "top3_trades_pnl": 5638.95,
+    "top3_share_of_total_pnl": null,
+    "ex_top3_net_pnl": -15986.56
+  },
+  "regime_attribution": {
+    "HighVol_HighER": {
+      "bars": 3239,
+      "pnl": 13095.7,
+      "sharpe": 1.227
+    },
+    "HighVol_LowER": {
+      "bars": 2905,
+      "pnl": -9909.2,
+      "sharpe": -1.174
+    },
+    "LowVol_HighER": {
+      "bars": 3691,
+      "pnl": -4906.31,
+      "sharpe": -0.692
+    },
+    "LowVol_LowER": {
+      "bars": 4112,
+      "pnl": -8198.89,
+      "sharpe": -1.197
+    }
+  },
+  "direction_and_session": {
+    "long_trades": 0,
+    "long_pnl": 0.0,
+    "short_trades": 289,
+    "short_pnl": -10347.61,
+    "overnight_gross_pnl": -12995.0,
+    "intraday_gross_pnl": 8445.0
+  },
+  "cost_drag": {
+    "gross_pnl": -4550.0,
+    "cost_total": 5797.6,
+    "cost_drag_ratio": 1.0
+  },
+  "gate_counterfactual": null,
+  "failure_tags": [
+    "Type_A_No_Alpha",
+    "Type_D_Regime_Mismatch",
+    "Type_G_Sparse_Signals"
+  ],
+  "diagnosis_summary": "扣费前毛收益未建立正期望优势，优先淘汰或重设信号机制；高效率趋势象限盈利，但低效率震荡象限大幅反手回吐",
+  "sop_activity": {
+    "trades_per_year": 31.087395081725813,
+    "max_flat_gap_days": 76.45833333333333,
+    "min_trades_per_year": 25,
+    "max_allowed_flat_days": 45,
+    "failed_gate": true
+  }
+}

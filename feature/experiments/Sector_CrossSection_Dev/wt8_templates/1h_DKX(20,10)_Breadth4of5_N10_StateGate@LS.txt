@@ -1,0 +1,67 @@
+// ============================================================
+// 策略：1h DKX(20,10) + 黑色板块扩散共振 Breadth_4of5(N=10, StateGate)@LS
+// 适用图表：焦炭主连 / 焦煤主连 / 螺纹主连 / 热卷主连 1小时(1h)图
+//           （铁矿因受海外定价主导，不建议叠加此国内黑色门控）
+// Python Dev实证(3bps):
+//   • 黑色5品种组合: SR 0.537 -> 0.747 (H1=0.743 / H2=0.751)
+//   • 焦炭 1h: SR 0.652 -> 1.035 | 随机门控胜率 beats_rand = 1.000 (39.6笔/年, 最长空仓24天)
+//   • 焦煤 1h: SR 0.324 -> 0.689 (0.967) | 螺纹: 0.159 -> 0.424 (0.867) | 热卷: 0.006 -> 0.324 (0.967)
+// 部署前置条件：
+//   1. 先在指标库建立并保存基础指标 FER_MOM (见 0_指标库新建保存_FER_MOM.txt)
+//   2. 下方 #IMPORT 使用了 5 条 (<=6上限)：S_0 为本品种日线(".")，其余 4 条为兄弟主连；
+//      若加载到焦煤/螺纹/热卷图表上，只需把对应自己那行的主连代码替换成焦炭(J0000)，
+//      若贵端主连代码不是 J0000 格式，请在编译栏用“插入合约”替换为本端主连文华码，且 #IMPORT 行尾绝不能加分号！
+// ============================================================
+
+#IMPORT [DAY, 1, FER_MOM] AS S0
+#CALL_PLUS [8394, DAY, 1, FER_MOM] AS SB1
+#CALL_PLUS [1934, DAY, 1, FER_MOM] AS SB2
+#CALL_PLUS [6894, DAY, 1, FER_MOM] AS SB3
+#CALL_PLUS [2453, DAY, 1, FER_MOM] AS SB4
+
+WLEN:=20;
+MLEN:=10;
+
+// 1. 昨日已收盘的黑色5品种 10日扩散共振度 (兼容2011~2014部分品种未上市期)
+V_0 := IFELSE(ISNULL(S0.OK10), 0, S0.OK10);
+V_1 := IFELSE(ISNULL(SB1.OK10), 0, SB1.OK10);
+V_2 := IFELSE(ISNULL(SB2.OK10), 0, SB2.OK10);
+V_3 := IFELSE(ISNULL(SB3.OK10), 0, SB3.OK10);
+V_4 := IFELSE(ISNULL(SB4.OK10), 0, SB4.OK10);
+VALID_N:V_0 + V_1 + V_2 + V_3 + V_4,NODRAW;
+
+U_0 := IFELSE(ISNULL(S0.UP10), 0, S0.UP10);
+U_1 := IFELSE(ISNULL(SB1.UP10), 0, SB1.UP10);
+U_2 := IFELSE(ISNULL(SB2.UP10), 0, SB2.UP10);
+U_3 := IFELSE(ISNULL(SB3.UP10), 0, SB3.UP10);
+U_4 := IFELSE(ISNULL(SB4.UP10), 0, SB4.UP10);
+BULL_CNT:U_0 + U_1 + U_2 + U_3 + U_4,NODRAW;
+
+BULL_RATIO:BULL_CNT / MAX(VALID_N, 1),NODRAW;
+// 5品种全部上市时: >=0.79 等价于 >=4/5 做多共识; <=0.21 等价于 <=1/5 做空共识
+GATE_L := VALID_N>=2 && BULL_RATIO>=0.79;
+GATE_S := VALID_N>=2 && BULL_RATIO<=0.21;
+
+// 2. 本品种 1h DKX(20, 10) 主信号
+MID := (3*CLOSE+LOW+OPEN+HIGH)/6;
+DKXV:EMA2(MID, WLEN);
+MADKXV:MA(DKXV, MLEN);
+A_DIR := IFELSE(DKXV>MADKXV, 1, IFELSE(DKXV<MADKXV, -1, 0));
+
+VALID_ALL := BARPOS>WLEN+MLEN+5 && ISNULL(DKXV)=0 && ISNULL(MADKXV)=0 && VALID_N>=2;
+
+// 3. 纯表达式 StateGate 状态机（入场受板块共识门控，持仓中直到 DKX 反转才平仓）
+POS_STATE:IF(VALID_ALL=0, 0,
+          IF(REF(POS_STATE,1)=1 && A_DIR=1, 1,
+          IF(REF(POS_STATE,1)=-1 && A_DIR=-1, -1,
+          IF(A_DIR=1 && GATE_L, 1,
+          IF(A_DIR=-1 && GATE_S, -1, 0))))),NODRAW;
+
+// 4. 锁仓免疫指令（兼顾直接反手 BPK/SPK、常规开平 BK/SK/SP/BP 及换月全清重开）
+VALID_ALL && POS_STATE=1 && REF(POS_STATE,1)=-1, BPK;
+VALID_ALL && POS_STATE=-1 && REF(POS_STATE,1)=1, SPK;
+VALID_ALL && POS_STATE=1, BK;
+VALID_ALL && POS_STATE=-1, SK;
+VALID_ALL && POS_STATE=0, SP;
+VALID_ALL && POS_STATE=0, BP;
+AUTOFILTER;
