@@ -1,0 +1,21 @@
+// 豆粕主连 1h Round 2 方向纠偏。只接收阴外包反转做多，空头事件不启动计时。
+// 持有 10 根，入场条件和固定计时沿用 Round 1 对应多头腿。
+// 与 Round 2 双向版对照，Python Dev 次根开盘预检 55.20 笔/年、最长空仓 30.29 天。
+// 用与 Round 1 相同的 WT8 成交、换月及费用设置，固定一手。
+
+HOLDLEN:=10;
+READY:=BARPOS>1 && ISNULL(REF(HIGH,1))=0 && ISNULL(REF(LOW,1))=0;
+OUTV:=READY && HIGH>REF(HIGH,1) && LOW<REF(LOW,1);
+BEARV:=OUTV && CLOSE<OPEN;
+EVENTV:=BEARV;
+HOLDN:=IF(BARPOS=1,0,
+    IF(ISNULL(REF(HOLDN,1)),IF(EVENTV,1,0),
+    IF(REF(HOLDN,1)=0,IF(EVENTV,1,0),
+    IF(REF(HOLDN,1)<HOLDLEN,REF(HOLDN,1)+1,0))));
+DIRV:IF(HOLDN>0,1,0),NODRAW;
+
+DIRV=1,BK;
+DIRV=-1,SK;
+DIRV=0,SP;
+DIRV=0,BP;
+AUTOFILTER;

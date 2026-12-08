@@ -1,0 +1,26 @@
+// ============================================================
+// 策略：KDJ_Rev(9,3,3)@ShortOnly（Round 2 方向纠偏版 · 红枣 1day）
+// Round 1 病因诊断 (@LS): Long 腿 143 笔亏损 -1,420 元且推升早中期回撤至 4.84% (2021-10 逼仓期)
+//   而 Short 腿 143 笔盈利 +67,026 元 (胜率 71.3%, 23.0 笔/年, 最长空仓 33 天)
+//   同时 KDJ_Rev+TD(5) 因提前平掉下跌波段使空头利润腰斩 (+34,401 vs +67,026)，故淘汰 TD(5)
+// Round 2 单变量纠偏 (零参数调整): 仅执行 K>D 空头超买反转，K<D 时平空待机
+// WT8 Dev(@ShortOnly 重建 <=2025-09-01) 参考:
+//   MTM_SR=1.024 | Cal=0.90 | DD=2.49% | PnL=+67,017 | Early SR=0.59 / LateDev SR=1.36
+// ============================================================
+NK:=9;
+M1:=3;
+M2:=3;
+
+LLV_N:=LLV(LOW,NK);
+HHV_N:=HHV(HIGH,NK);
+DEN:=HHV_N-LLV_N;
+RSV:=IFELSE(DEN>0.000001,(CLOSE-LLV_N)/DEN*100,50);
+KV:SMA(RSV,M1,1);
+DV:SMA(KV,M2,1);
+
+VALID:=BARPOS>NK+M1+M2+2 && ISNULL(KV)=0 && ISNULL(DV)=0;
+DIRV:IFELSE(VALID && KV>DV,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

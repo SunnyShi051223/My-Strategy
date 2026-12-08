@@ -74,7 +74,9 @@ My Strategy/
 │   ├── Case_Study_CZCE_SH.md          # 烧碱主连 L3 慢动量高原首战盲测验收
 │   └── Case_Study_SHFE_CU.md          # 沪铜 30 年实证案例汇编
 ├── research_engine.py                 # 核心回测引擎 (WF / 账本 / 消融 / 交易日对齐 / Holdout)
+├── variety_specs.py                   # 88 品种统一合约乘数与交易所标准手续费表
 ├── sop_toolkit.py                     # 单品种 SOP 工具箱 (L3 行为矩阵 / 暴露对照 / WT8 逐日 MTM / 预算台账)
+├── cross_group_toolkit.py             # 跨合约/关联品种组引擎 (Dev聚类发现 / 因果As-Of对齐 / 组L3 / Placebo&LOO)
 ├── strategy_diagnostics.py            # 确定性策略失败归因引擎 (MFE/MAE / GATE 反事实 / Type A~G 标签)
 ├── llm_variety_profiler.py            # AI 品种画像与四大类适配批量生成脚本
 ├── notebook.ipynb                     # Step 1~6 全市场特征与 Walk-Forward 批处理笔记本
@@ -84,7 +86,8 @@ My Strategy/
 ├── strategy/                          # 92 初筛策略 + custom_primitives.py (行为原语与独立退出积木)
 ├── tests/
 │   ├── test_research_engine.py        # 因果性、非零成本账本、隔离性、strategy_spec 与交易日单测
-│   └── test_sop_toolkit.py            # Dev-only 防泄漏、GATE 对照、WT8 MTM、Type_G 活跃度与预算单测
+│   ├── test_sop_toolkit.py            # Dev-only 防泄漏、GATE 对照、WT8 MTM、Type_G 活跃度与预算单测
+│   └── test_cross_group_toolkit.py    # 跨品种组 Holdout 防泄漏、异步 As-Of 对齐、聚类与 Placebo/LOO 单测
 └── feature/
     ├── latest.json                    # 指向权威实验 (experiments/V3_1_Curated/manifest.json)
     ├── data_quality_report.csv        # 全市场数据质量审计
@@ -100,6 +103,7 @@ My Strategy/
         ├── walk_forward/              # 单品种折表、oos 净值、交易明细与图表
         ├── ablation/ · behavior/ · holdout/  # Stage B/C/D 消融、分级与 Holdout 总表
         ├── sop_workspace/<品种>/      # 单品种 Dev dossier / 行为矩阵 / 试错脚本 / research_trials.csv
+        ├── cross_group_workspace/     # 跨品种组 Dev 聚类发现与板块实证 (如 black_sector_jm/)
         └── ai_portraits/              # 88 品种 AI 画像最终档案 (csv / ALL_VARIETIES_PORTRAIT.md / cards/{P1,P2,P3})
 ```
 

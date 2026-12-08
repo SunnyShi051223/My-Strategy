@@ -1,0 +1,18 @@
+// 豆粕主连 1h Stage 1 研究基石。
+// 收盘上破过去 20 根最高价则做空，下破最低价则做多；方向保持到下一反向事件。
+// Dev 按次根开盘、固定一手、单边 3 bps 检查。年均 39.96 笔，最长连续空仓 3.08 天。
+// Type F 尾部依赖，作为通道失败对照。使用 BPK/SPK 直接反手。
+// WT8 按完成 K 线确认信号，以次根开盘执行；按目标方向处理换月。
+
+NWIN:=20;
+PREVHI:=REF(HHV(HIGH,NWIN),1);
+PREVLO:=REF(LLV(LOW,NWIN),1);
+READY:=BARPOS>NWIN && ISNULL(PREVHI)=0 && ISNULL(PREVLO)=0;
+LONGEV:=READY && CLOSE<PREVLO;
+SHORTEV:=READY && CLOSE>PREVHI;
+SIDEV:=VALUEWHEN(LONGEV || SHORTEV,IFELSE(LONGEV,1,-1));
+DIRV:IF(ISNULL(SIDEV),0,SIDEV),NODRAW;
+
+DIRV=1,BPK;
+DIRV=-1,SPK;
+AUTOFILTER;

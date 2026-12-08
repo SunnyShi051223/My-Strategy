@@ -1,0 +1,18 @@
+// ============================================================
+// 策略：OBV(30)@ShortOnly（纯状态机 · 生猪 1day Stage 1 基石 3）
+// L3 依据：behavior_response OISurge_Down(+255bps h20) + 画像 1day volume_combo 最高适配类
+// Python Dev 验证 (大商所标准: 16吨/手, 开平1bps, 平今及开仓2bps, 2021-2025.12):
+//   SR=+0.417 (H1=-0.08 / H2=+1.46) | Cal=+0.21 | DD=29.04% | PnL=+127,236 | Alpha=+57,099
+//   BE=40.2 bps | Tr/yr=13.6 | Gap=80天 | 显式保留 H1 走弱样本供 Stage 2 病因诊断
+// ============================================================
+N:=30;
+
+OBVV:SUM(IFELSE(BARPOS>1 && CLOSE>REF(CLOSE,1),VOL,IFELSE(BARPOS>1 && CLOSE<REF(CLOSE,1),-VOL,0)),0),COLORWHITE;
+MAOBVV:MA(OBVV,N),COLORRED;
+
+VALID:=BARPOS>N+2 && ISNULL(MAOBVV)=0;
+DIRV:IFELSE(VALID && OBVV<MAOBVV,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

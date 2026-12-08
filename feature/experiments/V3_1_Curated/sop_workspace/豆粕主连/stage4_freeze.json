@@ -1,0 +1,88 @@
+{
+  "frozen_at_utc": "2026-12-08T08:28:54.656355+00:00",
+  "symbol": "豆粕主连",
+  "status": "FROZEN_BEFORE_HOLDOUT_READ",
+  "candidates": [
+    {
+      "timeframe": "1day",
+      "candidate": "R3_OutsideBar_H10_Long_A",
+      "direction": "LongOnly",
+      "gate_mode": "none",
+      "entry": "BULLV or BEARV outside bar",
+      "hold_bars": 10,
+      "dev_end_trade_day": "2025-03-07",
+      "holdout_start_row_zero_based": 2232,
+      "dev_prefix_rows": 2227,
+      "source_path": "feature\\豆粕主连\\1day\\wt8_test\\R3_OutsideBar_H10_Long_A.txt",
+      "signal_path": "feature\\豆粕主连\\1day\\wt8_test\\R3_OutsideBar_H10_Long_A.csv",
+      "source_sha256": "8b4b5868111f24361b30f5eebfe10765c8aba4811c29d623a22d84f4fe2a0852",
+      "signal_dev_prefix_sha256": "8ef7b6d6e65a9806b5e1e6a4b1561e584a0e5f0da0bde6a2814ca6bb496f4901",
+      "signal_file_size": 69681,
+      "dev": {
+        "net_pnl": 23297.0,
+        "sharpe_daily": 0.5563,
+        "max_dd_rmb": 10706.0,
+        "signed_eod_exposure": 0.515723,
+        "benchmark_days": 2226,
+        "omitted_mark_days": 1,
+        "aligned_net_pnl": 23297.0,
+        "matched_hold_pnl": 2795.22,
+        "matched_hold_sharpe": 0.082,
+        "net_timing_residual": 20501.78,
+        "closed_legs": 121,
+        "closed_legs_net_pnl": 23297.0,
+        "roll_closes": 11
+      }
+    },
+    {
+      "timeframe": "1h",
+      "candidate": "R3_OutsideBar_Rev_H10_LongOnly_A",
+      "direction": "LongOnly",
+      "gate_mode": "none",
+      "entry": "bearish outside bar fade",
+      "hold_bars": 10,
+      "dev_end_trade_day": "2025-02-21",
+      "holdout_start_row_zero_based": 16048,
+      "dev_prefix_rows": 16043,
+      "source_path": "feature\\豆粕主连\\1h\\wt8_test\\R3_OutsideBar_Rev_H10_LongOnly_A.txt",
+      "signal_path": "feature\\豆粕主连\\1h\\wt8_test\\R3_OutsideBar_Rev_H10_LongOnly_A.csv",
+      "source_sha256": "fe0c68c686095049dbc000ebb1e3ac22c4b9f4f940aff764128773c9301f7cc3",
+      "signal_dev_prefix_sha256": "86c240a3761ab36377a2baa14445412a8c2db4d217fe3139818843ba10e5af50",
+      "signal_file_size": 207622,
+      "dev": {
+        "net_pnl": 8442.0,
+        "sharpe_daily": 0.2526,
+        "max_dd_rmb": 10970.5,
+        "signed_eod_exposure": 0.283394,
+        "benchmark_days": 2216,
+        "omitted_mark_days": 1,
+        "aligned_net_pnl": 8442.0,
+        "matched_hold_pnl": 1706.03,
+        "matched_hold_sharpe": 0.0914,
+        "net_timing_residual": 6735.97,
+        "closed_legs": 466,
+        "closed_legs_net_pnl": 8442.0,
+        "roll_closes": 8
+      }
+    }
+  ],
+  "source_scope": "Only R3 bare A exports match an advanced rule. Zero gates passed Stage 3. R2 hourly LS is Dev attribution only.",
+  "buy_hold_proxy": "10 tons per contract, gross passive long in continuous contract close",
+  "exposure_match_proxy": "mean prior signed EOD WT8 position times daily gross buy and hold PnL on common marked days",
+  "final_scope": "WT8 on complete daily marks through the last common covered day per timeframe. Start is first full trading day in sealed bar interval. Carry initial holdings through purge, exclude purge returns from the verdict.",
+  "expected_catalogue_rows": {
+    "1day": 2626,
+    "1h": 18880
+  },
+  "commission_basis": "WT8 exported fills and fees, continuous close proxy for floating PnL",
+  "pass_rule": {
+    "net_pnl_strictly_positive": true,
+    "daily_mtm_sharpe_strictly_positive": true,
+    "matched_exposure_net_timing_residual_strictly_positive": true,
+    "no_changed_rules_after_reveal": true
+  },
+  "blinding_scope": "current frozen R3 variants first one-shot Dev/OOS separation. Old market-level Holdout artifacts are present and were not evaluated during this step.",
+  "stage3_screen_sha256": "aa3eba2efd4aab340f07b3eba9bb91e489d3ae46b6774519cb4e597ee0f4fdc0",
+  "dev_direction_sha256": "5b203a43adea1229e6c4b0e97d621658436cd88c7304d9808e9cff7c8d492f28",
+  "dev_wt8_attribution_sha256": "638f0a7ad94ce5a47484b853caaf132ef94ee270799a4fa43d56473334f6bebb"
+}

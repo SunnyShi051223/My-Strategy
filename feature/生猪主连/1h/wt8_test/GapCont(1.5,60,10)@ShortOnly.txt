@@ -1,0 +1,31 @@
+// ============================================================
+// 策略：GapCont(1.5,60,10)@ShortOnly（Round 2 方向纠偏版 · 生猪 1h）
+// Round 1 病因诊断 (@LS): Long 腿 125 笔亏损 -100,311 元，拖累 H2 SR 跌至 -0.278 且成本拖累达 16.01%
+//   而 Short 腿 114 笔盈利 +235,100 元 (胜率 63.2%, 最长空仓 63 天)
+// Round 2 单变量修正 (零参数调整): 事件锁存保持不变，仅执行向下 1.5s 跳空延续空头 (LASTDIR=-1)
+// Python Dev 验证 (16吨/手, 开平1bps, 平今及开仓2bps):
+//   SR=+1.663 (H1=+1.92 / H2=+1.50) | Cal=+1.04 | DD=8.88% | Alpha=+169,710
+//   风险注记: 1h 口径下约 21~24 笔/年 (略低于25笔门槛)，需在 WT8 检验真实跨日触发密度与低相关互补价值
+// ============================================================
+NVOL:=60;
+KSIG:=1.5;
+HBARS:=10;
+
+PREVC:=REF(CLOSE,1);
+OV:=IF(BARPOS>1 && ISNULL(PREVC)=0 && PREVC>0,LN(OPEN/PREVC),0);
+OVSD:REF(STD(OV,NVOL),1);
+OVZ:OV/IFELSE(OVSD>0.000001,OVSD,1);
+
+VALID:=BARPOS>NVOL+5 && ISNULL(OVSD)=0 && OVSD>0.000001;
+EVENTDIR:=IF(VALID && OVZ>=KSIG,1,IF(VALID && OVZ<=-KSIG,-1,0));
+
+HCOUNT:=IF(BARPOS<=NVOL+5 || ISNULL(OVSD),0,
+        IF(REF(HCOUNT,1)>=HBARS,0,
+        IF(REF(HCOUNT,1)>0,REF(HCOUNT,1)+1,IF(EVENTDIR<>0,1,0))));
+FRESH:=HCOUNT=1;
+LASTDIR:=VALUEWHEN(FRESH,EVENTDIR);
+DIRV:IF(VALID && HCOUNT>0 && ISNULL(LASTDIR)=0 && LASTDIR=-1,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

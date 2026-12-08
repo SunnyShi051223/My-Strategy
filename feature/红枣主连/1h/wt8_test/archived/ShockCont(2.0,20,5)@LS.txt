@@ -1,0 +1,37 @@
+// ============================================================
+// 策略：ShockCont(2.0,20,5)@LS（事件锁存状态机 · 红枣 1h Stage 1 基石 1）
+// 依据（仅 Dev 2019-2025.09）：
+//   1. L3 1h ShockUp_2Sigma(+22.85bps h5 / +32.96bps h20) 与 ShockDown(+19.14bps h5) 双边脉冲均呈现 5h 短线延续
+//   2. 双向 2sigma 波动率标准化脉冲入场并固定持有 5h (HBARS=5)，非脉冲期间空仓待机
+//   3. 郑商所 CJ 标准手续费 (5吨/手, 3元/手) 实测参考：SR=1.294 (H1=1.77/H2=0.71), DD=1.31%, 63.2笔/年
+// ============================================================
+NVOL:=20;
+MINOBS:=10;
+KSIG:=2.0;
+HBARS:=5;
+
+PREVC:=REF(CLOSE,1);
+RETVAL:=IF(BARPOS>1 && ISNULL(PREVC)=0 && PREVC>0,LN(CLOSE/PREVC),0);
+RET2:=RETVAL*RETVAL;
+NOBS:=MIN(NVOL,MAX(2,BARPOS-2));
+FULLWIN:=BARPOS>=NVOL+2;
+
+MEAN1:=IF(FULLWIN,REF(MA(RETVAL,NVOL),1),REF(SUM(RETVAL,0),1)/NOBS);
+MEAN2:=IF(FULLWIN,REF(MA(RET2,NVOL),1),REF(SUM(RET2,0),1)/NOBS);
+SIGMA:=SQRT(MAX(0,MEAN2-MEAN1*MEAN1)*NOBS/(NOBS-1));
+READY:=BARPOS>=MINOBS+2 && ISNULL(SIGMA)=0 && SIGMA>0.000000000001;
+EVENTDIR:=IF(READY && RETVAL>=KSIG*SIGMA,1,
+          IF(READY && RETVAL<=-KSIG*SIGMA,-1,0));
+
+HCOUNT:=IF(BARPOS<MINOBS+2,0,
+        IF(REF(HCOUNT,1)>=HBARS,0,
+        IF(REF(HCOUNT,1)>0,REF(HCOUNT,1)+1,IF(EVENTDIR<>0,1,0))));
+FRESH:=HCOUNT=1;
+LASTDIR:=VALUEWHEN(FRESH,EVENTDIR);
+DIRV:IF(READY && HCOUNT>0 && ISNULL(LASTDIR)=0,LASTDIR,0),NODRAW;
+
+READY && DIRV=1,BPK;
+READY && DIRV=-1,SPK;
+READY && DIRV=0,SP;
+READY && DIRV=0,BP;
+AUTOFILTER;

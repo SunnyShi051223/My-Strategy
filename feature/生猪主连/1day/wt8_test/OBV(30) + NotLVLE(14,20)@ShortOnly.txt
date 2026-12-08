@@ -1,0 +1,33 @@
+// ============================================================
+// 策略：OBV(30) + NotLVLE(14,20)@ShortOnly（Stage 3 门控优胜 1 · 生猪 1day）
+// 事前依据：Stage 1 regime_shock_1day 仅 LowVol_LowER 动量前瞻转负(-25.7bps)且漂移归零(+0.8bps)
+// Stage 3 检验 (Dev=1189, Hard AND):
+//   LH Dev: SR 0.417 -> 0.817 | Cal 0.21 -> 0.77 | DD 29.0% -> 12.2% | Alpha=+145,484
+//   随机门控: ab_beats_rand_sr=1.00, ab_uplift_beats_rand=0.90 | 活跃度: 12.9笔/年, MaxGap=87天
+//   反事实: miss=1,709 vs avoid=-38,063 | 姊妹品种鸡蛋(JD) Dev uplift=0.70
+// ============================================================
+N:=30;
+NATRN:=14;
+ERN:=20;
+MEDWIN:=120;
+
+OBVV:SUM(IFELSE(BARPOS>1 && CLOSE>REF(CLOSE,1),VOL,IFELSE(BARPOS>1 && CLOSE<REF(CLOSE,1),-VOL,0)),0),COLORWHITE;
+MAOBVV:MA(OBVV,N),COLORRED;
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+NATRV:=MA(TRV,NATRN)/IFELSE(CLOSE>0.000001,CLOSE,1);
+NATRMED:=REF(MEDIAN(NATRV,MEDWIN),1);
+
+ABSDC:=ABS(CLOSE-REF(CLOSE,1));
+SUMDC:=SUM(ABSDC,ERN);
+ERV:=ABS(CLOSE-REF(CLOSE,ERN))/IFELSE(SUMDC>0.000001,SUMDC,1);
+ERMED:=REF(MEDIAN(ERV,MEDWIN),1);
+
+VALID:=BARPOS>MEDWIN+ERN+10 && ISNULL(MAOBVV)=0 && ISNULL(NATRMED)=0 && ISNULL(ERMED)=0;
+NOT_LVLE:=(NATRV>=NATRMED) || (ERV>=ERMED);
+
+DIRV:IFELSE(VALID && OBVV<MAOBVV && NOT_LVLE,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

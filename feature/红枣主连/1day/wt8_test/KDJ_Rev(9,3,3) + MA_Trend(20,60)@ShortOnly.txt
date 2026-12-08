@@ -1,0 +1,31 @@
+// ============================================================
+// 策略：KDJ_Rev(9,3,3) + MA_Trend(20,60)@ShortOnly（Stage 3 Hard AND · 红枣 1day）
+// 门控逻辑（严格 Dev 2019-2025.09，未窥探 Holdout）：
+//   - Base A: KDJ_Rev(9,3,3)@ShortOnly (K>D 做空)
+//   - Gate B: 中期空头均线体制 MA(20) < MA(60) (Hard AND: 均线金叉即强制平空躲避逼仓)
+//   - Dev 检验: SR 0.563 -> 0.797 | Cal 0.39 -> 0.82 | DD 3.40% -> 1.54% | Alpha=+42,366 | 13.9笔/年
+//   - 随机对照: RndBR=0.477 (p=0.96), RndES=-0.060 (p=1.00, uplift_p=0.76)
+//   - 注记: 2021强牛市期屏蔽带来 196天空仓窗 (>120d)，适合作为 Stage 5 组合的趋势防御空头腿
+// ============================================================
+NK:=9;
+M1:=3;
+M2:=3;
+MAFAST:=20;
+MASLOW:=60;
+
+LLV_N:=LLV(LOW,NK);
+HHV_N:=HHV(HIGH,NK);
+DEN:=HHV_N-LLV_N;
+RSV:=IFELSE(DEN>0.000001,(CLOSE-LLV_N)/DEN*100,50);
+KV:SMA(RSV,M1,1);
+DV:SMA(KV,M2,1);
+
+MAF:MA(CLOSE,MAFAST);
+MAS:MA(CLOSE,MASLOW);
+
+VALID:=BARPOS>MASLOW+NK+5 && ISNULL(KV)=0 && ISNULL(DV)=0 && ISNULL(MAS)=0;
+DIRV:IFELSE(VALID && KV>DV && MAF<MAS,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

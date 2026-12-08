@@ -1,0 +1,32 @@
+// ============================================================
+// 策略：WR(14,-80,-20) + OBV(60)@ShortOnly（Stage 3 Hard AND · 红枣 1h）
+// 门控逻辑（严格 Dev 2019-2025.09，未窥探 Holdout）：
+//   - Base A: WT8 Round 2 第一名 WR(14,-80,-20)@ShortOnly (WT8 SR=0.838, Cal=0.76, DD=2.15%)
+//   - Gate B: 异源量能流 OBV < MA(OBV,60) (Hard AND: 量价资金转为净流入即强制平空躲避大阳反抽)
+//   - Dev 检验: SR 0.463 -> 0.743 | Cal 0.29 -> 0.45 | DD 3.38% -> 1.62% | Alpha=+24,794 | 31.6笔/年 (>=25)
+//   - 随机对照: RndBR=0.252 (p=0.95), RndES=-0.081 (p=1.00, uplift_p=0.95) | 仅 MaxGap=64d 略超 45d 须实盘提示
+// ============================================================
+N:=14;
+OSLVL:=-80;
+OBLVL:=-20;
+OBVN:=60;
+
+HH:=HHV(HIGH,N);
+LL:=LLV(LOW,N);
+DEN:=HH-LL;
+WRV:=IFELSE(DEN>0.000001,-100*(HH-CLOSE)/DEN,-50);
+
+OBVV:=SUM(IFELSE(BARPOS>1 && CLOSE>REF(CLOSE,1),VOL,IFELSE(BARPOS>1 && CLOSE<REF(CLOSE,1),-VOL,0)),0);
+MAOBVV:=MA(OBVV,OBVN);
+
+VALID:=BARPOS>OBVN+N+5 && ISNULL(WRV)=0 && ISNULL(MAOBVV)=0;
+SC:=VALID && WRV>=OBLVL;
+LC:=VALID && WRV<=OSLVL;
+RAW_D:=VALUEWHEN(SC||LC,IFELSE(SC,-1,0));
+A_SIG:=IFELSE(VALID && ISNULL(RAW_D)=0,RAW_D,0);
+
+DIRV:IFELSE(VALID && A_SIG=-1 && OBVV<MAOBVV,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

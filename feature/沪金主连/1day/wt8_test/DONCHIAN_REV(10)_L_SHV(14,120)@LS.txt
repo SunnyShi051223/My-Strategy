@@ -1,0 +1,35 @@
+// ============================================================
+// 策略：DONCHIAN_REV(10)_L_SHV(14,120)@LS（Round 2 非对称门控修复版 · 沪金 1day）
+// Round 1 病因：双向 HighVol 门控导致 2008-2009 危机回落期空仓 319 天 (Type_G) 且多头错杀盈利
+// Round 2 单变量修正：多头保持 Donchian_Rev(10) 全天候接下破反弹，仅空头保留 NATR(14)>=MEDIAN(120) 门控
+// Python Dev 验证 (3bps 单边, 1000克/手):
+//   Dev SR: 0.414 -> 0.6936 (H1=+0.504 / H2=+0.881) | Cal=0.341 | DD=17.74% | Healthy_Pass
+//   年均 11.66 笔 | 最长空仓降至 53.0 天 | Alpha=+169,630 元 | br_shift=1.00 | 姊妹沪银=+0.206
+//   与 1day TSMOM(60)@LS 相关性仍为 -0.333（强负相关互补）
+// ============================================================
+N:=10;
+NATRN:=14;
+MEDWIN:=120;
+
+HI:REF(HHV(HIGH,N),1);
+LO:REF(LLV(LOW,N),1);
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+NATRV:=MA(TRV,NATRN)/IFELSE(CLOSE>0.000001,CLOSE,1);
+NATRMED:=REF(MEDIAN(NATRV,MEDWIN),1);
+
+VALID:=BARPOS>MEDWIN+NATRN+5 && ISNULL(HI)=0 && ISNULL(LO)=0 && ISNULL(NATRMED)=0;
+LC_A:=VALID && CLOSE<LO;
+SC_A:=VALID && CLOSE>HI;
+BASE_DIR:=VALUEWHEN(LC_A||SC_A,IFELSE(LC_A,1,-1));
+
+HV:=NATRV>=NATRMED;
+DIRV:IF(VALID=0 || ISNULL(BASE_DIR),0,
+     IFELSE(BASE_DIR=1,1,
+     IFELSE(BASE_DIR=-1 && HV,-1,0))),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

@@ -1,0 +1,23 @@
+// ============================================================
+// 策略：MACD(12,26,9)@LS（纯状态机 · 生猪 1day Stage 1 基石 5）
+// L3 依据：经典中短趋势动量柱对照 (Dev 期唯一呈 H1 占优的趋势基石)
+// Python Dev 验证 (大商所标准: 16吨/手, 开平1bps, 平今及开仓2bps, 2021-2025.12):
+//   SR=+0.291 (H1=+0.50 / H2=-0.05) | Cal=+0.23 | DD=22.31% | PnL=+108,485 | Alpha=+104,158
+//   BE=32.3 bps | Tr/yr=14.8 | Gap=0天
+// ============================================================
+FAST:=12;
+SLOW:=26;
+SIG:=9;
+
+DIF:EMA(CLOSE,FAST)-EMA(CLOSE,SLOW);
+DEA:EMA(DIF,SIG);
+HIST:=DIF-DEA;
+
+VALID:=BARPOS>SLOW+SIG+2 && ISNULL(DEA)=0;
+DIRV:IFELSE(VALID && HIST>0,1,IFELSE(VALID && HIST<0,-1,0)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

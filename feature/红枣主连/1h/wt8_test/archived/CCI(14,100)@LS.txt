@@ -1,0 +1,23 @@
+// ============================================================
+// 策略：CCI(14,100)@LS（纯状态机 · 红枣 1h Stage 1 基石 4）
+// 依据（仅 Dev 2019-2025.09）：
+//   1. 典型价格 TP=(H+L+C)/3 相对均值偏离度 (<-100 做多, >+100 做空) 的正做均值回归状态锁存
+//   2. 与 WR 极值通道、KDJ 随机平滑异源，验证典型价格均值偏离回归在 1h 尺度上的有效性
+// ============================================================
+N:=14;
+TH:=100;
+
+TP:=(HIGH+LOW+CLOSE)/3;
+TPMA:=MA(TP,N);
+MD:=AVEDEV(TP,N);
+CCIV:=(TP-TPMA)/MAX(0.015*MD,0.000001);
+
+VALID:=BARPOS>N+2 && ISNULL(CCIV)=0;
+LC:=VALID && CCIV<-TH;
+SC:=VALID && CCIV>TH;
+RAW_D:=VALUEWHEN(LC||SC,IFELSE(LC,1,-1));
+DIRV:IFELSE(VALID && ISNULL(RAW_D)=0,RAW_D,0),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

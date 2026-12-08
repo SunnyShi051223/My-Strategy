@@ -31,6 +31,12 @@ from strategy import (
     get_curated_strategies,
     get_full_strategy_pool,
 )
+from variety_specs import (
+    describe_variety_fee,
+    estimate_effective_cost_per_side,
+    get_ledger_fee_kwargs,
+    get_variety_spec,
+)
 
 warnings.filterwarnings("ignore")
 
@@ -60,10 +66,12 @@ def get_strategy_pool(pool_mode: str = "curated") -> List:
 
 
 def map_futures_trading_day(dt_values) -> pd.DatetimeIndex:
-    """将中国期货夜盘 (>=20:00) 映射到所属下一交易日，消除小时线跨夜自然日撕裂。"""
+    """用周历将中国期货夜盘映射到所属交易日，合并周五晚与周六凌晨。"""
     ts = pd.DatetimeIndex(pd.to_datetime(dt_values))
     night_mask = ts.hour >= 20
-    shift_days = np.where(night_mask & (ts.weekday == 4), 3, np.where(night_mask, 1, 0))
+    friday_night = night_mask & (ts.weekday == 4)
+    saturday_overnight = (ts.weekday == 5) & (ts.hour < 3)
+    shift_days = np.select([friday_night, saturday_overnight, night_mask], [3, 2, 1], default=0)
     return (ts + pd.to_timedelta(shift_days, unit="D")).normalize()
 
 
@@ -413,17 +421,157 @@ def eval_fast_1lot_metrics(pos: np.ndarray, open_px: np.ndarray, close_px: np.nd
     return float(cum[-1]), float(sharpe), float(max_dd), int(n_entries)
 
 
+def _build_trading_day_codes(dt_strs: np.ndarray, start_idx: int, end_idx: int) -> np.ndarray:
+    """将 [start_idx : end_idx] 的时间序列安全转换为期货交易日整数编码，不可解析时间赋予唯一负值。"""
+    sub = dt_strs[start_idx:end_idx]
+    parsed = pd.to_datetime(sub, errors="coerce")
+    codes = np.arange(-1, -len(sub) - 1, -1, dtype=np.int64)
+    valid_mask = ~pd.isna(parsed)
+    if np.any(valid_mask):
+        ts_valid = pd.DatetimeIndex(parsed[valid_mask])
+        if ts_valid.tz is not None:
+            ts_valid = ts_valid.tz_localize(None)
+        td_valid = map_futures_trading_day(ts_valid)
+        codes[valid_mask] = td_valid.asi8 // 86_400_000_000_000
+    return codes
+
+
+def resolve_variety_execution_config(
+    variety: Optional[str],
+    multiplier: Optional[float] = None,
+    cost_per_side: Optional[float] = None,
+    cost_fixed_per_side: Optional[float] = None,
+    close_today_cost_per_side: Optional[float] = None,
+    close_today_fixed_per_side: Optional[float] = None,
+    close_today_includes_open: Optional[bool] = None,
+    fee_multiplier: float = 1.0,
+    slippage_per_side: Optional[float] = None,
+) -> dict:
+    """统一解析品种合约乘数与交易所标准手续费参数 (支持手动覆写任意字段)."""
+    base = {
+        "multiplier": float(MULTIPLIER if multiplier is None else multiplier),
+        "cost_per_side": float(COST_PER_SIDE if cost_per_side is None else cost_per_side),
+        "cost_fixed_per_side": float(0.0 if cost_fixed_per_side is None else cost_fixed_per_side),
+        "close_today_cost_per_side": None if close_today_cost_per_side is None else float(close_today_cost_per_side),
+        "close_today_fixed_per_side": None if close_today_fixed_per_side is None else float(close_today_fixed_per_side),
+        "close_today_includes_open": bool(False if close_today_includes_open is None else close_today_includes_open),
+        "slippage_per_side": float(0.0 if slippage_per_side is None else slippage_per_side),
+    }
+    if variety is not None:
+        vk = get_ledger_fee_kwargs(variety, fee_multiplier=fee_multiplier)
+        if multiplier is None:
+            base["multiplier"] = float(vk["multiplier"])
+        if cost_per_side is None:
+            base["cost_per_side"] = float(vk["cost_per_side"])
+        if cost_fixed_per_side is None:
+            base["cost_fixed_per_side"] = float(vk["cost_fixed_per_side"])
+        if close_today_cost_per_side is None:
+            base["close_today_cost_per_side"] = float(vk["close_today_cost_per_side"])
+        if close_today_fixed_per_side is None:
+            base["close_today_fixed_per_side"] = float(vk["close_today_fixed_per_side"])
+        if close_today_includes_open is None:
+            base["close_today_includes_open"] = bool(vk["close_today_includes_open"])
+        if slippage_per_side is None:
+            base["slippage_per_side"] = float(vk["slippage_per_side"])
+    if base["close_today_cost_per_side"] is None:
+        base["close_today_cost_per_side"] = base["cost_per_side"]
+    if base["close_today_fixed_per_side"] is None:
+        base["close_today_fixed_per_side"] = base["cost_fixed_per_side"]
+    return base
+
+
+def eval_fast_1lot_metrics_with_fees(
+    pos: np.ndarray,
+    dt_strs: np.ndarray,
+    open_px: np.ndarray,
+    close_px: np.ndarray,
+    start_idx: int,
+    end_idx: int,
+    ann_factor: float,
+    multiplier: float = MULTIPLIER,
+    cost_per_side: float = COST_PER_SIDE,
+    *,
+    cost_fixed_per_side: float = 0.0,
+    close_today_cost_per_side: Optional[float] = None,
+    close_today_fixed_per_side: Optional[float] = None,
+    close_today_includes_open: bool = False,
+    slippage_per_side: float = 0.0,
+    variety: Optional[str] = None,
+    fee_multiplier: float = 1.0,
+):
+    """兼容固定元/手与平今差异的快速 1 手不复利估值器; 纯比例无平今差时直接走 Numba 快速路径."""
+    cfg = resolve_variety_execution_config(
+        variety,
+        multiplier=None if (variety is not None and multiplier == MULTIPLIER) else multiplier,
+        cost_per_side=None if (variety is not None and cost_per_side == COST_PER_SIDE) else cost_per_side,
+        cost_fixed_per_side=None if (variety is not None and cost_fixed_per_side == 0.0) else cost_fixed_per_side,
+        close_today_cost_per_side=close_today_cost_per_side,
+        close_today_fixed_per_side=close_today_fixed_per_side,
+        close_today_includes_open=close_today_includes_open if variety is None else None,
+        fee_multiplier=fee_multiplier,
+        slippage_per_side=None if (variety is not None and slippage_per_side == 0.0) else slippage_per_side,
+    )
+    if (
+        cfg["cost_fixed_per_side"] == 0.0
+        and cfg["close_today_fixed_per_side"] == 0.0
+        and cfg["close_today_cost_per_side"] == cfg["cost_per_side"]
+        and cfg["slippage_per_side"] == 0.0
+    ):
+        return eval_fast_1lot_metrics(pos, open_px, close_px, start_idx, end_idx, ann_factor, cfg["multiplier"], cfg["cost_per_side"])
+    _, _, sm = simulate_1lot_ledger(
+        pos, dt_strs, open_px, close_px, start_idx, end_idx, ann_factor, INIT_CAPITAL,
+        multiplier=cfg["multiplier"], cost_per_side=cfg["cost_per_side"],
+        cost_fixed_per_side=cfg["cost_fixed_per_side"],
+        close_today_cost_per_side=cfg["close_today_cost_per_side"],
+        close_today_fixed_per_side=cfg["close_today_fixed_per_side"],
+        close_today_includes_open=cfg["close_today_includes_open"],
+        slippage_per_side=cfg["slippage_per_side"],
+    )
+    return float(sm["total_pnl"]), float(sm["sharpe"]) if np.isfinite(sm["sharpe"]) else 0.0, float(sm["max_dd_rmb"]), int(sm["n_trades"])
+
+
 def simulate_1lot_ledger(pos: np.ndarray, dt_strs: np.ndarray, open_px: np.ndarray, close_px: np.ndarray,
                          start_idx: int, end_idx: int, ann_factor: float,
                          init_capital: float = INIT_CAPITAL, multiplier: float = MULTIPLIER,
-                         cost_per_side: float = COST_PER_SIDE, fold_id: int = 0):
+                         cost_per_side: float = COST_PER_SIDE, fold_id: int = 0,
+                         *,
+                         cost_fixed_per_side: float = 0.0,
+                         close_today_cost_per_side: Optional[float] = None,
+                         close_today_fixed_per_side: Optional[float] = None,
+                         close_today_includes_open: bool = False,
+                         slippage_per_side: float = 0.0,
+                         variety: Optional[str] = None,
+                         fee_multiplier: float = 1.0):
     """
     唯一权威交易账本模拟器 (固定1手、不复利、次根Open成交、期末强平结算):
+    支持统一交易所标准手续费 (比例 / 固定元每手 / 平今区分 / 可选滑点),
     严格保证 sum(trades_df['trade_pnl']) == sum(equity_df['bar_pnl'])。
     """
+    cfg = resolve_variety_execution_config(
+        variety,
+        multiplier=None if (variety is not None and multiplier == MULTIPLIER) else multiplier,
+        cost_per_side=None if (variety is not None and cost_per_side == COST_PER_SIDE) else cost_per_side,
+        cost_fixed_per_side=None if (variety is not None and cost_fixed_per_side == 0.0) else cost_fixed_per_side,
+        close_today_cost_per_side=close_today_cost_per_side,
+        close_today_fixed_per_side=close_today_fixed_per_side,
+        close_today_includes_open=close_today_includes_open if variety is None else None,
+        fee_multiplier=fee_multiplier,
+        slippage_per_side=None if (variety is not None and slippage_per_side == 0.0) else slippage_per_side,
+    )
+    mult = cfg["multiplier"]
+    oc_rate = cfg["cost_per_side"]
+    oc_fixed = cfg["cost_fixed_per_side"]
+    ct_rate = cfg["close_today_cost_per_side"]
+    ct_fixed = cfg["close_today_fixed_per_side"]
+    ct_inc_open = cfg["close_today_includes_open"]
+    slip_rate = cfg["slippage_per_side"]
+
     n_seg = end_idx - start_idx - 1
     if n_seg < 2:
         return pd.DataFrame(), pd.DataFrame(), {"total_pnl": 0.0, "sharpe": np.nan, "max_dd_rmb": 0.0, "n_trades": 0, "reconcile_err": 0.0}
+
+    need_td = (ct_rate != oc_rate) or (ct_fixed != oc_fixed)
+    td_codes = _build_trading_day_codes(dt_strs, start_idx, end_idx) if need_td else None
 
     bar_pnl = np.zeros(n_seg, dtype=np.float64)
     bar_pos = np.zeros(n_seg, dtype=np.int8)
@@ -433,6 +581,8 @@ def simulate_1lot_ledger(pos: np.ndarray, dt_strs: np.ndarray, open_px: np.ndarr
     cur_pos = 0
     entry_px = 0.0
     entry_time = ""
+    entry_td = -999999999
+    entry_open_cost = 0.0
     hold_bars = 0
     n_reversals = 0
 
@@ -443,16 +593,21 @@ def simulate_1lot_ledger(pos: np.ndarray, dt_strs: np.ndarray, open_px: np.ndarr
         c_cur = float(close_px[t])
         c_next = float(close_px[t + 1])
         t_next_str = str(dt_strs[t + 1])
+        next_td = int(td_codes[k + 1]) if td_codes is not None else k + 1
 
-        turnover = abs(p_target - cur_pos)
-        cost = cost_per_side * turnover * o_next * multiplier
-        bar_pnl[k] = multiplier * (cur_pos * (o_next - c_cur) + p_target * (c_next - o_next)) - cost
-        bar_pos[k] = p_target
-
+        bar_cost = 0.0
         if p_target != cur_pos:
             if cur_pos != 0:
-                raw_pnl = cur_pos * multiplier * (o_next - entry_px)
-                tr_cost = cost_per_side * (entry_px + o_next) * multiplier
+                is_today = (next_td == entry_td) if td_codes is not None else False
+                cl_rate = ct_rate if is_today else oc_rate
+                cl_fixed = ct_fixed if is_today else oc_fixed
+                open_adj = 0.0
+                if is_today and ct_inc_open:
+                    open_adj = (ct_rate - oc_rate) * entry_px * mult + (ct_fixed - oc_fixed)
+                close_cost = (cl_rate + slip_rate) * o_next * mult + cl_fixed
+                bar_cost += close_cost + open_adj
+                raw_pnl = cur_pos * mult * (o_next - entry_px)
+                tr_cost = entry_open_cost + open_adj + close_cost
                 trades.append({
                     "fold_id": fold_id,
                     "direction": cur_pos,
@@ -462,28 +617,47 @@ def simulate_1lot_ledger(pos: np.ndarray, dt_strs: np.ndarray, open_px: np.ndarr
                     "exit_px": o_next,
                     "hold_bars": hold_bars,
                     "trade_pnl": raw_pnl - tr_cost,
+                    "trade_cost": tr_cost,
+                    "is_close_today": bool(is_today),
                     "is_reversal_exit": bool(p_target != 0),
                     "forced_eod_exit": False,
                 })
                 if p_target != 0:
                     n_reversals += 1
             if p_target != 0:
+                open_cost = (oc_rate + slip_rate) * o_next * mult + oc_fixed
+                bar_cost += open_cost
                 entry_px = o_next
                 entry_time = t_next_str
+                entry_td = next_td
+                entry_open_cost = open_cost
                 hold_bars = 1
             else:
+                entry_open_cost = 0.0
                 hold_bars = 0
             cur_pos = p_target
         else:
             if cur_pos != 0:
                 hold_bars += 1
 
+        prev_eff = 0 if k == 0 else int(bar_pos[k - 1])
+        bar_pnl[k] = mult * (prev_eff * (o_next - c_cur) + p_target * (c_next - o_next)) - bar_cost
+        bar_pos[k] = p_target
+
     if cur_pos != 0:
         c_last = float(close_px[end_idx - 1])
         t_last = str(dt_strs[end_idx - 1])
-        raw_pnl = cur_pos * multiplier * (c_last - entry_px)
-        tr_cost = cost_per_side * (entry_px + c_last) * multiplier
-        bar_pnl[-1] -= cost_per_side * c_last * multiplier
+        last_td = int(td_codes[-1]) if td_codes is not None else n_seg
+        is_today = (last_td == entry_td) if td_codes is not None else False
+        cl_rate = ct_rate if is_today else oc_rate
+        cl_fixed = ct_fixed if is_today else oc_fixed
+        open_adj = 0.0
+        if is_today and ct_inc_open:
+            open_adj = (ct_rate - oc_rate) * entry_px * mult + (ct_fixed - oc_fixed)
+        close_cost = (cl_rate + slip_rate) * c_last * mult + cl_fixed
+        raw_pnl = cur_pos * mult * (c_last - entry_px)
+        tr_cost = entry_open_cost + open_adj + close_cost
+        bar_pnl[-1] -= (close_cost + open_adj)
         trades.append({
             "fold_id": fold_id,
             "direction": cur_pos,
@@ -493,6 +667,8 @@ def simulate_1lot_ledger(pos: np.ndarray, dt_strs: np.ndarray, open_px: np.ndarr
             "exit_px": c_last,
             "hold_bars": hold_bars,
             "trade_pnl": raw_pnl - tr_cost,
+            "trade_cost": tr_cost,
+            "is_close_today": bool(is_today),
             "is_reversal_exit": False,
             "forced_eod_exit": True,
         })
@@ -580,11 +756,18 @@ def get_cached_positions(strat, df_full: pd.DataFrame, params: dict, pos_cache: 
     return arr
 
 
-def calc_bar_trade_stats(eq_df: pd.DataFrame, tr_df: pd.DataFrame, ann_factor: float, nw_lags: int) -> dict:
+def calc_bar_trade_stats(
+    eq_df: pd.DataFrame,
+    tr_df: pd.DataFrame,
+    ann_factor: float,
+    nw_lags: int,
+    multiplier: float = 1.0,
+) -> dict:
     keys = [
         "total_pnl", "ann_ret_on_500k", "sharpe", "daily_sharpe", "calmar",
         "max_dd_rmb", "max_dd_pct", "hac_tstat", "hac_pval", "n_trades",
-        "win_rate", "profit_factor", "avg_hold_bars", "active_ratio", "breakeven_pts_per_side",
+        "win_rate", "profit_factor", "avg_hold_bars", "active_ratio",
+        "breakeven_pts_per_side", "breakeven_bps_per_side",
     ]
     if len(eq_df) == 0:
         return {k: np.nan for k in keys}
@@ -614,8 +797,9 @@ def calc_bar_trade_stats(eq_df: pd.DataFrame, tr_df: pd.DataFrame, ann_factor: f
         gl = float(np.abs(np.sum(tr_pnls[tr_pnls < 0])))
         pf = float(gw / gl) if gl > 1e-9 else (np.inf if gw > 0 else np.nan)
         avg_hold = float(tr_df["hold_bars"].mean())
-        breakeven_pts = float(total_pnl / (2.0 * len(tr_df))) if total_pnl > 0 else 0.0
-        notional_sum = float((tr_df["entry_px"].to_numpy(dtype=float) + tr_df["exit_px"].to_numpy(dtype=float)).sum())
+        mult = max(float(multiplier), 1e-12)
+        breakeven_pts = float(total_pnl / (2.0 * len(tr_df) * mult)) if total_pnl > 0 else 0.0
+        notional_sum = float((tr_df["entry_px"].to_numpy(dtype=float) + tr_df["exit_px"].to_numpy(dtype=float)).sum() * mult)
         breakeven_bps = float(10000.0 * total_pnl / notional_sum) if (total_pnl > 0 and notional_sum > 1e-9) else 0.0
     else:
         win_rate = pf = avg_hold = np.nan
@@ -631,12 +815,60 @@ def calc_bar_trade_stats(eq_df: pd.DataFrame, tr_df: pd.DataFrame, ann_factor: f
     }
 
 
-def calc_dev_cost_and_liquidity(df_dev: pd.DataFrame, eq_df: pd.DataFrame, tr_df: pd.DataFrame, ann_factor: float) -> dict:
-    """严格基于开发区 [0:dev_end] 统计中位价、均成交量、准确盈亏平衡bps与万3费后参考净值。"""
+def _estimate_trades_exchange_cost(
+    tr_df: pd.DataFrame,
+    sym: str,
+    multiplier: float,
+    fee_multiplier: float = 1.0,
+    slippage_bps: float = 0.0,
+) -> float:
+    """按交易明细估算交易所标准手续费总额（自动识别跨日/日内平今及大连双边平今）。"""
+    if len(tr_df) == 0:
+        return 0.0
+    vk = get_ledger_fee_kwargs(sym, fee_multiplier=fee_multiplier, slippage_bps=slippage_bps)
+    mult = float(multiplier)
+    oc_rate = float(vk["cost_per_side"])
+    oc_fixed = float(vk["cost_fixed_per_side"])
+    ct_rate = float(vk["close_today_cost_per_side"])
+    ct_fixed = float(vk["close_today_fixed_per_side"])
+    ct_inc_open = bool(vk["close_today_includes_open"])
+    slip_rate = float(vk["slippage_per_side"])
+
+    en_px = tr_df["entry_px"].to_numpy(dtype=float)
+    ex_px = tr_df["exit_px"].to_numpy(dtype=float)
+    has_times = ("entry_time" in tr_df.columns and "exit_time" in tr_df.columns)
+    is_today_arr = np.zeros(len(tr_df), dtype=bool)
+    if has_times and (abs(ct_rate - oc_rate) > 1e-15 or abs(ct_fixed - oc_fixed) > 1e-15):
+        en_td = map_futures_trading_day(tr_df["entry_time"])
+        ex_td = map_futures_trading_day(tr_df["exit_time"])
+        is_today_arr = np.asarray(en_td == ex_td, dtype=bool)
+
+    open_fee = (oc_rate + slip_rate) * en_px * mult + oc_fixed
+    cl_rate = np.where(is_today_arr, ct_rate, oc_rate)
+    cl_fixed = np.where(is_today_arr, ct_fixed, oc_fixed)
+    close_fee = (cl_rate + slip_rate) * ex_px * mult + cl_fixed
+    open_adj = 0.0
+    if ct_inc_open:
+        open_adj = np.where(is_today_arr, (ct_rate - oc_rate) * en_px * mult + (ct_fixed - oc_fixed), 0.0)
+    return float(np.sum(open_fee + open_adj + close_fee))
+
+
+def calc_dev_cost_and_liquidity(
+    df_dev: pd.DataFrame,
+    eq_df: pd.DataFrame,
+    tr_df: pd.DataFrame,
+    ann_factor: float,
+    multiplier: float = 1.0,
+    sym: Optional[str] = None,
+    fee_multiplier: float = 1.0,
+    slippage_bps: float = 0.0,
+) -> dict:
+    """严格基于开发区 [0:dev_end] 统计中位价、均成交量、准确盈亏平衡bps、万3参考净值及交易所标准费后参考净值。"""
     med_c = float(df_dev["close"].median()) if len(df_dev) > 0 else np.nan
     avg_vol = float(df_dev["volume"].mean()) if ("volume" in df_dev.columns and len(df_dev) > 0) else np.nan
+    mult = max(float(multiplier), 1e-12)
     if len(tr_df) > 0 and len(eq_df) > 0:
-        notional = float((tr_df["entry_px"].to_numpy(dtype=float) + tr_df["exit_px"].to_numpy(dtype=float)).sum())
+        notional = float((tr_df["entry_px"].to_numpy(dtype=float) + tr_df["exit_px"].to_numpy(dtype=float)).sum() * mult)
         gross_pnl = float(eq_df["bar_pnl"].sum())
         cost_3bps = 0.0003 * notional
         net_pnl_3bps = gross_pnl - cost_3bps
@@ -645,10 +877,13 @@ def calc_dev_cost_and_liquidity(df_dev: pd.DataFrame, eq_df: pd.DataFrame, tr_df
         net_ann_3bps = float(net_pnl_3bps / n_bars * ann_factor / INIT_CAPITAL)
     else:
         notional = 0.0
+        gross_pnl = 0.0
         net_pnl_3bps = 0.0
         be_bps = 0.0
+        n_bars = max(len(eq_df), 1)
         net_ann_3bps = 0.0
-    return {
+
+    out = {
         "dev_med_close": round(med_c, 4) if np.isfinite(med_c) else np.nan,
         "dev_avg_volume": round(avg_vol, 2) if np.isfinite(avg_vol) else np.nan,
         "dev_notional_sum": round(notional, 2),
@@ -656,6 +891,26 @@ def calc_dev_cost_and_liquidity(df_dev: pd.DataFrame, eq_df: pd.DataFrame, tr_df
         "dev_net_pnl_3bps": round(net_pnl_3bps, 2),
         "dev_net_ann_ret_3bps": round(net_ann_3bps, 4),
     }
+    if sym is not None:
+        try:
+            spec = get_variety_spec(sym)
+            eff_cost = estimate_effective_cost_per_side(
+                sym, ref_price=med_c if np.isfinite(med_c) else None,
+                use_close_today=False, fee_multiplier=fee_multiplier, slippage_bps=slippage_bps,
+            )
+            exch_fee_total = _estimate_trades_exchange_cost(
+                tr_df, sym, multiplier=mult, fee_multiplier=fee_multiplier, slippage_bps=slippage_bps
+            ) if len(tr_df) > 0 else 0.0
+            net_pnl_exch = gross_pnl - exch_fee_total
+            net_ann_exch = float(net_pnl_exch / max(n_bars, 1) * ann_factor / INIT_CAPITAL) if len(eq_df) > 0 else 0.0
+            out["dev_exchange_multiplier"] = float(spec.multiplier)
+            out["dev_exchange_fee_type"] = spec.fee_type
+            out["dev_exchange_bps"] = round(float(eff_cost * 10000.0), 4)
+            out["dev_net_pnl_exchange"] = round(float(net_pnl_exch), 2)
+            out["dev_net_ann_ret_exchange"] = round(float(net_ann_exch), 4)
+        except KeyError:
+            pass
+    return out
 
 
 def min_val_trades_rule(val_len: int, timeframe: str) -> int:
@@ -1105,6 +1360,9 @@ def run_csv_ablation_and_cost_sweep(
     feature_dir: Path,
     n_random_seeds: int = 10,
     cost_bps_list: Tuple[float, ...] = (0.0, 1.5, 3.0, 5.0),
+    use_exchange_fee: bool = False,
+    fee_multiplier: float = 1.0,
+    slippage_bps: float = 0.0,
 ) -> Optional[dict]:
     """
     Step B 核心消融与成本敏感性引擎 (严格仅在开发期 [0 : dev_end] 运行, Final Holdout 保持封存):
@@ -1131,6 +1389,20 @@ def run_csv_ablation_and_cost_sweep(
     dt_dev = ts_df["datetime"].astype(str).to_numpy()[:dev_end]
     o_dev = ts_df["open"].to_numpy(dtype=float)[:dev_end]
     c_dev = ts_df["close"].to_numpy(dtype=float)[:dev_end]
+
+    exec_cfg = resolve_variety_execution_config(
+        sym if use_exchange_fee else None,
+        fee_multiplier=fee_multiplier,
+        slippage_per_side=slippage_bps * 1e-4,
+    )
+    eff_mult = float(exec_cfg["multiplier"])
+    ledger_kw = {
+        "cost_fixed_per_side": float(exec_cfg["cost_fixed_per_side"]),
+        "close_today_cost_per_side": float(exec_cfg["close_today_cost_per_side"]),
+        "close_today_fixed_per_side": float(exec_cfg["close_today_fixed_per_side"]),
+        "close_today_includes_open": bool(exec_cfg["close_today_includes_open"]),
+        "slippage_per_side": float(exec_cfg["slippage_per_side"]),
+    }
 
     train_end = max(min_train, int(dev_end * 0.40))
     val_len = max(min_val, int(dev_end * 0.20))
@@ -1189,8 +1461,15 @@ def run_csv_ablation_and_cost_sweep(
                 v_stats = []
                 for pstr, p_dict in variants:
                     pos_arr = get_cached_positions(strat, df_dev, p_dict, pos_cache)
-                    pnl_v, sh_v, dd_v, ntr_v = eval_fast_1lot_metrics(
-                        pos_arr, o_dev, c_dev, val_start, val_end, ann_factor, MULTIPLIER, COST_PER_SIDE
+                    pnl_v, sh_v, dd_v, ntr_v = eval_fast_1lot_metrics_with_fees(
+                        pos_arr, dt_dev, o_dev, c_dev, val_start, val_end, ann_factor,
+                        multiplier=eff_mult,
+                        cost_per_side=exec_cfg["cost_per_side"],
+                        cost_fixed_per_side=ledger_kw["cost_fixed_per_side"],
+                        close_today_cost_per_side=ledger_kw["close_today_cost_per_side"],
+                        close_today_fixed_per_side=ledger_kw["close_today_fixed_per_side"],
+                        close_today_includes_open=ledger_kw["close_today_includes_open"],
+                        slippage_per_side=ledger_kw["slippage_per_side"],
                     )
                     v_sharpes.append(sh_v if np.isfinite(sh_v) else -9.0)
                     v_stats.append((pstr, pos_arr, pnl_v, sh_v, dd_v, ntr_v))
@@ -1239,7 +1518,7 @@ def run_csv_ablation_and_cost_sweep(
             sim_key = (fam, pstr)
             if sim_key not in test_sim_cache:
                 test_sim_cache[sim_key] = simulate_1lot_ledger(
-                    pos_arr, dt_dev, o_dev, c_dev, test_start, test_end, ann_factor, INIT_CAPITAL, MULTIPLIER, COST_PER_SIDE, fold_id
+                    pos_arr, dt_dev, o_dev, c_dev, test_start, test_end, ann_factor, INIT_CAPITAL, eff_mult, exec_cfg["cost_per_side"], fold_id, **ledger_kw
                 )
             eq_te, tr_te, sum_te = test_sim_cache[sim_key]
             arm_eq_parts[arm].append(eq_te)
@@ -1262,7 +1541,7 @@ def run_csv_ablation_and_cost_sweep(
     for arm in arm_names:
         eq_df = pd.concat(arm_eq_parts[arm], ignore_index=True) if arm_eq_parts[arm] else pd.DataFrame()
         tr_df = pd.concat(arm_tr_parts[arm], ignore_index=True) if arm_tr_parts[arm] else pd.DataFrame()
-        st = calc_bar_trade_stats(eq_df, tr_df, final_ann_factor, nw_lags)
+        st = calc_bar_trade_stats(eq_df, tr_df, final_ann_factor, nw_lags, multiplier=eff_mult)
         st["pos_fold_ratio"] = float(np.mean(np.array(arm_fold_pnls[arm]) > 0)) if arm_fold_pnls[arm] else 0.0
         st["cash_fold_ratio"] = float(np.mean([s == "Cash_NoStrategy" for s in arm_fold_strats[arm]]))
         st["valid_pos"] = bool(np.isfinite(st["sharpe"]) and st["sharpe"] > 0 and st["pos_fold_ratio"] >= 0.5 and st["cash_fold_ratio"] < 1.0)
@@ -1326,7 +1605,7 @@ def run_csv_ablation_and_cost_sweep(
             eq_c_parts, tr_c_parts, fp_c = [], [], []
             for fid, ts_i, te_i, af_i, p_arr, fam_c in fold_winners_for_cost[arm_c]:
                 eq_c, tr_c, sum_c = simulate_1lot_ledger(
-                    p_arr, dt_dev, o_dev, c_dev, ts_i, te_i, af_i, INIT_CAPITAL, MULTIPLIER, c_rate, fid
+                    p_arr, dt_dev, o_dev, c_dev, ts_i, te_i, af_i, INIT_CAPITAL, eff_mult, c_rate, fid
                 )
                 eq_c_parts.append(eq_c)
                 if len(tr_c) > 0:
@@ -1334,7 +1613,7 @@ def run_csv_ablation_and_cost_sweep(
                 fp_c.append(float(sum_c["total_pnl"]))
             eq_all_c = pd.concat(eq_c_parts, ignore_index=True)
             tr_all_c = pd.concat(tr_c_parts, ignore_index=True) if tr_c_parts else pd.DataFrame()
-            st_c = calc_bar_trade_stats(eq_all_c, tr_all_c, final_ann_factor, nw_lags)
+            st_c = calc_bar_trade_stats(eq_all_c, tr_all_c, final_ann_factor, nw_lags, multiplier=eff_mult)
             v_pos_c = bool(np.isfinite(st_c["sharpe"]) and st_c["sharpe"] > 0 and np.mean(np.array(fp_c) > 0) >= 0.5 and arm_stats[arm_c]["cash_fold_ratio"] < 1.0)
             wf_cost_rows.append({
                 "品种名称": sym, "timeframe": timeframe, "arm": arm_c, "cost_bps_per_side": bps,
@@ -1349,9 +1628,9 @@ def run_csv_ablation_and_cost_sweep(
         for strat in CORE_STRATEGIES:
             pos_def = get_cached_positions(strat, df_dev, strat.default_params, pos_cache)
             eq_s, tr_s, _ = simulate_1lot_ledger(
-                pos_def, dt_dev, o_dev, c_dev, first_test_start, last_test_end, final_ann_factor, INIT_CAPITAL, MULTIPLIER, c_rate, 0
+                pos_def, dt_dev, o_dev, c_dev, first_test_start, last_test_end, final_ann_factor, INIT_CAPITAL, eff_mult, c_rate, 0
             )
-            st_s = calc_bar_trade_stats(eq_s, tr_s, final_ann_factor, nw_lags)
+            st_s = calc_bar_trade_stats(eq_s, tr_s, final_ann_factor, nw_lags, multiplier=eff_mult)
             core_cost_rows.append({
                 "品种名称": sym, "timeframe": timeframe, "strategy_name": strat.name,
                 "behavior_type": strat.behavior_type, "cost_bps_per_side": bps,
@@ -1496,6 +1775,9 @@ def evaluate_holdout_for_csv(
     cost_per_side: float = COST_PER_SIDE,
     multiplier: float = MULTIPLIER,
     exp_dir: Optional[Path] = None,
+    use_exchange_fee: bool = False,
+    fee_multiplier: float = 1.0,
+    slippage_bps: float = 0.0,
 ) -> Optional[dict]:
     """
     Final Holdout 盲测评估器 (兼容 V2/V3 与 V3.1 strategy_spec):
@@ -1548,13 +1830,29 @@ def evaluate_holdout_for_csv(
     # 3) Buy & Hold 基准 (仅作被动对照，不作单边策略淘汰门槛)
     pos_bh = np.ones(n, dtype=np.int8)
 
-    eq_last, tr_last, sm_last = simulate_1lot_ledger(pos_last, dt_strs, o_arr, c_arr, holdout_start, n, ann_factor, INIT_CAPITAL, multiplier, cost_per_side, 0)
-    eq_mode, tr_mode, sm_mode = simulate_1lot_ledger(pos_mode, dt_strs, o_arr, c_arr, holdout_start, n, ann_factor, INIT_CAPITAL, multiplier, cost_per_side, 0)
-    eq_bh, tr_bh, sm_bh = simulate_1lot_ledger(pos_bh, dt_strs, o_arr, c_arr, holdout_start, n, ann_factor, INIT_CAPITAL, multiplier, cost_per_side, 0)
+    exec_cfg = resolve_variety_execution_config(
+        sym if use_exchange_fee else None,
+        multiplier=multiplier if (not use_exchange_fee or multiplier != MULTIPLIER) else None,
+        cost_per_side=None if use_exchange_fee else cost_per_side,
+        fee_multiplier=fee_multiplier,
+        slippage_per_side=slippage_bps * 1e-4,
+    )
+    eff_mult = float(exec_cfg["multiplier"])
+    ledger_kw = {
+        "cost_fixed_per_side": float(exec_cfg["cost_fixed_per_side"]),
+        "close_today_cost_per_side": float(exec_cfg["close_today_cost_per_side"]),
+        "close_today_fixed_per_side": float(exec_cfg["close_today_fixed_per_side"]),
+        "close_today_includes_open": bool(exec_cfg["close_today_includes_open"]),
+        "slippage_per_side": float(exec_cfg["slippage_per_side"]),
+    }
 
-    st_last = calc_bar_trade_stats(eq_last, tr_last, ann_factor, nw_lags)
-    st_mode = calc_bar_trade_stats(eq_mode, tr_mode, ann_factor, nw_lags)
-    st_bh = calc_bar_trade_stats(eq_bh, tr_bh, ann_factor, nw_lags)
+    eq_last, tr_last, sm_last = simulate_1lot_ledger(pos_last, dt_strs, o_arr, c_arr, holdout_start, n, ann_factor, INIT_CAPITAL, eff_mult, exec_cfg["cost_per_side"], 0, **ledger_kw)
+    eq_mode, tr_mode, sm_mode = simulate_1lot_ledger(pos_mode, dt_strs, o_arr, c_arr, holdout_start, n, ann_factor, INIT_CAPITAL, eff_mult, exec_cfg["cost_per_side"], 0, **ledger_kw)
+    eq_bh, tr_bh, sm_bh = simulate_1lot_ledger(pos_bh, dt_strs, o_arr, c_arr, holdout_start, n, ann_factor, INIT_CAPITAL, eff_mult, exec_cfg["cost_per_side"], 0, **ledger_kw)
+
+    st_last = calc_bar_trade_stats(eq_last, tr_last, ann_factor, nw_lags, multiplier=eff_mult)
+    st_mode = calc_bar_trade_stats(eq_mode, tr_mode, ann_factor, nw_lags, multiplier=eff_mult)
+    st_bh = calc_bar_trade_stats(eq_bh, tr_bh, ann_factor, nw_lags, multiplier=eff_mult)
 
     row = {
         "品种名称": sym,
@@ -1650,6 +1948,9 @@ def run_v3_single_csv_walkforward(
     plateau_std_penalty: float = 0.0,
     require_nbr_median_pos: bool = False,
     exp_dir: Optional[Path] = None,
+    use_exchange_fee: bool = False,
+    fee_multiplier: float = 1.0,
+    slippage_bps: float = 0.0,
 ) -> dict:
     """
     V3 / V3.1 单 CSV 滚动 Walk-Forward 引擎:
@@ -1697,6 +1998,20 @@ def run_v3_single_csv_walkforward(
     dt_dev = ts_df["datetime"].astype(str).to_numpy()[:dev_end]
     o_dev = ts_df["open"].to_numpy(dtype=float)[:dev_end]
     c_dev = ts_df["close"].to_numpy(dtype=float)[:dev_end]
+
+    exec_cfg = resolve_variety_execution_config(
+        sym if use_exchange_fee else None,
+        fee_multiplier=fee_multiplier,
+        slippage_per_side=slippage_bps * 1e-4,
+    )
+    eff_mult = float(exec_cfg["multiplier"])
+    ledger_kw = {
+        "cost_fixed_per_side": float(exec_cfg["cost_fixed_per_side"]),
+        "close_today_cost_per_side": float(exec_cfg["close_today_cost_per_side"]),
+        "close_today_fixed_per_side": float(exec_cfg["close_today_fixed_per_side"]),
+        "close_today_includes_open": bool(exec_cfg["close_today_includes_open"]),
+        "slippage_per_side": float(exec_cfg["slippage_per_side"]),
+    }
 
     if data_tier == "ShortHistory_Exploratory":
         train_end = max(min_train, int(dev_end * 0.45))
@@ -1777,8 +2092,15 @@ def run_v3_single_csv_walkforward(
                     v_stats = []
                     for pstr, p_dict, pos_raw in raw_vars:
                         pos_d = apply_direction_mode(pos_raw, dmode)
-                        pnl_v, sh_v, dd_v, ntr_v = eval_fast_1lot_metrics(
-                            pos_d, o_dev, c_dev, val_start, val_end, ann_factor, MULTIPLIER, COST_PER_SIDE
+                        pnl_v, sh_v, dd_v, ntr_v = eval_fast_1lot_metrics_with_fees(
+                            pos_d, dt_dev, o_dev, c_dev, val_start, val_end, ann_factor,
+                            multiplier=eff_mult,
+                            cost_per_side=exec_cfg["cost_per_side"],
+                            cost_fixed_per_side=ledger_kw["cost_fixed_per_side"],
+                            close_today_cost_per_side=ledger_kw["close_today_cost_per_side"],
+                            close_today_fixed_per_side=ledger_kw["close_today_fixed_per_side"],
+                            close_today_includes_open=ledger_kw["close_today_includes_open"],
+                            slippage_per_side=ledger_kw["slippage_per_side"],
                         )
                         v_sharpes.append(sh_v if np.isfinite(sh_v) else -9.0)
                         v_stats.append((pstr, p_dict, pos_d, pnl_v, sh_v, dd_v, ntr_v))
@@ -1803,10 +2125,10 @@ def run_v3_single_csv_walkforward(
 
         last_pdict = dict(best_pdict)
         eq_te, tr_te, sum_te = simulate_1lot_ledger(
-            best_pos, dt_dev, o_dev, c_dev, test_start, test_end, ann_factor, INIT_CAPITAL, MULTIPLIER, COST_PER_SIDE, fold_id
+            best_pos, dt_dev, o_dev, c_dev, test_start, test_end, ann_factor, INIT_CAPITAL, eff_mult, exec_cfg["cost_per_side"], fold_id, **ledger_kw
         )
         eq_bh, _, _ = simulate_1lot_ledger(
-            np.ones(dev_end, dtype=np.int8), dt_dev, o_dev, c_dev, test_start, test_end, ann_factor, INIT_CAPITAL, MULTIPLIER, COST_PER_SIDE, fold_id
+            np.ones(dev_end, dtype=np.int8), dt_dev, o_dev, c_dev, test_start, test_end, ann_factor, INIT_CAPITAL, eff_mult, exec_cfg["cost_per_side"], fold_id, **ledger_kw
         )
         if len(eq_te) > 0:
             eq_parts.append(eq_te)
@@ -1844,9 +2166,12 @@ def run_v3_single_csv_walkforward(
     oos_bh_df = pd.concat(bh_parts, ignore_index=True) if bh_parts else pd.DataFrame()
 
     final_ann_factor = float(folds_df["train_ann_factor"].iloc[-1]) if len(folds_df) > 0 else 252.0
-    wf_stats = calc_bar_trade_stats(oos_eq_df, oos_tr_df, final_ann_factor, nw_lags)
-    bh_stats = calc_bar_trade_stats(oos_bh_df, pd.DataFrame(), final_ann_factor, nw_lags)
-    dev_cost_info = calc_dev_cost_and_liquidity(df_dev, oos_eq_df, oos_tr_df, final_ann_factor)
+    wf_stats = calc_bar_trade_stats(oos_eq_df, oos_tr_df, final_ann_factor, nw_lags, multiplier=eff_mult)
+    bh_stats = calc_bar_trade_stats(oos_bh_df, pd.DataFrame(), final_ann_factor, nw_lags, multiplier=eff_mult)
+    dev_cost_info = calc_dev_cost_and_liquidity(
+        df_dev, oos_eq_df, oos_tr_df, final_ann_factor,
+        multiplier=eff_mult, sym=sym, fee_multiplier=fee_multiplier, slippage_bps=slippage_bps,
+    )
     reconcile_diff = abs(float(oos_tr_df["trade_pnl"].sum()) - wf_stats["total_pnl"]) if len(oos_tr_df) > 0 else 0.0
     assert reconcile_diff < 1e-5, f"V3 账本对账失败: {sym} {timeframe} {reconcile_diff}"
 
@@ -1891,8 +2216,15 @@ def run_v3_single_csv_walkforward(
             pos_raw = get_cached_positions(strat, df_dev, strat.default_params, pos_cache)
             for dmode in dir_modes:
                 pos_d = apply_direction_mode(pos_raw, dmode)
-                pnl_c, sh_c, dd_c, ntr_c = eval_fast_1lot_metrics(
-                    pos_d, o_dev, c_dev, first_test_start, last_test_end, final_ann_factor, MULTIPLIER, COST_PER_SIDE
+                pnl_c, sh_c, dd_c, ntr_c = eval_fast_1lot_metrics_with_fees(
+                    pos_d, dt_dev, o_dev, c_dev, first_test_start, last_test_end, final_ann_factor,
+                    multiplier=eff_mult,
+                    cost_per_side=exec_cfg["cost_per_side"],
+                    cost_fixed_per_side=ledger_kw["cost_fixed_per_side"],
+                    close_today_cost_per_side=ledger_kw["close_today_cost_per_side"],
+                    close_today_fixed_per_side=ledger_kw["close_today_fixed_per_side"],
+                    close_today_includes_open=ledger_kw["close_today_includes_open"],
+                    slippage_per_side=ledger_kw["slippage_per_side"],
                 )
                 if ntr_c >= min_static_tr and np.isfinite(sh_c):
                     top_cands.append((sh_c, f"{strat.name}@{dmode}", format_cn_direction(strat.name, dmode), strat.behavior_type, pnl_c, dd_c, ntr_c))
@@ -1902,9 +2234,17 @@ def run_v3_single_csv_walkforward(
     t2_name = f"{top_cands[1][1]}({top_cands[1][2]},SR={top_cands[1][0]:.2f})" if len(top_cands) >= 2 else "None"
     t3_name = f"{top_cands[2][1]}({top_cands[2][2]},SR={top_cands[2][0]:.2f})" if len(top_cands) >= 3 else "None"
 
+    try:
+        exch_fee_desc = describe_variety_fee(sym, ref_price=dev_cost_info.get("dev_med_close"))
+    except KeyError:
+        exch_fee_desc = None
+
     summary = {
         "品种名称": sym, "主连代码": code, "timeframe": timeframe,
         "pool_mode": pool_mode, "prior_mode": prior_mode,
+        "use_exchange_fee": bool(use_exchange_fee),
+        "exec_multiplier": eff_mult,
+        "exchange_fee_spec": exch_fee_desc,
         "registry_version": STRATEGY_REGISTRY_VERSION,
         "n_bars_total": int(n_total), "dev_bars": int(dev_end),
         "first_test_start": int(first_test_start) if first_test_start is not None else 0,
@@ -1978,9 +2318,9 @@ def run_v3_single_csv_walkforward(
             pos_raw_c = get_cached_positions(strat_c, df_dev, strat_c.default_params, pos_cache)
             pos_d_c = apply_direction_mode(pos_raw_c, d_m)
             eq_c, tr_c, sum_c = simulate_1lot_ledger(
-                pos_d_c, dt_dev, o_dev, c_dev, first_test_start, last_test_end, final_ann_factor, INIT_CAPITAL, MULTIPLIER, COST_PER_SIDE, 0
+                pos_d_c, dt_dev, o_dev, c_dev, first_test_start, last_test_end, final_ann_factor, INIT_CAPITAL, eff_mult, exec_cfg["cost_per_side"], 0, **ledger_kw
             )
-            st_c = calc_bar_trade_stats(eq_c, tr_c, final_ann_factor, nw_lags)
+            st_c = calc_bar_trade_stats(eq_c, tr_c, final_ann_factor, nw_lags, multiplier=eff_mult)
             row_c = {
                 "品种名称": sym, "主连代码": code, "timeframe": timeframe,
                 "strategy_name": full_c, "base_strategy": b_n, "dir_mode": d_m, "dir_cn": cand[2],
@@ -2024,6 +2364,9 @@ def run_v31_single_csv_walkforward(
     exp_dir: Optional[Path] = None,
     save_artifacts: bool = False,
     allow_short_history: bool = True,
+    use_exchange_fee: bool = False,
+    fee_multiplier: float = 1.0,
+    slippage_bps: float = 0.0,
 ) -> dict:
     """V3.1 推荐入口: 62正交策略池 × 3方向 + 温和软先验(0.15) + 参数平台稳健惩罚(0.25) + 0成本Val。"""
     return run_v3_single_csv_walkforward(
@@ -2033,6 +2376,9 @@ def run_v31_single_csv_walkforward(
         prior_mode="soft", soft_prior_penalty=0.15,
         plateau_std_penalty=0.25, require_nbr_median_pos=True,
         exp_dir=exp_dir,
+        use_exchange_fee=use_exchange_fee,
+        fee_multiplier=fee_multiplier,
+        slippage_bps=slippage_bps,
     )
 
 
@@ -2045,6 +2391,9 @@ def run_v31_ablation_and_cost_sweep(
     cost_bps_list: Tuple[float, ...] = (0.0, 1.5, 3.0, 5.0),
     soft_prior_penalty: float = 0.15,
     plateau_std_penalty: float = 0.25,
+    use_exchange_fee: bool = False,
+    fee_multiplier: float = 1.0,
+    slippage_bps: float = 0.0,
 ) -> Optional[dict]:
     """
     V3.1 开发区消融与费率诊断引擎 (严格 [0 : dev_end]):
@@ -2065,6 +2414,20 @@ def run_v31_ablation_and_cost_sweep(
     dt_dev = ts_df["datetime"].astype(str).to_numpy()[:dev_end]
     o_dev = ts_df["open"].to_numpy(dtype=float)[:dev_end]
     c_dev = ts_df["close"].to_numpy(dtype=float)[:dev_end]
+
+    exec_cfg = resolve_variety_execution_config(
+        sym if use_exchange_fee else None,
+        fee_multiplier=fee_multiplier,
+        slippage_per_side=slippage_bps * 1e-4,
+    )
+    eff_mult = float(exec_cfg["multiplier"])
+    ledger_kw = {
+        "cost_fixed_per_side": float(exec_cfg["cost_fixed_per_side"]),
+        "close_today_cost_per_side": float(exec_cfg["close_today_cost_per_side"]),
+        "close_today_fixed_per_side": float(exec_cfg["close_today_fixed_per_side"]),
+        "close_today_includes_open": bool(exec_cfg["close_today_includes_open"]),
+        "slippage_per_side": float(exec_cfg["slippage_per_side"]),
+    }
 
     train_end = max(min_train, int(dev_end * 0.40))
     val_len = max(min_val, int(dev_end * 0.20))
@@ -2122,8 +2485,15 @@ def run_v31_ablation_and_cost_sweep(
                     v_sharpes, v_stats = [], []
                     for pstr, pos_raw in raw_vars:
                         pos_d = apply_direction_mode(pos_raw, dmode)
-                        pnl_v, sh_v, dd_v, ntr_v = eval_fast_1lot_metrics(
-                            pos_d, o_dev, c_dev, val_start, val_end, ann_factor, MULTIPLIER, COST_PER_SIDE
+                        pnl_v, sh_v, dd_v, ntr_v = eval_fast_1lot_metrics_with_fees(
+                            pos_d, dt_dev, o_dev, c_dev, val_start, val_end, ann_factor,
+                            multiplier=eff_mult,
+                            cost_per_side=exec_cfg["cost_per_side"],
+                            cost_fixed_per_side=ledger_kw["cost_fixed_per_side"],
+                            close_today_cost_per_side=ledger_kw["close_today_cost_per_side"],
+                            close_today_fixed_per_side=ledger_kw["close_today_fixed_per_side"],
+                            close_today_includes_open=ledger_kw["close_today_includes_open"],
+                            slippage_per_side=ledger_kw["slippage_per_side"],
                         )
                         v_sharpes.append(sh_v if np.isfinite(sh_v) else -9.0)
                         v_stats.append((pstr, pos_d, pnl_v, sh_v, dd_v, ntr_v))
@@ -2175,7 +2545,7 @@ def run_v31_ablation_and_cost_sweep(
             skey = (b_lbl, b_pstr)
             if skey not in sim_cache:
                 sim_cache[skey] = simulate_1lot_ledger(
-                    b_pos, dt_dev, o_dev, c_dev, test_start, test_end, ann_factor, INIT_CAPITAL, MULTIPLIER, COST_PER_SIDE, fold_id
+                    b_pos, dt_dev, o_dev, c_dev, test_start, test_end, ann_factor, INIT_CAPITAL, eff_mult, exec_cfg["cost_per_side"], fold_id, **ledger_kw
                 )
             eq_te, tr_te, sum_te = sim_cache[skey]
             arm_eq_parts[arm].append(eq_te)
@@ -2197,7 +2567,7 @@ def run_v31_ablation_and_cost_sweep(
     for arm in arm_names:
         eq_df = pd.concat(arm_eq_parts[arm], ignore_index=True) if arm_eq_parts[arm] else pd.DataFrame()
         tr_df = pd.concat(arm_tr_parts[arm], ignore_index=True) if arm_tr_parts[arm] else pd.DataFrame()
-        st = calc_bar_trade_stats(eq_df, tr_df, final_ann_factor, nw_lags)
+        st = calc_bar_trade_stats(eq_df, tr_df, final_ann_factor, nw_lags, multiplier=eff_mult)
         st["pos_fold_ratio"] = float(np.mean(np.array(arm_fold_pnls[arm]) > 0)) if arm_fold_pnls[arm] else 0.0
         st["cash_fold_ratio"] = float(np.mean([s == "Cash_NoStrategy" for s in arm_fold_cands[arm]]))
         st["valid_pos"] = bool(np.isfinite(st["sharpe"]) and st["sharpe"] > 0 and st["pos_fold_ratio"] >= 0.5 and st["cash_fold_ratio"] < 1.0)
@@ -2242,16 +2612,52 @@ def run_v31_ablation_and_cost_sweep(
         for arm_c in ["soft_prior", "open_all"]:
             eq_cp, tr_cp, fp_c = [], [], []
             for fid, ts_i, te_i, af_i, p_arr in fold_winners_cost[arm_c]:
-                eq_c, tr_c, sum_c = simulate_1lot_ledger(p_arr, dt_dev, o_dev, c_dev, ts_i, te_i, af_i, INIT_CAPITAL, MULTIPLIER, c_rate, fid)
+                eq_c, tr_c, sum_c = simulate_1lot_ledger(p_arr, dt_dev, o_dev, c_dev, ts_i, te_i, af_i, INIT_CAPITAL, eff_mult, c_rate, fid)
                 eq_cp.append(eq_c)
                 if len(tr_c) > 0:
                     tr_cp.append(tr_c)
                 fp_c.append(float(sum_c["total_pnl"]))
             eq_all_c = pd.concat(eq_cp, ignore_index=True)
             tr_all_c = pd.concat(tr_cp, ignore_index=True) if tr_cp else pd.DataFrame()
-            st_c = calc_bar_trade_stats(eq_all_c, tr_all_c, final_ann_factor, nw_lags)
+            st_c = calc_bar_trade_stats(eq_all_c, tr_all_c, final_ann_factor, nw_lags, multiplier=eff_mult)
             wf_cost_rows.append({
                 "品种名称": sym, "timeframe": timeframe, "arm": arm_c, "cost_bps_per_side": bps,
+                "total_pnl": _sf(st_c["total_pnl"]), "sharpe": _sf(st_c["sharpe"]),
+                "daily_sharpe": _sf(st_c["daily_sharpe"]), "calmar": _sf(st_c["calmar"]),
+                "max_dd_pct": _sf(st_c["max_dd_pct"]), "n_trades": int(st_c["n_trades"]),
+            })
+
+    # 追加一档: 交易所真实标准手续费 (含按手固定/按成交额及平今规则)
+    try:
+        exch_cfg = resolve_variety_execution_config(sym, fee_multiplier=fee_multiplier, slippage_per_side=slippage_bps * 1e-4)
+    except KeyError:
+        exch_cfg = None
+    if exch_cfg is not None:
+        exch_kw = {
+            "cost_fixed_per_side": float(exch_cfg["cost_fixed_per_side"]),
+            "close_today_cost_per_side": float(exch_cfg["close_today_cost_per_side"]),
+            "close_today_fixed_per_side": float(exch_cfg["close_today_fixed_per_side"]),
+            "close_today_includes_open": bool(exch_cfg["close_today_includes_open"]),
+            "slippage_per_side": float(exch_cfg["slippage_per_side"]),
+        }
+        exch_mult = float(exch_cfg["multiplier"])
+        exch_eff_bps = round(float(estimate_effective_cost_per_side(
+            sym, ref_price=float(df_dev["close"].median()), fee_multiplier=fee_multiplier, slippage_bps=slippage_bps
+        ) * 10000.0), 4)
+        for arm_c in ["soft_prior", "open_all"]:
+            eq_cp, tr_cp = [], []
+            for fid, ts_i, te_i, af_i, p_arr in fold_winners_cost[arm_c]:
+                eq_c, tr_c, _ = simulate_1lot_ledger(
+                    p_arr, dt_dev, o_dev, c_dev, ts_i, te_i, af_i, INIT_CAPITAL, exch_mult, exch_cfg["cost_per_side"], fid, **exch_kw
+                )
+                eq_cp.append(eq_c)
+                if len(tr_c) > 0:
+                    tr_cp.append(tr_c)
+            eq_all_c = pd.concat(eq_cp, ignore_index=True)
+            tr_all_c = pd.concat(tr_cp, ignore_index=True) if tr_cp else pd.DataFrame()
+            st_c = calc_bar_trade_stats(eq_all_c, tr_all_c, final_ann_factor, nw_lags, multiplier=exch_mult)
+            wf_cost_rows.append({
+                "品种名称": sym, "timeframe": timeframe, "arm": arm_c, "cost_bps_per_side": f"exchange({exch_eff_bps}bps)",
                 "total_pnl": _sf(st_c["total_pnl"]), "sharpe": _sf(st_c["sharpe"]),
                 "daily_sharpe": _sf(st_c["daily_sharpe"]), "calmar": _sf(st_c["calmar"]),
                 "max_dd_pct": _sf(st_c["max_dd_pct"]), "n_trades": int(st_c["n_trades"]),

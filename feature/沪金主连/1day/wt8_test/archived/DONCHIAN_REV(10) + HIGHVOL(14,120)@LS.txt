@@ -1,0 +1,33 @@
+// ============================================================
+// 策略：DONCHIAN_REV(10) + HIGHVOL(14,120)@LS（纯状态机 · 沪金 1day 负相关回归互补核）
+// L3 依据：1day Breakout20_Low(-1) 反亏 -206bps / Deviation_Revert_Long 全尺度显著
+// 门控逻辑：仅当 NATR(14) >= 过去120日中位数 (HighVol) 时持仓，否则空仓避免低波牛市磨损
+// Python Dev 验证 (3bps 单边, 2016-2025.03, 1000克/手):
+//   SR=+0.4140 (H1=+0.394 / H2=+0.435) | BE=21.51 bps | Healthy_Pass
+//   年均 11.29 笔 | 最长空仓 116.0 天 | br_shift=0.933 | br_runs=0.700
+//   与日线 TSMOM(60)@LS 日收益相关性 = -0.3420（天然负相关互补）
+// ============================================================
+N:=10;
+NATRN:=14;
+MEDWIN:=120;
+
+HI:REF(HHV(HIGH,N),1);
+LO:REF(LLV(LOW,N),1);
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+NATRV:=MA(TRV,NATRN)/IFELSE(CLOSE>0.000001,CLOSE,1);
+NATRMED:=REF(MEDIAN(NATRV,MEDWIN),1);
+
+VALID:=BARPOS>MEDWIN+NATRN+5 && ISNULL(HI)=0 && ISNULL(LO)=0 && ISNULL(NATRMED)=0;
+LC_A:=VALID && CLOSE<LO;
+SC_A:=VALID && CLOSE>HI;
+BASE_DIR:=VALUEWHEN(LC_A||SC_A,IFELSE(LC_A,1,-1));
+
+HV:=NATRV>=NATRMED;
+DIRV:IF(VALID=0 || ISNULL(BASE_DIR),0,IFELSE(HV,BASE_DIR,0)),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

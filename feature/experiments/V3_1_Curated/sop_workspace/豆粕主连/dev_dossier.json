@@ -1,0 +1,291 @@
+{
+  "variety_name": "豆粕主连",
+  "created_at_utc": "2026-12-08T07:04:32.349839+00:00",
+  "timeframes": {
+    "1day": {
+      "stat_profile_dev": {
+        "timeframe": "1day",
+        "as_of_date": "2025-03-07 00:00:00+0800",
+        "dev_bars": 2227,
+        "holdout_start_idx": 2232,
+        "holdout_start_time_sealed": null,
+        "ann_factor_dev": 252.0,
+        "avg_volume_dev": 956623.63,
+        "avg_close_oi_dev": 1231429.85,
+        "zero_vol_ratio_dev": 0.0,
+        "ret_mean_ann_dev": 0.0236,
+        "ret_std_ann_dev": 0.2198,
+        "hurst_dfa_dev": 0.5087,
+        "vr_5_dev": 0.9605,
+        "vr_20_dev": 0.9759,
+        "acf_1_dev": 0.0012,
+        "er_10_med_dev": 0.3016,
+        "er_20_med_dev": 0.2176,
+        "wick_ratio_med_dev": 0.5556,
+        "spec_ratio_med_dev": 0.7131,
+        "overnight_var_ratio_dev": 0.3314,
+        "has_night_session_dev": null,
+        "corr_ret_doi_dev": -0.0458,
+        "corr_doi_next_ret_dev": -0.0139,
+        "corr_vol_absret_dev": 0.3173,
+        "evidence_contradictions": [
+          "线性方差比接近随机游走，趋势或均值回归均需条件收益拆解而非盲猜",
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout",
+        "exchange_fee_spec": {
+          "name": "豆粕主连",
+          "code": "KQ.m@DCE.m",
+          "symbol": "m",
+          "exchange": "DCE",
+          "multiplier": 10.0,
+          "fee_type": "fixed",
+          "open_close_fee": 1.5,
+          "close_today_fee": 1.5,
+          "close_today_includes_open": false,
+          "notes": "",
+          "est_open_close_bps": 0.4912,
+          "est_close_today_bps": 0.4912
+        }
+      },
+      "behavior_response_file": "behavior_response_1day.csv",
+      "behavior_events_count": 18,
+      "behavior_matrix_file": "behavior_matrix_1day.csv",
+      "regime_shock_file": "regime_shock_1day.json",
+      "multiscale_sig_cells_count": 1,
+      "top_multiscale_discoveries": [
+        {
+          "timeframe": "1day",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 60,
+          "horizon_h": 10,
+          "n_obs": 179,
+          "mean_bps": -139.83,
+          "excess_vs_drift_bps": -122.64,
+          "hit_rate": 0.4022,
+          "nw_t_stat": -2.06,
+          "is_sig_2t": true
+        }
+      ],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 1322,
+        "ridge_oos_ic": 0.0192,
+        "ridge_sign_gross_bps": 10.94,
+        "stump_oos_ic": 0.0295,
+        "stump_sign_gross_bps": 10.64,
+        "ceiling_verdict": "Weak_Linear_Tree_Ceiling"
+      },
+      "stat_robustness_dev": {
+        "hurst_rs_dev": 0.5771646228950545,
+        "hurst_dfa_dev": 0.5086553910296958,
+        "hurst_rs_minus_dfa_dev": 0.06850923186535873,
+        "permutation_runs": 99,
+        "seed": 20261204,
+        "quantiles": [
+          0.025,
+          0.5,
+          0.975
+        ],
+        "shuffled_rs_quantiles": [
+          0.5274847980329772,
+          0.5704980354905608,
+          0.6197737157689789
+        ],
+        "shuffled_dfa_quantiles": [
+          0.4453818308371723,
+          0.4983733248796413,
+          0.5703148866086634
+        ],
+        "adf_log_close": {
+          "statistic": -2.6671425472646946,
+          "p_value": 0.07989865357623122,
+          "lag": 0,
+          "nobs": 2226
+        },
+        "adf_log_close_minus_ma20": {
+          "statistic": -9.814614241596155,
+          "p_value": 5.540094870470645e-17,
+          "lag": 1,
+          "nobs": 2206
+        },
+        "adf_random_walk": {
+          "statistic": -2.936650661489291,
+          "p_value": 0.041249017868867865,
+          "lag": 0,
+          "nobs": 2226
+        },
+        "adf_random_walk_minus_ma20": {
+          "statistic": -10.843438781674122,
+          "p_value": 1.5943733878851046e-19,
+          "lag": 11,
+          "nobs": 2196
+        },
+        "ret_skew_dev": -1.7175447473941867,
+        "max_abs_gap_formula_diff_dev": 9.996344030316351e-17
+      }
+    },
+    "1h": {
+      "stat_profile_dev": {
+        "timeframe": "1h",
+        "as_of_date": "2025-02-21 22:00:00+0800",
+        "dev_bars": 16043,
+        "holdout_start_idx": 16048,
+        "holdout_start_time_sealed": null,
+        "ann_factor_dev": 1756.48,
+        "avg_volume_dev": 131380.61,
+        "avg_close_oi_dev": 1217570.38,
+        "zero_vol_ratio_dev": 0.0005,
+        "ret_mean_ann_dev": 0.0256,
+        "ret_std_ann_dev": 0.2176,
+        "hurst_dfa_dev": 0.4985,
+        "vr_5_dev": 0.9771,
+        "vr_20_dev": 0.9627,
+        "acf_1_dev": -0.018,
+        "er_10_med_dev": 0.3158,
+        "er_20_med_dev": 0.2327,
+        "wick_ratio_med_dev": 0.5751,
+        "spec_ratio_med_dev": 0.0855,
+        "overnight_var_ratio_dev": 0.4617,
+        "has_night_session_dev": true,
+        "corr_ret_doi_dev": -0.0833,
+        "corr_doi_next_ret_dev": -0.01,
+        "corr_vol_absret_dev": 0.5257,
+        "evidence_contradictions": [
+          "线性方差比接近随机游走，趋势或均值回归均需条件收益拆解而非盲猜",
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout",
+        "exchange_fee_spec": {
+          "name": "豆粕主连",
+          "code": "KQ.m@DCE.m",
+          "symbol": "m",
+          "exchange": "DCE",
+          "multiplier": 10.0,
+          "fee_type": "fixed",
+          "open_close_fee": 1.5,
+          "close_today_fee": 1.5,
+          "close_today_includes_open": false,
+          "notes": "",
+          "est_open_close_bps": 0.4924,
+          "est_close_today_bps": 0.4924
+        }
+      },
+      "behavior_response_file": "behavior_response_1h.csv",
+      "behavior_events_count": 18,
+      "behavior_matrix_file": "behavior_matrix_1h.csv",
+      "regime_shock_file": "regime_shock_1h.json",
+      "multiscale_sig_cells_count": 4,
+      "top_multiscale_discoveries": [
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 60,
+          "horizon_h": 10,
+          "n_obs": 1130,
+          "mean_bps": 24.24,
+          "excess_vs_drift_bps": 26.32,
+          "hit_rate": 0.5611,
+          "nw_t_stat": 2.08,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 60,
+          "horizon_h": 3,
+          "n_obs": 1130,
+          "mean_bps": 8.52,
+          "excess_vs_drift_bps": 8.84,
+          "hit_rate": 0.5283,
+          "nw_t_stat": 2.21,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Long",
+          "lookback_n": 10,
+          "horizon_h": 1,
+          "n_obs": 540,
+          "mean_bps": 3.78,
+          "excess_vs_drift_bps": 3.95,
+          "hit_rate": 0.5278,
+          "nw_t_stat": 2.13,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 10,
+          "horizon_h": 1,
+          "n_obs": 591,
+          "mean_bps": 3.25,
+          "excess_vs_drift_bps": 3.08,
+          "hit_rate": 0.4924,
+          "nw_t_stat": 2.12,
+          "is_sig_2t": true
+        }
+      ],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 9611,
+        "ridge_oos_ic": -0.0166,
+        "ridge_sign_gross_bps": -0.96,
+        "stump_oos_ic": -0.0166,
+        "stump_sign_gross_bps": -1.77,
+        "ceiling_verdict": "Weak_Linear_Tree_Ceiling"
+      },
+      "stat_robustness_dev": {
+        "hurst_rs_dev": 0.5531508314669539,
+        "hurst_dfa_dev": 0.4985245643114631,
+        "hurst_rs_minus_dfa_dev": 0.05462626715549079,
+        "permutation_runs": 99,
+        "seed": 20261204,
+        "quantiles": [
+          0.025,
+          0.5,
+          0.975
+        ],
+        "shuffled_rs_quantiles": [
+          0.5263480672784708,
+          0.548398425432477,
+          0.5748019719533266
+        ],
+        "shuffled_dfa_quantiles": [
+          0.4640671509819061,
+          0.5021895718304886,
+          0.5424116410202809
+        ],
+        "adf_log_close": {
+          "statistic": -2.6397661155362675,
+          "p_value": 0.08505373650765785,
+          "lag": 9,
+          "nobs": 16033
+        },
+        "adf_log_close_minus_ma20": {
+          "statistic": -21.653607695304938,
+          "p_value": 0.0,
+          "lag": 21,
+          "nobs": 16002
+        },
+        "adf_random_walk": {
+          "statistic": -1.8336327692457948,
+          "p_value": 0.36389637312096745,
+          "lag": 0,
+          "nobs": 16042
+        },
+        "adf_random_walk_minus_ma20": {
+          "statistic": -20.94283037748597,
+          "p_value": 0.0,
+          "lag": 27,
+          "nobs": 15996
+        },
+        "ret_skew_dev": -4.039936436231808,
+        "max_abs_gap_formula_diff_dev": 9.996344030316351e-17,
+        "night_open_gap_sq_share_dev": 0.5508149683718749
+      }
+    }
+  }
+}

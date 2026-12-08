@@ -1,0 +1,22 @@
+// ============================================================
+// 策略：SAR(4,0.02,0.20)_R3@LS（Round 3 负号语义修复版 · 现有实盘台账 1h SAR 多空基准）
+// 根因定位：文华 WT8 系统 SAR(N,STEP,MAX) 空头时返回负价格 (-price)，多头返回正价格 (+price)；
+//           此前写 CLOSE>SARV 导致空头时正收盘价恒大于负 SARV，17年从未翻空！
+//           现修正为直接判定 SARV>0（多头）与 SARV<0（空头）
+// ============================================================
+N_SAR:=4;
+STEP_SAR:=0.02;
+MAX_SAR:=0.20;
+
+SARV:SAR(N_SAR,STEP_SAR,MAX_SAR);
+
+VALID:=BARPOS>10 && ISNULL(SARV)=0 && SARV<>0;
+LC:=VALID && SARV>0;
+SC:=VALID && SARV<0;
+
+LASTDIR:=VALUEWHEN(LC||SC,IFELSE(LC,1,-1));
+DIRV:IF(ISNULL(LASTDIR),0,LASTDIR),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

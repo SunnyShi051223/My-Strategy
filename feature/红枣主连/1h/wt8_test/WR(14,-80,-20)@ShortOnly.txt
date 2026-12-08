@@ -1,0 +1,27 @@
+// ============================================================
+// 策略：WR(14,-80,-20)@ShortOnly（Round 2 方向纠偏版 · 红枣 1h）
+// Round 1 病因诊断 (@LS): Long 腿 149 笔亏损 -8,016 元，且在 CJ2201->CJ2205 换月期间因多头重仓扛单造成
+//   -20,782 元换月损失及 2022-06 最大回撤 4.47%
+//   而 Short 腿 147 笔净盈利 +48,687 元 (胜率 73.5%)
+// Round 2 单变量纠偏 (零参数调整): 仅保留 WR>=-20 超买做空状态，WR<=-80 超卖平空待机
+// WT8 Dev(@ShortOnly 重建 <=2025-09-01) 参考:
+//   MTM_SR=0.838 (Early=0.57 / LateDev=1.11) | Cal=0.76 | DD=2.15% | PnL=+49,540 | Gap=34d
+// ============================================================
+N:=14;
+OSLVL:=-80;
+OBLVL:=-20;
+
+HH:=HHV(HIGH,N);
+LL:=LLV(LOW,N);
+DEN:=HH-LL;
+WRV:=IFELSE(DEN>0.000001,-100*(HH-CLOSE)/DEN,-50);
+
+VALID:=BARPOS>N+2 && ISNULL(WRV)=0;
+SC:=VALID && WRV>=OBLVL;
+LC:=VALID && WRV<=OSLVL;
+RAW_D:=VALUEWHEN(SC||LC,IFELSE(SC,-1,0));
+DIRV:IFELSE(VALID && ISNULL(RAW_D)=0,RAW_D,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

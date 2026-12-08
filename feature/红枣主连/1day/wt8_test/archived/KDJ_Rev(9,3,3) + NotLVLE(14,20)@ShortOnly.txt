@@ -1,0 +1,45 @@
+// ============================================================
+// 策略：KDJ_Rev(9,3,3) + NotLVLE(14,20)@ShortOnly（Stage 3 Event Gate · 红枣 1day）
+// 门控逻辑（严格 Dev 2019-2025.09，未窥探 Holdout）：
+//   - 事前依据: Stage 1 regime_shock_1day 中 LowVol_LowER 象限均值回归收益深负 (-262.8 bps)
+//   - Gate B: NotLVLE(14,20) 即非 (NATR14<=MEDIAN120 且 ER20<=MEDIAN120)，采用 Event Gate 仅在 A 新入场时门控
+//   - Dev 检验: SR 0.563 -> 0.724 | Cal 0.39 -> 0.49 | DD 3.11% | Alpha=+50,750 | 16.1笔/年, MaxGap=116d<=120d
+//   - 随机对照 & 姊妹验证: RndBR=0.453 (p=0.96), RndES=-0.128 (p=1.00, uplift_p=0.88); 苹果(AP) Dev SR 0.418->0.429 (p=0.65)
+// ============================================================
+NK:=9;
+M1:=3;
+M2:=3;
+NATRN:=14;
+ERN:=20;
+MEDWIN:=120;
+
+LLV_N:=LLV(LOW,NK);
+HHV_N:=HHV(HIGH,NK);
+DEN:=HHV_N-LLV_N;
+RSV:=IFELSE(DEN>0.000001,(CLOSE-LLV_N)/DEN*100,50);
+KV:SMA(RSV,M1,1);
+DV:SMA(KV,M2,1);
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+NATRV:=MA(TRV,NATRN)/IFELSE(CLOSE>0.000001,CLOSE,1);
+NATRMED:=MEDIAN(NATRV,MEDWIN);
+
+ABSDC:=ABS(CLOSE-REF(CLOSE,1));
+SUMDC:=SUM(ABSDC,ERN);
+ERV:=ABS(CLOSE-REF(CLOSE,ERN))/IFELSE(SUMDC>0.000001,SUMDC,1);
+ERMED:=MEDIAN(ERV,MEDWIN);
+
+VALID:=BARPOS>MEDWIN+ERN+10 && ISNULL(KV)=0 && ISNULL(DV)=0 && ISNULL(NATRMED)=0 && ISNULL(ERMED)=0;
+NOT_LVLE:=(NATRV>NATRMED) || (ERV>ERMED);
+A_SIG:=IFELSE(VALID && KV>DV,-1,0);
+PREV_A:=REF(A_SIG,1);
+
+ST:=IF(VALID=0,0,
+    IF(REF(ST,1)=-1 && A_SIG=-1,-1,
+    IF(A_SIG=-1 && PREV_A<>-1 && NOT_LVLE,-1,0)));
+
+DIRV:IFELSE(VALID && ST=-1,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

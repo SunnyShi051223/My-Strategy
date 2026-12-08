@@ -20,8 +20,10 @@ from research_engine import (
     INIT_CAPITAL,
     calc_bar_trade_stats,
     map_futures_trading_day,
+    resolve_variety_execution_config,
     simulate_1lot_ledger,
 )
+from variety_specs import get_variety_spec
 import sop_toolkit as st
 
 
@@ -158,9 +160,17 @@ def diagnose_python_strategy(
     end_idx: int,
     ann_factor: float,
     timeframe: str = "1day",
-    multiplier: float = 1.0,
-    cost_per_side: float = 0.0003,
+    multiplier: Optional[float] = None,
+    cost_per_side: Optional[float] = None,
     base_pos_a: Optional[np.ndarray] = None,
+    *,
+    variety: Optional[str] = None,
+    cost_fixed_per_side: Optional[float] = None,
+    close_today_cost_per_side: Optional[float] = None,
+    close_today_fixed_per_side: Optional[float] = None,
+    close_today_includes_open: Optional[bool] = None,
+    fee_multiplier: float = 1.0,
+    slippage_bps: float = 0.0,
 ) -> dict:
     """对 Python 单一或门控策略在指定区间执行全维度病理诊断与失败归因。"""
     dt_s = ts_df["datetime"].astype(str).to_numpy()
@@ -170,10 +180,44 @@ def diagnose_python_strategy(
     c = ts_df["close"].to_numpy(dtype=float)
     nw = 5 if ann_factor < 400 else 8
 
-    eq, tr, _ = simulate_1lot_ledger(pos, dt_s, o, c, start_idx, end_idx, ann_factor, INIT_CAPITAL, multiplier, cost_per_side, 0)
-    eq0, tr0, _ = simulate_1lot_ledger(pos, dt_s, o, c, start_idx, end_idx, ann_factor, INIT_CAPITAL, multiplier, 0.0, 0)
-    st_net = calc_bar_trade_stats(eq, tr, ann_factor, nw)
-    st_gross = calc_bar_trade_stats(eq0, tr0, ann_factor, nw)
+    if variety is not None:
+        exec_cfg = resolve_variety_execution_config(
+            variety,
+            multiplier=multiplier,
+            cost_per_side=cost_per_side,
+            cost_fixed_per_side=cost_fixed_per_side,
+            close_today_cost_per_side=close_today_cost_per_side,
+            close_today_fixed_per_side=close_today_fixed_per_side,
+            close_today_includes_open=close_today_includes_open,
+            fee_multiplier=fee_multiplier,
+            slippage_per_side=slippage_bps * 1e-4,
+        )
+    else:
+        exec_cfg = resolve_variety_execution_config(
+            None,
+            multiplier=1.0 if multiplier is None else multiplier,
+            cost_per_side=0.0003 if cost_per_side is None else cost_per_side,
+            cost_fixed_per_side=cost_fixed_per_side,
+            close_today_cost_per_side=close_today_cost_per_side,
+            close_today_fixed_per_side=close_today_fixed_per_side,
+            close_today_includes_open=close_today_includes_open,
+            fee_multiplier=fee_multiplier,
+            slippage_per_side=slippage_bps * 1e-4,
+        )
+    eff_mult = float(exec_cfg["multiplier"])
+    c_rate = float(exec_cfg["cost_per_side"])
+    ledger_kw = {
+        "cost_fixed_per_side": float(exec_cfg["cost_fixed_per_side"]),
+        "close_today_cost_per_side": float(exec_cfg["close_today_cost_per_side"]),
+        "close_today_fixed_per_side": float(exec_cfg["close_today_fixed_per_side"]),
+        "close_today_includes_open": bool(exec_cfg["close_today_includes_open"]),
+        "slippage_per_side": float(exec_cfg["slippage_per_side"]),
+    }
+
+    eq, tr, _ = simulate_1lot_ledger(pos, dt_s, o, c, start_idx, end_idx, ann_factor, INIT_CAPITAL, eff_mult, c_rate, 0, **ledger_kw)
+    eq0, tr0, _ = simulate_1lot_ledger(pos, dt_s, o, c, start_idx, end_idx, ann_factor, INIT_CAPITAL, eff_mult, 0.0, 0)
+    st_net = calc_bar_trade_stats(eq, tr, ann_factor, nw, multiplier=eff_mult)
+    st_gross = calc_bar_trade_stats(eq0, tr0, ann_factor, nw, multiplier=eff_mult)
 
     gross_pnl = float(st_gross["total_pnl"]) if np.isfinite(st_gross["total_pnl"]) else 0.0
     net_pnl = float(st_net["total_pnl"]) if np.isfinite(st_net["total_pnl"]) else 0.0
@@ -195,8 +239,8 @@ def diagnose_python_strategy(
         else:
             mfe_bps = max((ep - lo_w) / ep * 10000.0, 0.0)
             mae_bps = max((hi_w - ep) / ep * 10000.0, 0.0)
-        tpnl = float(tr["trade_pnl"].iloc[i]) if i < len(tr) else d * multiplier * (xp - ep)
-        ret_bps = (tpnl / max(multiplier * ep, 1e-9)) * 10000.0
+        tpnl = float(tr["trade_pnl"].iloc[i]) if i < len(tr) else d * eff_mult * (xp - ep)
+        ret_bps = (tpnl / max(eff_mult * ep, 1e-9)) * 10000.0
         cap = (ret_bps / mfe_bps) if mfe_bps > 1e-6 else np.nan
         trade_paths.append({
             "dir": d, "hold_bars": int(eb - sb), "pnl": tpnl,
@@ -243,8 +287,8 @@ def diagnose_python_strategy(
         t_idx = np.arange(start_idx, end_idx - 1)
         p_cur = pos[t_idx].astype(float)
         p_prev = np.concatenate(([0.0], pos[t_idx[:-1]].astype(float)))
-        ov_pnl = float(np.sum(multiplier * p_prev * (o[t_idx + 1] - c[t_idx])))
-        in_pnl = float(np.sum(multiplier * p_cur * (c[t_idx + 1] - o[t_idx + 1])))
+        ov_pnl = float(np.sum(eff_mult * p_prev * (o[t_idx + 1] - c[t_idx])))
+        in_pnl = float(np.sum(eff_mult * p_cur * (c[t_idx + 1] - o[t_idx + 1])))
     dir_sess["overnight_gross_pnl"] = round(ov_pnl, 2)
     dir_sess["intraday_gross_pnl"] = round(in_pnl, 2)
 
@@ -269,11 +313,8 @@ def diagnose_python_strategy(
     counterfactual = None
     if base_pos_a is not None:
         runs_a = _extract_runs(base_pos_a, start_idx, end_idx)
-        _, tr_a, _ = simulate_1lot_ledger(base_pos_a, dt_s, o, c, start_idx, end_idx, ann_factor, INIT_CAPITAL, multiplier, cost_per_side, 0)
-        st_a = calc_bar_trade_stats(
-            simulate_1lot_ledger(base_pos_a, dt_s, o, c, start_idx, end_idx, ann_factor, INIT_CAPITAL, multiplier, cost_per_side, 0)[0],
-            tr_a, ann_factor, nw
-        )
+        eq_a, tr_a, _ = simulate_1lot_ledger(base_pos_a, dt_s, o, c, start_idx, end_idx, ann_factor, INIT_CAPITAL, eff_mult, c_rate, 0, **ledger_kw)
+        st_a = calc_bar_trade_stats(eq_a, tr_a, ann_factor, nw, multiplier=eff_mult)
         passed_imm, passed_del, blocked = 0, 0, 0
         avoided_losers, missed_winners = 0, 0
         avoided_loss_pnl, missed_gain_pnl = 0.0, 0.0
@@ -347,12 +388,13 @@ def diagnose_python_strategy(
 def diagnose_wt8_csv(
     wt8_csv_path: Path,
     ts_daily_df: pd.DataFrame | Path,
-    multiplier: float = 60.0,
+    multiplier: Optional[float] = None,
     init_capital: float = INIT_CAPITAL,
     end_date: Optional[str] = None,
     base_wt8_csv_path: Optional[Path] = None,
     *,
     contract_ohlc: Optional[pd.DataFrame] = None,
+    variety: Optional[str] = None,
 ) -> dict:
     """
     基于 WT8 信号明细 CSV 与主连日线 OHLCV/状态，完成透视体检：
@@ -360,6 +402,10 @@ def diagnose_wt8_csv(
       - 还原每笔真实交易的 MFE/MAE（覆盖期 >= daily_ohlc 起始日）
       - 输出 Top-3 集中度、4象限状态 MTM 归因、多空分腿贡献与 GATE 反事实对比
     """
+    if multiplier is None:
+        multiplier = get_variety_spec(variety).multiplier if variety is not None else 60.0
+    else:
+        multiplier = float(multiplier)
     daily_df = pd.read_csv(ts_daily_df) if isinstance(ts_daily_df, (str, Path)) else ts_daily_df.copy()
     daily_df["trade_date"] = _strip_tz(daily_df["datetime"]).normalize()
     daily_df = daily_df.sort_values("trade_date").drop_duplicates("trade_date", keep="last").reset_index(drop=True)
@@ -483,7 +529,7 @@ def diagnose_wt8_csv(
     counterfactual = None
     if base_wt8_csv_path is not None and len(tr_df) > 0:
         base_diag = diagnose_wt8_csv(base_wt8_csv_path, daily_df, multiplier=multiplier,
-                                     init_capital=init_capital, end_date=end_date, contract_ohlc=contract_ohlc)
+                                     init_capital=init_capital, end_date=end_date, contract_ohlc=contract_ohlc, variety=variety)
         b_trades = base_diag.get("_trades_df", pd.DataFrame())
         if len(b_trades) > 0:
             passed_cnt, blocked_cnt = 0, 0

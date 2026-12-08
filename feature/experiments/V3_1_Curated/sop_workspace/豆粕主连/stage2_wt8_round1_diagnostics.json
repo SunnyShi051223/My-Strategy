@@ -1,0 +1,1077 @@
+{
+  "GapAbs_60_1p5_H5_Long": {
+    "timeframe": "1day",
+    "input": "GapAbs_60_1p5_H5_Long.csv",
+    "cutoff": "2025-03-07",
+    "periods": {
+      "early": {
+        "span": [
+          "2000-12-08",
+          "2015-12-31"
+        ],
+        "booked_net_pnl": 15751.0,
+        "mtm_sharpe_valid": false,
+        "eod_mtm_dd": null,
+        "cash_dd": {
+          "amount": 13139.5,
+          "pct_of_500k": 2.6279,
+          "peak": "2008-03-03",
+          "trough": "2008-12-29",
+          "trough_index": 284
+        },
+        "min_sampled_equity": 493922.5,
+        "min_event_available_funds": 492215.0,
+        "trough_unrealized": null,
+        "trough_position": null,
+        "worst_mtm_day": null,
+        "n_signal_rows": 506,
+        "unmapped_to_local_trading_days": null,
+        "open_mark_fallback_days": 253,
+        "position_days": 253,
+        "initial_pos": 0,
+        "end_pos": 0,
+        "n_legs": 253,
+        "n_non_roll_legs": 232,
+        "non_roll_trades_per_year": 15.4,
+        "closed_legs_per_year": 16.8,
+        "max_flat_days": 100,
+        "long_legs": 253,
+        "long_net_pnl": 15751.0,
+        "short_legs": 0,
+        "short_net_pnl": 0.0,
+        "closed_leg_gross": 16510.0,
+        "closed_leg_net": 15751.0,
+        "top3_net_pnl": 9681.0,
+        "top3_fraction": 0.6146276426893531,
+        "ex_top3_net_pnl": 6070.0,
+        "mfe_median_bps_daily_proxy": null,
+        "mae_median_bps_daily_proxy": null,
+        "mfe_capture_median_daily_proxy": null,
+        "mfe_proxy_trades": 0,
+        "rolls": 21,
+        "roll_same_dir_reopens": 8,
+        "roll_min_gap_days": 6,
+        "roll_exit_leg_gross": 1350.0,
+        "roll_exit_and_reopen_fees": 43.5,
+        "rolls_during_mtm_dd": null,
+        "all_fees": 759.0,
+        "exported_slippage": 0.0,
+        "annual_mtm_pnl": {},
+        "event_mark_days": 499
+      },
+      "dev": {
+        "span": [
+          "2016-01-05",
+          "2025-03-07"
+        ],
+        "booked_net_pnl": 14192.0,
+        "mtm_sharpe_valid": true,
+        "eod_mtm_dd": {
+          "amount": 5976.0,
+          "pct_of_500k": 1.1952,
+          "peak": "2016-09-21",
+          "trough": "2018-06-22",
+          "trough_index": 601
+        },
+        "cash_dd": {
+          "amount": 5221.5,
+          "pct_of_500k": 1.0443,
+          "peak": "2022-09-08",
+          "trough": "2023-06-01",
+          "trough_index": 196
+        },
+        "min_sampled_equity": 515287.5,
+        "min_event_available_funds": 513920.0,
+        "trough_unrealized": -860.0,
+        "trough_position": 1,
+        "worst_mtm_day": [
+          "2022-08-10",
+          -2930.0
+        ],
+        "n_signal_rows": 252,
+        "unmapped_to_local_trading_days": 1,
+        "open_mark_fallback_days": 1,
+        "position_days": 610,
+        "initial_pos": 0,
+        "end_pos": 0,
+        "n_legs": 126,
+        "n_non_roll_legs": 120,
+        "non_roll_trades_per_year": 13.09,
+        "closed_legs_per_year": 13.74,
+        "max_flat_days": 118,
+        "long_legs": 126,
+        "long_net_pnl": 14192.0,
+        "short_legs": 0,
+        "short_net_pnl": 0.0,
+        "closed_leg_gross": 14570.0,
+        "closed_leg_net": 14192.0,
+        "top3_net_pnl": 8601.0,
+        "top3_fraction": 0.6060456595264938,
+        "ex_top3_net_pnl": 5591.0,
+        "mfe_median_bps_daily_proxy": 178.16650469711692,
+        "mae_median_bps_daily_proxy": 173.16017316017317,
+        "mfe_capture_median_daily_proxy": -0.004411764705882353,
+        "mfe_proxy_trades": 125,
+        "rolls": 6,
+        "roll_same_dir_reopens": 3,
+        "roll_min_gap_days": 93,
+        "roll_exit_leg_gross": -130.0,
+        "roll_exit_and_reopen_fees": 13.5,
+        "rolls_during_mtm_dd": 0,
+        "all_fees": 378.0,
+        "exported_slippage": 0.0,
+        "annual_mtm_pnl": {
+          "2016": 4719.0,
+          "2017": -1066.0,
+          "2018": 453.0,
+          "2019": 2819.0,
+          "2020": 5241.0,
+          "2021": -3646.0,
+          "2022": 4220.0,
+          "2023": 1515.0,
+          "2024": 1723.0,
+          "2025": -1786.0
+        },
+        "mtm_net_pnl": 14192.0,
+        "mtm_sharpe": 0.4176,
+        "mtm_calmar": 0.2686,
+        "mtm_days": 2228
+      }
+    },
+    "wt8_equity_reconciliation_max_abs_error": 0.5,
+    "stage2_diagnosis": {
+      "mode": "wt8_csv",
+      "overall": {
+        "n_trades": 379,
+        "trades_per_year": 15.63,
+        "max_flat_gap_days": 118,
+        "win_rate": 0.5198
+      },
+      "trade_path_mfe_mae": {
+        "n_total_trades": 379,
+        "n_path_trades": 125,
+        "median_mfe_bps": 178.2,
+        "median_mae_bps": 173.2,
+        "median_capture_ratio": -0.0044,
+        "entry_favorable_rate": 0.944,
+        "win_avg_hold_days": 7.0,
+        "loss_avg_hold_days": 7.2
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 10461.0,
+        "top3_share_of_total_pnl": 0.3494,
+        "ex_top3_net_pnl": 19482.0
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "days": 551,
+          "pnl": 10250.5,
+          "sharpe": 0.955
+        },
+        "HighVol_LowER": {
+          "days": 481,
+          "pnl": 2384.0,
+          "sharpe": 0.255
+        },
+        "LowVol_HighER": {
+          "days": 517,
+          "pnl": 2466.5,
+          "sharpe": 0.391
+        },
+        "LowVol_LowER": {
+          "days": 618,
+          "pnl": -725.5,
+          "sharpe": -0.134
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 379,
+        "long_pnl": 29943.0,
+        "short_trades": 0,
+        "short_pnl": 0.0
+      },
+      "cost_drag": {
+        "gross_pnl": 31080.0,
+        "cost_total": 1137.0,
+        "cost_drag_ratio": 0.0366
+      },
+      "gate_counterfactual": null,
+      "failure_tags": [
+        "Healthy_Pass"
+      ],
+      "diagnosis_summary": "信号路径质量、状态分布与尾部分散度整体健康"
+    },
+    "era_mask": [
+      "Early_pre_2016",
+      "Dev"
+    ],
+    "mark_provenance": {
+      "early": "no daily market closes; event ledger only",
+      "dev": "local continuous daily close proxy, not contract close"
+    },
+    "decision": "ROUND2_CONTROL",
+    "dev_stage2_tags": [
+      "Healthy_Pass"
+    ]
+  },
+  "OutsideBar_H10_Long": {
+    "timeframe": "1day",
+    "input": "OutsideBar_H10_Long豆粕主连_日线_豆粕.csv",
+    "cutoff": "2025-03-07",
+    "periods": {
+      "early": {
+        "span": [
+          "2000-08-17",
+          "2015-12-31"
+        ],
+        "booked_net_pnl": 3871.0,
+        "mtm_sharpe_valid": false,
+        "eod_mtm_dd": null,
+        "cash_dd": {
+          "amount": 15817.5,
+          "pct_of_500k": 3.1635,
+          "peak": "2003-01-07",
+          "trough": "2006-12-21",
+          "trough_index": 194
+        },
+        "min_sampled_equity": 485327.5,
+        "min_event_available_funds": 483695.0,
+        "trough_unrealized": null,
+        "trough_position": null,
+        "worst_mtm_day": null,
+        "n_signal_rows": 406,
+        "unmapped_to_local_trading_days": null,
+        "open_mark_fallback_days": 203,
+        "position_days": 203,
+        "initial_pos": 0,
+        "end_pos": 0,
+        "n_legs": 203,
+        "n_non_roll_legs": 165,
+        "non_roll_trades_per_year": 10.73,
+        "closed_legs_per_year": 13.21,
+        "max_flat_days": 96,
+        "long_legs": 203,
+        "long_net_pnl": 3871.0,
+        "short_legs": 0,
+        "short_net_pnl": 0.0,
+        "closed_leg_gross": 4480.0,
+        "closed_leg_net": 3871.0,
+        "top3_net_pnl": 8401.0,
+        "top3_fraction": 2.1702402479979335,
+        "ex_top3_net_pnl": -4530.0,
+        "mfe_median_bps_daily_proxy": null,
+        "mae_median_bps_daily_proxy": null,
+        "mfe_capture_median_daily_proxy": null,
+        "mfe_proxy_trades": 0,
+        "rolls": 38,
+        "roll_same_dir_reopens": 25,
+        "roll_min_gap_days": 3,
+        "roll_exit_leg_gross": 9120.0,
+        "roll_exit_and_reopen_fees": 94.5,
+        "rolls_during_mtm_dd": null,
+        "all_fees": 609.0,
+        "exported_slippage": 0.0,
+        "annual_mtm_pnl": {},
+        "event_mark_days": 386
+      },
+      "dev": {
+        "span": [
+          "2016-01-05",
+          "2025-03-07"
+        ],
+        "booked_net_pnl": 23297.0,
+        "mtm_sharpe_valid": true,
+        "eod_mtm_dd": {
+          "amount": 10706.0,
+          "pct_of_500k": 2.1412,
+          "peak": "2018-04-17",
+          "trough": "2019-11-26",
+          "trough_index": 948
+        },
+        "cash_dd": {
+          "amount": 9243.5,
+          "pct_of_500k": 1.8487,
+          "peak": "2018-03-05",
+          "trough": "2019-11-25",
+          "trough_index": 112
+        },
+        "min_sampled_equity": 502806.5,
+        "min_event_available_funds": 501619.0,
+        "trough_unrealized": -1170.0,
+        "trough_position": 1,
+        "worst_mtm_day": [
+          "2022-08-10",
+          -2930.0
+        ],
+        "n_signal_rows": 242,
+        "unmapped_to_local_trading_days": 0,
+        "open_mark_fallback_days": 0,
+        "position_days": 1148,
+        "initial_pos": 0,
+        "end_pos": 0,
+        "n_legs": 121,
+        "n_non_roll_legs": 110,
+        "non_roll_trades_per_year": 12.0,
+        "closed_legs_per_year": 13.2,
+        "max_flat_days": 84,
+        "long_legs": 121,
+        "long_net_pnl": 23297.0,
+        "short_legs": 0,
+        "short_net_pnl": 0.0,
+        "closed_leg_gross": 23660.0,
+        "closed_leg_net": 23297.0,
+        "top3_net_pnl": 7841.0,
+        "top3_fraction": 0.3365669399493497,
+        "ex_top3_net_pnl": 15456.0,
+        "mfe_median_bps_daily_proxy": 244.04086265607265,
+        "mae_median_bps_daily_proxy": 253.86996904024767,
+        "mfe_capture_median_daily_proxy": 0.23435114503816792,
+        "mfe_proxy_trades": 121,
+        "rolls": 11,
+        "roll_same_dir_reopens": 8,
+        "roll_min_gap_days": 106,
+        "roll_exit_leg_gross": 1750.0,
+        "roll_exit_and_reopen_fees": 28.5,
+        "rolls_during_mtm_dd": 0,
+        "all_fees": 363.0,
+        "exported_slippage": 0.0,
+        "annual_mtm_pnl": {
+          "2016": 5661.0,
+          "2017": 5932.0,
+          "2018": -1926.5,
+          "2019": -3692.0,
+          "2020": 5582.5,
+          "2021": -2381.5,
+          "2022": 10708.0,
+          "2023": 2769.5,
+          "2024": 644.0,
+          "2025": 0.0
+        },
+        "mtm_net_pnl": 23297.0,
+        "mtm_sharpe": 0.5563,
+        "mtm_calmar": 0.2462,
+        "mtm_days": 2227
+      }
+    },
+    "wt8_equity_reconciliation_max_abs_error": 0.5,
+    "stage2_diagnosis": {
+      "mode": "wt8_csv",
+      "overall": {
+        "n_trades": 324,
+        "trades_per_year": 13.2,
+        "max_flat_gap_days": 96,
+        "win_rate": 0.5309
+      },
+      "trade_path_mfe_mae": {
+        "n_total_trades": 324,
+        "n_path_trades": 121,
+        "median_mfe_bps": 244.0,
+        "median_mae_bps": 253.9,
+        "median_capture_ratio": 0.2344,
+        "entry_favorable_rate": 0.9587,
+        "win_avg_hold_days": 13.4,
+        "loss_avg_hold_days": 13.2
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 8571.0,
+        "top3_share_of_total_pnl": 0.3155,
+        "ex_top3_net_pnl": 18597.0
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "days": 551,
+          "pnl": 14031.5,
+          "sharpe": 1.244
+        },
+        "HighVol_LowER": {
+          "days": 481,
+          "pnl": -2046.5,
+          "sharpe": -0.185
+        },
+        "LowVol_HighER": {
+          "days": 517,
+          "pnl": 4201.0,
+          "sharpe": 0.514
+        },
+        "LowVol_LowER": {
+          "days": 618,
+          "pnl": 7051.5,
+          "sharpe": 0.688
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 324,
+        "long_pnl": 27168.0,
+        "short_trades": 0,
+        "short_pnl": 0.0
+      },
+      "cost_drag": {
+        "gross_pnl": 28140.0,
+        "cost_total": 972.0,
+        "cost_drag_ratio": 0.0345
+      },
+      "gate_counterfactual": null,
+      "failure_tags": [
+        "Healthy_Pass"
+      ],
+      "diagnosis_summary": "信号路径质量、状态分布与尾部分散度整体健康"
+    },
+    "era_mask": [
+      "Early_pre_2016",
+      "Dev"
+    ],
+    "mark_provenance": {
+      "early": "no daily market closes; event ledger only",
+      "dev": "local continuous daily close proxy, not contract close"
+    },
+    "decision": "ROUND2_CONTROL",
+    "dev_stage2_tags": [
+      "Healthy_Pass"
+    ]
+  },
+  "ShockAbs_20_2_H5_Long": {
+    "timeframe": "1day",
+    "input": "ShockAbs_20_2_H5_Long豆粕主连_日线_豆粕.csv",
+    "cutoff": "2025-03-07",
+    "periods": {
+      "early": {
+        "span": [
+          "2000-08-31",
+          "2015-12-31"
+        ],
+        "booked_net_pnl": 10172.0,
+        "mtm_sharpe_valid": false,
+        "eod_mtm_dd": null,
+        "cash_dd": {
+          "amount": 8976.5,
+          "pct_of_500k": 1.7953,
+          "peak": "2005-12-19",
+          "trough": "2008-01-22",
+          "trough_index": 200
+        },
+        "min_sampled_equity": 499998.5,
+        "min_event_available_funds": 498793.0,
+        "trough_unrealized": null,
+        "trough_position": null,
+        "worst_mtm_day": null,
+        "n_signal_rows": 412,
+        "unmapped_to_local_trading_days": null,
+        "open_mark_fallback_days": 206,
+        "position_days": 206,
+        "initial_pos": 0,
+        "end_pos": 0,
+        "n_legs": 206,
+        "n_non_roll_legs": 188,
+        "non_roll_trades_per_year": 12.26,
+        "closed_legs_per_year": 13.44,
+        "max_flat_days": 88,
+        "long_legs": 206,
+        "long_net_pnl": 10172.0,
+        "short_legs": 0,
+        "short_net_pnl": 0.0,
+        "closed_leg_gross": 10790.0,
+        "closed_leg_net": 10172.0,
+        "top3_net_pnl": 8281.0,
+        "top3_fraction": 0.8140975226110893,
+        "ex_top3_net_pnl": 1891.0,
+        "mfe_median_bps_daily_proxy": null,
+        "mae_median_bps_daily_proxy": null,
+        "mfe_capture_median_daily_proxy": null,
+        "mfe_proxy_trades": 0,
+        "rolls": 18,
+        "roll_same_dir_reopens": 15,
+        "roll_min_gap_days": 2,
+        "roll_exit_leg_gross": 4060.0,
+        "roll_exit_and_reopen_fees": 49.5,
+        "rolls_during_mtm_dd": null,
+        "all_fees": 618.0,
+        "exported_slippage": 0.0,
+        "annual_mtm_pnl": {},
+        "event_mark_days": 399
+      },
+      "dev": {
+        "span": [
+          "2016-01-05",
+          "2025-03-07"
+        ],
+        "booked_net_pnl": 12188.5,
+        "mtm_sharpe_valid": true,
+        "eod_mtm_dd": {
+          "amount": 7590.0,
+          "pct_of_500k": 1.518,
+          "peak": "2021-01-06",
+          "trough": "2021-12-08",
+          "trough_index": 1442
+        },
+        "cash_dd": {
+          "amount": 6978.5,
+          "pct_of_500k": 1.3957,
+          "peak": "2021-01-07",
+          "trough": "2021-12-06",
+          "trough_index": 152
+        },
+        "min_sampled_equity": 510170.5,
+        "min_event_available_funds": 508560.0,
+        "trough_unrealized": -430.0,
+        "trough_position": 1,
+        "worst_mtm_day": [
+          "2022-08-10",
+          -2930.0
+        ],
+        "n_signal_rows": 241,
+        "unmapped_to_local_trading_days": 0,
+        "open_mark_fallback_days": 0,
+        "position_days": 587,
+        "initial_pos": 0,
+        "end_pos": 1,
+        "n_legs": 120,
+        "n_non_roll_legs": 112,
+        "non_roll_trades_per_year": 12.21,
+        "closed_legs_per_year": 13.09,
+        "max_flat_days": 96,
+        "long_legs": 120,
+        "long_net_pnl": 12190.0,
+        "short_legs": 0,
+        "short_net_pnl": 0.0,
+        "closed_leg_gross": 12550.0,
+        "closed_leg_net": 12190.0,
+        "top3_net_pnl": 8911.0,
+        "top3_fraction": 0.7310090237899918,
+        "ex_top3_net_pnl": 3279.0,
+        "mfe_median_bps_daily_proxy": 225.52633803922774,
+        "mae_median_bps_daily_proxy": 239.94794135502167,
+        "mfe_capture_median_daily_proxy": 0.17333333333333334,
+        "mfe_proxy_trades": 120,
+        "rolls": 8,
+        "roll_same_dir_reopens": 3,
+        "roll_min_gap_days": 100,
+        "roll_exit_leg_gross": -880.0,
+        "roll_exit_and_reopen_fees": 16.5,
+        "rolls_during_mtm_dd": 0,
+        "all_fees": 361.5,
+        "exported_slippage": 0.0,
+        "annual_mtm_pnl": {
+          "2016": 3015.0,
+          "2017": 3241.0,
+          "2018": 4672.0,
+          "2019": -311.5,
+          "2020": 3504.0,
+          "2021": -6284.5,
+          "2022": 6346.5,
+          "2023": -2078.5,
+          "2024": -188.0,
+          "2025": 312.5
+        },
+        "mtm_net_pnl": 12228.5,
+        "mtm_sharpe": 0.3911,
+        "mtm_calmar": 0.1823,
+        "mtm_days": 2227
+      }
+    },
+    "wt8_equity_reconciliation_max_abs_error": 0.5,
+    "stage2_diagnosis": {
+      "mode": "wt8_csv",
+      "overall": {
+        "n_trades": 326,
+        "trades_per_year": 13.3,
+        "max_flat_gap_days": 96,
+        "win_rate": 0.5706
+      },
+      "trade_path_mfe_mae": {
+        "n_total_trades": 326,
+        "n_path_trades": 120,
+        "median_mfe_bps": 225.5,
+        "median_mae_bps": 239.9,
+        "median_capture_ratio": 0.1733,
+        "entry_favorable_rate": 0.9167,
+        "win_avg_hold_days": 7.2,
+        "loss_avg_hold_days": 6.8
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 10921.0,
+        "top3_share_of_total_pnl": 0.4884,
+        "ex_top3_net_pnl": 11441.0
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "days": 551,
+          "pnl": 10366.0,
+          "sharpe": 1.059
+        },
+        "HighVol_LowER": {
+          "days": 481,
+          "pnl": 1423.5,
+          "sharpe": 0.163
+        },
+        "LowVol_HighER": {
+          "days": 517,
+          "pnl": 1810.5,
+          "sharpe": 0.33
+        },
+        "LowVol_LowER": {
+          "days": 618,
+          "pnl": -1489.5,
+          "sharpe": -0.276
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 326,
+        "long_pnl": 22362.0,
+        "short_trades": 0,
+        "short_pnl": 0.0
+      },
+      "cost_drag": {
+        "gross_pnl": 23341.5,
+        "cost_total": 979.5,
+        "cost_drag_ratio": 0.042
+      },
+      "gate_counterfactual": null,
+      "failure_tags": [
+        "Healthy_Pass"
+      ],
+      "diagnosis_summary": "信号路径质量、状态分布与尾部分散度整体健康"
+    },
+    "era_mask": [
+      "Early_pre_2016",
+      "Dev"
+    ],
+    "mark_provenance": {
+      "early": "no daily market closes; event ledger only",
+      "dev": "local continuous daily close proxy, not contract close"
+    },
+    "decision": "ARCHIVED_TAIL_DEPENDENCE",
+    "dev_stage2_tags": [
+      "Type_F_Tail_Dependence"
+    ]
+  },
+  "Donchian_Fade_20_LS": {
+    "timeframe": "1h",
+    "input": "Donchian_Fade_20_LS豆粕主连_1小时_豆粕.csv",
+    "cutoff": "2025-02-21",
+    "periods": {
+      "early": {
+        "span": [
+          "2002-07-15",
+          "2015-12-31"
+        ],
+        "booked_net_pnl": -39615.5,
+        "mtm_sharpe_valid": false,
+        "eod_mtm_dd": null,
+        "cash_dd": {
+          "amount": 49900.5,
+          "pct_of_500k": 9.9801,
+          "peak": "period_open",
+          "trough": "2013-09-23",
+          "trough_index": 320
+        },
+        "min_sampled_equity": 450099.5,
+        "min_event_available_funds": 447591.0,
+        "trough_unrealized": null,
+        "trough_position": null,
+        "worst_mtm_day": null,
+        "n_signal_rows": 413,
+        "unmapped_to_local_trading_days": null,
+        "open_mark_fallback_days": 358,
+        "position_days": 358,
+        "initial_pos": 0,
+        "end_pos": 1,
+        "n_legs": 358,
+        "n_non_roll_legs": 304,
+        "non_roll_trades_per_year": 22.58,
+        "closed_legs_per_year": 26.59,
+        "max_flat_days": 0,
+        "long_legs": 168,
+        "long_net_pnl": -4714.0,
+        "short_legs": 190,
+        "short_net_pnl": -34900.0,
+        "closed_leg_gross": -38540.0,
+        "closed_leg_net": -39614.0,
+        "top3_net_pnl": 6771.0,
+        "top3_fraction": null,
+        "ex_top3_net_pnl": -46385.0,
+        "mfe_median_bps_daily_proxy": null,
+        "mae_median_bps_daily_proxy": null,
+        "mfe_capture_median_daily_proxy": null,
+        "mfe_proxy_trades": 0,
+        "rolls": 54,
+        "roll_same_dir_reopens": 47,
+        "roll_min_gap_days": 1,
+        "roll_exit_leg_gross": -54450.0,
+        "roll_exit_and_reopen_fees": 151.5,
+        "rolls_during_mtm_dd": null,
+        "all_fees": 1075.5,
+        "exported_slippage": 0.0,
+        "annual_mtm_pnl": {},
+        "event_mark_days": 358
+      },
+      "dev": {
+        "span": [
+          "2016-01-05",
+          "2025-02-21"
+        ],
+        "booked_net_pnl": -3566.0,
+        "mtm_sharpe_valid": true,
+        "eod_mtm_dd": {
+          "amount": 16695.0,
+          "pct_of_500k": 3.339,
+          "peak": "2018-02-09",
+          "trough": "2022-04-21",
+          "trough_index": 1530
+        },
+        "cash_dd": {
+          "amount": 15058.0,
+          "pct_of_500k": 3.0116,
+          "peak": "2018-02-07",
+          "trough": "2022-04-25",
+          "trough_index": 244
+        },
+        "min_sampled_equity": 443809.5,
+        "min_event_available_funds": 442657.0,
+        "trough_unrealized": -1900.0,
+        "trough_position": -1,
+        "worst_mtm_day": [
+          "2023-08-14",
+          -5726.0
+        ],
+        "n_signal_rows": 349,
+        "unmapped_to_local_trading_days": 0,
+        "open_mark_fallback_days": 0,
+        "position_days": 2217,
+        "initial_pos": 1,
+        "end_pos": -1,
+        "n_legs": 322,
+        "n_non_roll_legs": 295,
+        "non_roll_trades_per_year": 32.31,
+        "closed_legs_per_year": 35.27,
+        "max_flat_days": 0,
+        "long_legs": 159,
+        "long_net_pnl": 14123.0,
+        "short_legs": 163,
+        "short_net_pnl": -17689.0,
+        "closed_leg_gross": -2600.0,
+        "closed_leg_net": -3566.0,
+        "top3_net_pnl": 6251.0,
+        "top3_fraction": null,
+        "ex_top3_net_pnl": -9817.0,
+        "mfe_median_bps_daily_proxy": 204.56870098874873,
+        "mae_median_bps_daily_proxy": 184.04907975460125,
+        "mfe_capture_median_daily_proxy": 0.41340909090909095,
+        "mfe_proxy_trades": 321,
+        "rolls": 27,
+        "roll_same_dir_reopens": 19,
+        "roll_min_gap_days": 93,
+        "roll_exit_leg_gross": -14620.0,
+        "roll_exit_and_reopen_fees": 69.0,
+        "rolls_during_mtm_dd": 13,
+        "all_fees": 966.0,
+        "exported_slippage": 0.0,
+        "annual_mtm_pnl": {
+          "2016": -4020.0,
+          "2017": 3275.0,
+          "2018": -7526.0,
+          "2019": 37.0,
+          "2020": 10.0,
+          "2021": 499.0,
+          "2022": 1970.0,
+          "2023": 1444.0,
+          "2024": 97.0,
+          "2025": 218.0
+        },
+        "mtm_net_pnl": -3996.0,
+        "mtm_sharpe": -0.0628,
+        "mtm_calmar": -0.0272,
+        "mtm_days": 2217
+      }
+    },
+    "wt8_equity_reconciliation_max_abs_error": 0.5,
+    "stage2_diagnosis": {
+      "mode": "wt8_csv",
+      "overall": {
+        "n_trades": 680,
+        "trades_per_year": 30.08,
+        "max_flat_gap_days": 0,
+        "win_rate": 0.6103
+      },
+      "trade_path_mfe_mae": {
+        "n_total_trades": 680,
+        "n_path_trades": 321,
+        "median_mfe_bps": 204.6,
+        "median_mae_bps": 184.0,
+        "median_capture_ratio": 0.4076,
+        "entry_favorable_rate": 0.9813,
+        "win_avg_hold_days": 7.3,
+        "loss_avg_hold_days": 19.7
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 7223.5,
+        "top3_share_of_total_pnl": null,
+        "ex_top3_net_pnl": -52199.0
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "days": 550,
+          "pnl": -15742.0,
+          "sharpe": -0.911
+        },
+        "HighVol_LowER": {
+          "days": 478,
+          "pnl": 11034.0,
+          "sharpe": 0.579
+        },
+        "LowVol_HighER": {
+          "days": 515,
+          "pnl": -15989.0,
+          "sharpe": -1.378
+        },
+        "LowVol_LowER": {
+          "days": 614,
+          "pnl": 16878.0,
+          "sharpe": 1.359
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 327,
+        "long_pnl": 8510.5,
+        "short_trades": 353,
+        "short_pnl": -53486.0
+      },
+      "cost_drag": {
+        "gross_pnl": -42934.0,
+        "cost_total": 2041.5,
+        "cost_drag_ratio": 1.0
+      },
+      "gate_counterfactual": null,
+      "failure_tags": [
+        "Type_A_No_Alpha"
+      ],
+      "diagnosis_summary": "扣费前毛收益未建立正期望优势，优先淘汰或重设信号机制"
+    },
+    "era_mask": [
+      "Early_pre_2016",
+      "Dev"
+    ],
+    "mark_provenance": {
+      "early": "no daily market closes; event ledger only",
+      "dev": "local continuous daily close proxy, not contract close"
+    },
+    "decision": "ARCHIVED_NO_ALPHA",
+    "dev_stage2_tags": [
+      "Type_A_No_Alpha"
+    ]
+  },
+  "OutsideBar_Rev_H10_LS": {
+    "timeframe": "1h",
+    "input": "OutsideBar_Rev_H10_LS豆粕主连_1小时_豆粕.csv",
+    "cutoff": "2025-02-21",
+    "periods": {
+      "early": {
+        "span": [
+          "2002-07-02",
+          "2015-12-31"
+        ],
+        "booked_net_pnl": 4842.5,
+        "mtm_sharpe_valid": false,
+        "eod_mtm_dd": null,
+        "cash_dd": {
+          "amount": 21443.5,
+          "pct_of_500k": 4.2887,
+          "peak": "2008-03-21",
+          "trough": "2009-10-26",
+          "trough_index": 654
+        },
+        "min_sampled_equity": 482877.5,
+        "min_event_available_funds": 480864.0,
+        "trough_unrealized": null,
+        "trough_position": null,
+        "worst_mtm_day": null,
+        "n_signal_rows": 1285,
+        "unmapped_to_local_trading_days": null,
+        "open_mark_fallback_days": 632,
+        "position_days": 632,
+        "initial_pos": 0,
+        "end_pos": -1,
+        "n_legs": 642,
+        "n_non_roll_legs": 617,
+        "non_roll_trades_per_year": 45.71,
+        "closed_legs_per_year": 47.56,
+        "max_flat_days": 36,
+        "long_legs": 312,
+        "long_net_pnl": 1904.0,
+        "short_legs": 330,
+        "short_net_pnl": 2940.0,
+        "closed_leg_gross": 6770.0,
+        "closed_leg_net": 4844.0,
+        "top3_net_pnl": 5541.0,
+        "top3_fraction": 1.143889347646573,
+        "ex_top3_net_pnl": -697.0,
+        "mfe_median_bps_daily_proxy": null,
+        "mae_median_bps_daily_proxy": null,
+        "mfe_capture_median_daily_proxy": null,
+        "mfe_proxy_trades": 0,
+        "rolls": 25,
+        "roll_same_dir_reopens": 15,
+        "roll_min_gap_days": 1,
+        "roll_exit_leg_gross": 1330.0,
+        "roll_exit_and_reopen_fees": 60.0,
+        "rolls_during_mtm_dd": null,
+        "all_fees": 1927.5,
+        "exported_slippage": 0.0,
+        "annual_mtm_pnl": {},
+        "event_mark_days": 1207
+      },
+      "dev": {
+        "span": [
+          "2016-01-05",
+          "2025-02-21"
+        ],
+        "booked_net_pnl": 7026.5,
+        "mtm_sharpe_valid": true,
+        "eod_mtm_dd": {
+          "amount": 14626.0,
+          "pct_of_500k": 2.9252,
+          "peak": "2016-04-21",
+          "trough": "2018-08-07",
+          "trough_index": 633
+        },
+        "cash_dd": {
+          "amount": 14627.5,
+          "pct_of_500k": 2.9255,
+          "peak": "2016-04-21",
+          "trough": "2018-08-08",
+          "trough_index": 481
+        },
+        "min_sampled_equity": 491231.0,
+        "min_event_available_funds": 488974.0,
+        "trough_unrealized": 0.0,
+        "trough_position": 0,
+        "worst_mtm_day": [
+          "2022-08-10",
+          -2930.0
+        ],
+        "n_signal_rows": 1409,
+        "unmapped_to_local_trading_days": 1,
+        "open_mark_fallback_days": 0,
+        "position_days": 971,
+        "initial_pos": -1,
+        "end_pos": 0,
+        "n_legs": 705,
+        "n_non_roll_legs": 694,
+        "non_roll_trades_per_year": 76.01,
+        "closed_legs_per_year": 77.21,
+        "max_flat_days": 20,
+        "long_legs": 342,
+        "long_net_pnl": 11764.0,
+        "short_legs": 363,
+        "short_net_pnl": -4739.0,
+        "closed_leg_gross": 9140.0,
+        "closed_leg_net": 7025.0,
+        "top3_net_pnl": 4931.0,
+        "top3_fraction": 0.7019217081850534,
+        "ex_top3_net_pnl": 2094.0,
+        "mfe_median_bps_daily_proxy": 119.91818060440455,
+        "mae_median_bps_daily_proxy": 94.63655865096673,
+        "mfe_capture_median_daily_proxy": 0.07041666666666668,
+        "mfe_proxy_trades": 704,
+        "rolls": 11,
+        "roll_same_dir_reopens": 8,
+        "roll_min_gap_days": 118,
+        "roll_exit_leg_gross": 1700.0,
+        "roll_exit_and_reopen_fees": 28.5,
+        "rolls_during_mtm_dd": 3,
+        "all_fees": 2113.5,
+        "exported_slippage": 0.0,
+        "annual_mtm_pnl": {
+          "2016": -9606.5,
+          "2017": -179.5,
+          "2018": -1576.5,
+          "2019": 8638.0,
+          "2020": 1871.0,
+          "2021": -2000.0,
+          "2022": 5808.5,
+          "2023": -1440.0,
+          "2024": 5207.0,
+          "2025": 304.5
+        },
+        "mtm_net_pnl": 7026.5,
+        "mtm_sharpe": 0.1707,
+        "mtm_calmar": 0.0546,
+        "mtm_days": 2218
+      }
+    },
+    "wt8_equity_reconciliation_max_abs_error": 0.5,
+    "stage2_diagnosis": {
+      "mode": "wt8_csv",
+      "overall": {
+        "n_trades": 1347,
+        "trades_per_year": 59.49,
+        "max_flat_gap_days": 36,
+        "win_rate": 0.5264
+      },
+      "trade_path_mfe_mae": {
+        "n_total_trades": 1347,
+        "n_path_trades": 704,
+        "median_mfe_bps": 119.9,
+        "median_mae_bps": 94.6,
+        "median_capture_ratio": 0.0704,
+        "entry_favorable_rate": 0.892,
+        "win_avg_hold_days": 2.6,
+        "loss_avg_hold_days": 2.6
+      },
+      "tail_dependence": {
+        "top3_trades_pnl": 5811.0,
+        "top3_share_of_total_pnl": 0.4896,
+        "ex_top3_net_pnl": 6058.0
+      },
+      "regime_attribution": {
+        "HighVol_HighER": {
+          "days": 550,
+          "pnl": 4799.0,
+          "sharpe": 0.394
+        },
+        "HighVol_LowER": {
+          "days": 478,
+          "pnl": -4185.5,
+          "sharpe": -0.393
+        },
+        "LowVol_HighER": {
+          "days": 515,
+          "pnl": 772.5,
+          "sharpe": 0.098
+        },
+        "LowVol_LowER": {
+          "days": 614,
+          "pnl": 5141.0,
+          "sharpe": 0.57
+        }
+      },
+      "direction_and_session": {
+        "long_trades": 654,
+        "long_pnl": 13668.0,
+        "short_trades": 693,
+        "short_pnl": -1799.0
+      },
+      "cost_drag": {
+        "gross_pnl": 15910.0,
+        "cost_total": 4041.0,
+        "cost_drag_ratio": 0.254
+      },
+      "gate_counterfactual": null,
+      "failure_tags": [
+        "Healthy_Pass"
+      ],
+      "diagnosis_summary": "信号路径质量、状态分布与尾部分散度整体健康"
+    },
+    "era_mask": [
+      "Early_pre_2016",
+      "Dev"
+    ],
+    "mark_provenance": {
+      "early": "no daily market closes; event ledger only",
+      "dev": "local continuous daily close proxy, not contract close"
+    },
+    "decision": "ROUND2_CONTROL",
+    "dev_stage2_tags": [
+      "Type_F_Tail_Dependence"
+    ]
+  }
+}

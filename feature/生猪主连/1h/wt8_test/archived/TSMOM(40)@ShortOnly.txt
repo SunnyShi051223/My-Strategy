@@ -1,0 +1,17 @@
+// ============================================================
+// 策略：TSMOM(40)@ShortOnly（纯状态机 · 生猪 1h Stage 1 基石 3）
+// L3 依据：1h Momentum(40) 多步显著正期望高原 (h1 t=+2.97, h3 t=+2.57, h5 t=+2.27)
+// Python Dev 验证 (大商所标准: 16吨/手, 开平1bps, 平今及开仓2bps, 2021-2025.12):
+//   SR=+1.200 (H1=+1.98 / H2=+0.17) | Cal=+0.63 | DD=23.43% | PnL=+343,181 | Alpha=+190,525
+//   BE=43.1 bps | Drag=2.9% | Tr/yr=33.1 | Gap=37天 | 需 Stage 2/3 诊断 H2 减速原因
+// ============================================================
+N:=40;
+
+PREVC:=REF(CLOSE,N);
+VALID:=BARPOS>N+2 && ISNULL(PREVC)=0 && PREVC>0;
+
+DIRV:IFELSE(VALID && CLOSE<PREVC,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

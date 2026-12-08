@@ -1,0 +1,34 @@
+{
+  "LS_control": {
+    "next_open_3bps": {
+      "sharpe": 0.4523,
+      "calmar": 0.2127,
+      "total_pnl": 19437.34,
+      "max_dd_pct": 2.0,
+      "n_trades": 758,
+      "trades_per_year": 83.02,
+      "max_flat_gap_days": 21,
+      "win_rate": 0.5541
+    },
+    "full_calendar_flat_days": 21.83,
+    "failure_tags": [
+      "Healthy_Pass"
+    ]
+  },
+  "LongOnly_events": {
+    "next_open_3bps": {
+      "sharpe": 0.3161,
+      "calmar": 0.1759,
+      "total_pnl": 10622.67,
+      "max_dd_pct": 1.32,
+      "n_trades": 504,
+      "trades_per_year": 55.2,
+      "max_flat_gap_days": 30,
+      "win_rate": 0.5456
+    },
+    "full_calendar_flat_days": 30.29,
+    "failure_tags": [
+      "Type_E_Cost_Drag"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+// ============================================================
+// 策略：TSMOM(60)@LS（纯状态机 · 沪金 1day 趋势主力核）
+// L3 依据：1day 中长周期动量呈正向超额；Dev 粗尺度高原 TSMOM(40/60) 连续有效
+// Python Dev 验证 (3bps 单边, 2016-2025.03, 1000克/手):
+//   SR=+0.5349 | Cal=+0.3217 | DD=17.37% | BE=30.78 bps
+//   年均 13.87 笔 | 最长空仓 3.0 天 | Alpha vs ExpHold = +74,015 元
+//   Stage 3 门控检验：无滤波器优于原版，遵守简约原则保留纯净版
+// ============================================================
+N:=60;
+
+PREVC:=REF(CLOSE,N);
+VALID:=BARPOS>N+2 && ISNULL(PREVC)=0 && PREVC>0;
+LC:=VALID && CLOSE>PREVC;
+SC:=VALID && CLOSE<PREVC;
+
+LASTDIR:=VALUEWHEN(LC||SC,IFELSE(LC,1,-1));
+DIRV:IF(ISNULL(LASTDIR),0,LASTDIR),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

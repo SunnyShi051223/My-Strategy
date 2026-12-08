@@ -1,0 +1,323 @@
+{
+  "symbol": "豆粕主连",
+  "sleeves": {
+    "A": [
+      "1day",
+      "R3_OutsideBar_H10_Long_A"
+    ],
+    "B": [
+      "1day",
+      "R2_GapAbs_60_1p5_H5_Long"
+    ],
+    "C": [
+      "1h",
+      "R3_OutsideBar_Rev_H10_LongOnly_A"
+    ]
+  },
+  "funded_research_capital": 500000,
+  "pre_2016_daily_mtm_available": false,
+  "coverage": {
+    "A": {
+      "source": "R3_OutsideBar_H10_Long_A.csv",
+      "start": "2016-01-06",
+      "end": "2025-02-21",
+      "n_days": 2216,
+      "position_mark_days": 1148,
+      "local_main_close_proxy_mark_days": 1148,
+      "off_calendar_days_after_start": 0,
+      "wt8_cash_equity_max_error": 0.5
+    },
+    "B": {
+      "source": "R2_GapAbs_60_1p5_H5_Long.csv",
+      "start": "2016-01-06",
+      "end": "2025-02-21",
+      "n_days": 2216,
+      "position_mark_days": 608,
+      "local_main_close_proxy_mark_days": 608,
+      "off_calendar_days_after_start": 0,
+      "wt8_cash_equity_max_error": 0.5
+    },
+    "C": {
+      "source": "R3_OutsideBar_Rev_H10_LongOnly_A.csv",
+      "start": "2016-01-06",
+      "end": "2025-02-21",
+      "n_days": 2216,
+      "position_mark_days": 628,
+      "local_main_close_proxy_mark_days": 628,
+      "off_calendar_days_after_start": 0,
+      "wt8_cash_equity_max_error": 0.5
+    }
+  },
+  "pairwise_dev": {
+    "A+B": 0.470246,
+    "A+C": 0.439926,
+    "B+C": 0.378646
+  },
+  "macro_regime": {
+    "prior_close_above_or_equal_SMA120": {
+      "days": 1086,
+      "buy_hold_pnl": -14210.0,
+      "sleeves": {
+        "A": -5581.0,
+        "B": 8008.5,
+        "C": -9252.5
+      },
+      "books": {
+        "A+B": 2427.5,
+        "A+C": -14833.5,
+        "A+B+C": -6825.0
+      },
+      "conditional_correlations": {
+        "A+B": 0.33948,
+        "A+C": 0.345038,
+        "B+C": 0.186742
+      }
+    },
+    "prior_close_below_SMA120": {
+      "days": 1011,
+      "buy_hold_pnl": 9160.0,
+      "sleeves": {
+        "A": 23189.0,
+        "B": 989.5,
+        "C": 12310.0
+      },
+      "books": {
+        "A+B": 24178.5,
+        "A+C": 35499.0,
+        "A+B+C": 36488.5
+      },
+      "conditional_correlations": {
+        "A+B": 0.549835,
+        "A+C": 0.537097,
+        "B+C": 0.554845
+      }
+    }
+  },
+  "calendar_eras": {
+    "2016-2019": {
+      "days": 973,
+      "paired_correlations": {
+        "A+B": 0.406164,
+        "A+C": 0.400076,
+        "B+C": 0.335239
+      },
+      "buy_hold_pnl": 4290.0,
+      "books": {
+        "A+B": {
+          "n_days": 973,
+          "net_pnl": 12731.0,
+          "sharpe": 0.5354,
+          "calmar": 0.3149,
+          "max_dd_rmb": 10470.0,
+          "max_dd_pct_of_500k": 2.094,
+          "annual_return_pct_of_500k": 0.6594
+        },
+        "A+C": {
+          "n_days": 973,
+          "net_pnl": 2685.5,
+          "sharpe": 0.1114,
+          "calmar": 0.043,
+          "max_dd_rmb": 16164.0,
+          "max_dd_pct_of_500k": 3.2328,
+          "annual_return_pct_of_500k": 0.1391
+        },
+        "A+B+C": {
+          "n_days": 973,
+          "net_pnl": 9442.0,
+          "sharpe": 0.297,
+          "calmar": 0.143,
+          "max_dd_rmb": 17102.0,
+          "max_dd_pct_of_500k": 3.4204,
+          "annual_return_pct_of_500k": 0.4891
+        }
+      }
+    },
+    "2020-2022": {
+      "days": 728,
+      "paired_correlations": {
+        "A+B": 0.528203,
+        "A+C": 0.480849,
+        "B+C": 0.437928
+      },
+      "buy_hold_pnl": 11640.0,
+      "books": {
+        "A+B": {
+          "n_days": 728,
+          "net_pnl": 19724.0,
+          "sharpe": 0.7541,
+          "calmar": 0.8028,
+          "max_dd_rmb": 8505.0,
+          "max_dd_pct_of_500k": 1.701,
+          "annual_return_pct_of_500k": 1.3655
+        },
+        "A+C": {
+          "n_days": 728,
+          "net_pnl": 19108.0,
+          "sharpe": 0.7431,
+          "calmar": 0.9059,
+          "max_dd_rmb": 7301.5,
+          "max_dd_pct_of_500k": 1.4603,
+          "annual_return_pct_of_500k": 1.3229
+        },
+        "A+B+C": {
+          "n_days": 728,
+          "net_pnl": 24923.0,
+          "sharpe": 0.714,
+          "calmar": 0.835,
+          "max_dd_rmb": 10331.5,
+          "max_dd_pct_of_500k": 2.0663,
+          "annual_return_pct_of_500k": 1.7254
+        }
+      }
+    },
+    "2023-2025_Dev": {
+      "days": 515,
+      "paired_correlations": {
+        "A+B": 0.438791,
+        "A+C": 0.408051,
+        "B+C": 0.318209
+      },
+      "buy_hold_pnl": -9910.0,
+      "books": {
+        "A+B": {
+          "n_days": 515,
+          "net_pnl": 4865.5,
+          "sharpe": 0.3446,
+          "calmar": 0.2846,
+          "max_dd_rmb": 8366.0,
+          "max_dd_pct_of_500k": 1.6732,
+          "annual_return_pct_of_500k": 0.4762
+        },
+        "A+C": {
+          "n_days": 515,
+          "net_pnl": 9945.5,
+          "sharpe": 0.7511,
+          "calmar": 0.8682,
+          "max_dd_rmb": 5605.5,
+          "max_dd_pct_of_500k": 1.1211,
+          "annual_return_pct_of_500k": 0.9733
+        },
+        "A+B+C": {
+          "n_days": 515,
+          "net_pnl": 11397.5,
+          "sharpe": 0.627,
+          "calmar": 0.6356,
+          "max_dd_rmb": 8774.0,
+          "max_dd_pct_of_500k": 1.7548,
+          "annual_return_pct_of_500k": 1.1154
+        }
+      }
+    }
+  },
+  "realized_complete_months": {
+    "up_complete_months": {
+      "months": 56,
+      "days": 1122,
+      "buy_hold_pnl": 79500.0,
+      "books": {
+        "A+B": 65801.5,
+        "A+C": 70075.0,
+        "A+B+C": 91066.5
+      },
+      "conditional_correlations": {
+        "A+B": 0.426031,
+        "A+C": 0.357588,
+        "B+C": 0.286832
+      }
+    },
+    "down_complete_months": {
+      "months": 52,
+      "days": 1063,
+      "buy_hold_pnl": -75470.0,
+      "books": {
+        "A+B": -27462.0,
+        "A+C": -38038.0,
+        "A+B+C": -44378.5
+      },
+      "conditional_correlations": {
+        "A+B": 0.523219,
+        "A+C": 0.511822,
+        "B+C": 0.484245
+      }
+    }
+  },
+  "first_market_mark_date": "2016-01-05",
+  "rolling_24m": {
+    "A+B": {
+      "min": 0.260728,
+      "median": 0.384315,
+      "max": 0.583541,
+      "latest_complete_month": 0.449716
+    },
+    "A+C": {
+      "min": 0.233519,
+      "median": 0.429132,
+      "max": 0.623557,
+      "latest_complete_month": 0.416292
+    },
+    "B+C": {
+      "min": 0.088092,
+      "median": 0.298923,
+      "max": 0.618901,
+      "latest_complete_month": 0.317087
+    }
+  },
+  "latest_complete_anchor": "2025-01-27",
+  "rolling_month_count": 85,
+  "rolling_24m_asof_dev_end": {
+    "A+B": 0.440614,
+    "A+C": 0.422675,
+    "B+C": 0.31789
+  },
+  "paired_bootstrap_dev": {
+    "block_trading_days": 20,
+    "repeats": 2000,
+    "A_C_minus_A_B_sharpe_percentile_95pct": [
+      -0.5049,
+      0.3105
+    ],
+    "share_A_C_above_A_B": 0.362
+  },
+  "stage4_existing_overlap_A_C_only": {
+    "from": "2025-03-17",
+    "to": "2026-10-28",
+    "days": 393,
+    "correlation": 0.353837,
+    "A": {
+      "n_days": 393,
+      "net_pnl": 728.5,
+      "sharpe": 0.1536,
+      "calmar": 0.1504,
+      "max_dd_rmb": 3105.0,
+      "max_dd_pct_of_500k": 0.621,
+      "annual_return_pct_of_500k": 0.0934
+    },
+    "C": {
+      "n_days": 393,
+      "net_pnl": -6029.5,
+      "sharpe": -1.6061,
+      "calmar": -0.533,
+      "max_dd_rmb": 7253.5,
+      "max_dd_pct_of_500k": 1.4507,
+      "annual_return_pct_of_500k": -0.7732
+    },
+    "A+C": {
+      "n_days": 393,
+      "net_pnl": -5301.0,
+      "sharpe": -0.7559,
+      "calmar": -0.4686,
+      "max_dd_rmb": 7253.5,
+      "max_dd_pct_of_500k": 1.4507,
+      "annual_return_pct_of_500k": -0.6798
+    }
+  },
+  "stage4_verdicts": {
+    "R3_OutsideBar_H10_Long_A": "NO_GO",
+    "R3_OutsideBar_Rev_H10_LongOnly_A": "NO_GO"
+  },
+  "reference_margin_rates": [
+    0.12,
+    0.18
+  ],
+  "added_slippage_rmb_per_side_fill": 10.0
+}

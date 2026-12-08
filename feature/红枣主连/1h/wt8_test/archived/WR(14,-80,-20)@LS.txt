@@ -1,0 +1,25 @@
+// ============================================================
+// 策略：WR(14,-80,-20)@LS（纯状态机 · 红枣 1h Stage 1 基石 2）
+// 依据（仅 Dev 2019-2025.09）：
+//   1. 1h 线性方差比 VR5=0.994 / VR20=0.963 < 1，短期 Momentum(5/10) 全线负 t 值 (-2.18~-2.69)
+//   2. 微结构 runs_z 高达 8.21、长影线率 0.60，适合超买(>=-20做空)/超卖(<=-80做多) 威廉摆动状态锁存
+//   3. 郑商所 CJ 标准手续费 (5吨/手, 3元/手) 实测参考：SR=0.706 (H1=0.71/H2=0.72), DD=3.29%, 54.3笔/年
+// ============================================================
+N:=14;
+OSLVL:=-80;
+OBLVL:=-20;
+
+HH:=HHV(HIGH,N);
+LL:=LLV(LOW,N);
+DEN:=HH-LL;
+WRV:=IFELSE(DEN>0.000001,-100*(HH-CLOSE)/DEN,-50);
+
+VALID:=BARPOS>N+2 && ISNULL(WRV)=0;
+LC:=VALID && WRV<=OSLVL;
+SC:=VALID && WRV>=OBLVL;
+RAW_D:=VALUEWHEN(LC||SC,IFELSE(LC,1,-1));
+DIRV:IFELSE(VALID && ISNULL(RAW_D)=0,RAW_D,0),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

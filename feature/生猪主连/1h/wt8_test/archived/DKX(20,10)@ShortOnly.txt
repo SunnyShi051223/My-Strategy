@@ -1,0 +1,20 @@
+// ============================================================
+// 策略：DKX(20,10)@ShortOnly（纯状态机 · 生猪 1h Stage 1 基石 4）
+// L3 依据：线性加权典型价平滑高毛刺(wick=0.58)的纯趋势空头，低换手抗平今惩罚
+// Python Dev 验证 (大商所标准: 16吨/手, 开平1bps, 平今及开仓2bps, 2021-2025.12):
+//   SR=+1.239 (H1=+2.04 / H2=+0.20) | Cal=+0.70 | DD=20.14% | PnL=+325,903 | Alpha=+181,182
+//   BE=53.5 bps | Drag=1.9%(1h最低) | Tr/yr=25.1 | Gap=22天
+// ============================================================
+WLEN:=20;
+MLEN:=10;
+
+MID:=(3*CLOSE+LOW+OPEN+HIGH)/6;
+DKXV:EMA2(MID,WLEN);
+MADKXV:MA(DKXV,MLEN);
+
+VALID:=BARPOS>WLEN+MLEN+5 && ISNULL(DKXV)=0 && ISNULL(MADKXV)=0;
+DIRV:IFELSE(VALID && DKXV<MADKXV,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

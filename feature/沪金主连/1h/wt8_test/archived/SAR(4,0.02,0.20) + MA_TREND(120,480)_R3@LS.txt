@@ -1,0 +1,29 @@
+// ============================================================
+// 策略：SAR(4,0.02,0.20) + MA_TREND(120,480)_R3@LS（Round 3 负号修复 + 降换手升级探索版）
+// 根因修复：文华 WT8 SAR() 空头返回负值，改用 SARV>0 / SARV<0 判定 SAR 真实多空状态
+// 门控逻辑：叠加 MA(120,480) 顺势滤波，仅在长短均线同向时持仓，否则空仓避震荡磨损
+// ============================================================
+N_SAR:=4;
+STEP_SAR:=0.02;
+MAX_SAR:=0.20;
+MAFAST:=120;
+MASLOW:=480;
+
+SARV:SAR(N_SAR,STEP_SAR,MAX_SAR);
+MAF:MA(CLOSE,MAFAST);
+MAS:MA(CLOSE,MASLOW);
+
+VALID:=BARPOS>MASLOW+10 && ISNULL(SARV)=0 && SARV<>0 && ISNULL(MAS)=0;
+LC_A:=VALID && SARV>0;
+SC_A:=VALID && SARV<0;
+BASE_DIR:=VALUEWHEN(LC_A||SC_A,IFELSE(LC_A,1,-1));
+
+DIRV:IF(VALID=0 || ISNULL(BASE_DIR),0,
+     IFELSE(BASE_DIR=1 && MAF>MAS,1,
+     IFELSE(BASE_DIR=-1 && MAF<MAS,-1,0))),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

@@ -1,0 +1,25 @@
+// ============================================================
+// 策略：KDJ_Rev(9,3,3)@LS（纯状态机无退出基线 · 红枣 1day Stage 1 基石 2）
+// 依据（仅 Dev 2019-2025.09）：
+//   1. 与 KDJ_Rev+TD(5) 构成严格对照：直接由 K/D 反做 (K>D 做空, K<D 做多) 捕捉日线短动量过度反应
+//   2. 用 WT8 全历史换月回测检验不加时间衰减时的回撤与胜率差异
+// ============================================================
+NK:=9;
+M1:=3;
+M2:=3;
+
+LLV_N:=LLV(LOW,NK);
+HHV_N:=HHV(HIGH,NK);
+DEN:=HHV_N-LLV_N;
+RSV:=IFELSE(DEN>0.000001,(CLOSE-LLV_N)/DEN*100,50);
+KV:SMA(RSV,M1,1);
+DV:SMA(KV,M2,1);
+
+VALID:=BARPOS>NK+M1+M2+2 && ISNULL(KV)=0 && ISNULL(DV)=0;
+DIRV:IFELSE(VALID=0,0,IFELSE(KV>DV,-1,IFELSE(KV<DV,1,0))),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

@@ -1,0 +1,60 @@
+{
+  "main": "豆粕主连",
+  "sister": "菜粕主连",
+  "bases": {
+    "1day": [
+      "OutsideBar_H10_Long",
+      "R2_OutsideBar_H10_Long.txt",
+      0.5563,
+      0.4176
+    ],
+    "1h": [
+      "OutsideBar_Rev_H10_LongOnly",
+      "R2_OutsideBar_Rev_H10_LongOnly.txt",
+      0.2526,
+      0.1707
+    ]
+  },
+  "gates": {
+    "1day": {
+      "ER20_Low_025": "低效率下的外包反应可能更强。Dev 阳外包低/高ER h10 +102.56/+59.08 bps，h20 +240.27/-49.12 bps；需检验阴外包是否同向受益。",
+      "NATR14_High_MA120": "验证较大的可交易振幅。日线高波低ER的事前偏离回归 h5 为+151.3 bps，但高波高ER为-64.1 bps，通用高波假设有明确反证。",
+      "VolRel_MA20_Above": "检验外包形态是否需要真实参与度。Dev 日线放量上/下的顺势 h10 为+182.55/+57.25 bps，但事件仅16/12，门控用标准20根上期均量作相对量基准。"
+    },
+    "1h": {
+      "ER20_High_025": "检验极端单向路径后的耗竭。小时外包整体反向，已知高ER阳外包的顺势 h10 -17.42 bps、低ER -2.76 bps，属于对称机制线索，须直接检验阴外包。",
+      "NATR14_High_MA360": "小时下冲回补 h10 +8.6 bps，较大波动或使逆势反抽跨过摩擦；高波低ER的通用z回归 h5 -2.9 bps，是反证。",
+      "GapQuiet60_1p5S": "检验是否应避开事件 bar 的跳空扰动。小时线一般 sigma 跳空方向收益薄且 h1 为负，夜盘首根跳空贡献大；排除正负1.5倍波动的跳空，并检查是否实际错过回补。"
+    }
+  },
+  "modes": [
+    "state_gate",
+    "event_gate",
+    "hard_and",
+    "dual_latch"
+  ],
+  "random_method": "exposure_shift",
+  "random_repeats": 64,
+  "seed": 42,
+  "cost_per_side": 0.0003,
+  "initial_capital": 500000,
+  "minimum_random_win_probability": 0.65,
+  "activity": {
+    "1day": [
+      10,
+      120
+    ],
+    "1h": [
+      25,
+      45
+    ]
+  },
+  "checks": [
+    "Dev Sharpe > bare A in both markets",
+    "positive timing PnL vs same signed exposure in both markets",
+    "beat at least 65% of matched random draws in both markets",
+    "both activity bounds satisfied",
+    "main omitted winners <= main avoided losses",
+    "long-only dual latch is degenerate, because it never receives an opposite resonance"
+  ]
+}

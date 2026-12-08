@@ -1,0 +1,46 @@
+// ============================================================
+// 策略：RSI_Rev(6,14) + NotLVLE(14,20)@ShortOnly（Stage 3 State Gate · 红枣 1day）
+// 门控逻辑（严格 Dev 2019-2025.09，未窥探 Holdout）：
+//   - Base A: WT8 Round 2 第一名 RSI_Rev(6,14)@ShortOnly (WT8 SR=1.084, Cal=1.36, DD=1.59%)
+//   - Gate B: NotLVLE(14,20) State Gate 避开低波低效率死水区间 (-262.8 bps 反转失效区)
+//   - Dev 检验: SR 0.256 -> 0.317 | Alpha=+27,315 | 21.0笔/年, MaxGap=116d<=120d
+//   - 随机对照: RndBR=0.223 (p=0.76), RndES=-0.009 (p=0.80, uplift_p=0.80)
+// ============================================================
+N1:=6;
+N2:=14;
+NATRN:=14;
+ERN:=20;
+MEDWIN:=120;
+
+DC:=CLOSE-REF(CLOSE,1);
+UPV:=IFELSE(BARPOS>1 && ISNULL(DC)=0,MAX(DC,0),0);
+ABV:=IFELSE(BARPOS>1 && ISNULL(DC)=0,ABS(DC),0);
+SU1:=SMA(UPV,N1,1);
+SA1:=SMA(ABV,N1,1);
+RSI1:IFELSE(SA1>0.000001,SU1*100/SA1,50);
+SU2:=SMA(UPV,N2,1);
+SA2:=SMA(ABV,N2,1);
+RSI2:IFELSE(SA2>0.000001,SU2*100/SA2,50);
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+NATRV:=MA(TRV,NATRN)/IFELSE(CLOSE>0.000001,CLOSE,1);
+NATRMED:=MEDIAN(NATRV,MEDWIN);
+
+ABSDC:=ABS(CLOSE-REF(CLOSE,1));
+SUMDC:=SUM(ABSDC,ERN);
+ERV:=ABS(CLOSE-REF(CLOSE,ERN))/IFELSE(SUMDC>0.000001,SUMDC,1);
+ERMED:=MEDIAN(ERV,MEDWIN);
+
+VALID:=BARPOS>MEDWIN+ERN+10 && ISNULL(RSI1)=0 && ISNULL(RSI2)=0 && ISNULL(NATRMED)=0 && ISNULL(ERMED)=0;
+NOT_LVLE:=(NATRV>NATRMED) || (ERV>ERMED);
+A_SIG:=IFELSE(VALID && RSI1>RSI2,-1,0);
+
+ST:=IF(VALID=0,0,
+    IF(REF(ST,1)=-1 && A_SIG=-1,-1,
+    IF(A_SIG=-1 && NOT_LVLE,-1,0)));
+
+DIRV:IFELSE(VALID && ST=-1,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

@@ -1,0 +1,31 @@
+// ============================================================
+// 策略：KDJ(9,3,3) + MA_Trend(60,240)@ShortOnly（Stage 3 Hard AND · 红枣 1h）
+// 门控逻辑（严格 Dev 2019-2025.09，未窥探 Holdout）：
+//   - Base A: KDJ(9,3,3)@ShortOnly
+//   - Gate B: 1h 长周期空头趋势 MA(60) < MA(240) (Hard AND: 均线翻多即强制平空，切断逆势逼仓)
+//   - Dev 检验: SR 0.294 -> 0.771 (+0.477大幅跃升) | Cal 0.10 -> 0.59 | DD 7.89% -> 1.88% | Alpha=+38,117 | 53.4笔/年
+//   - 随机对照: RndBR=0.158 (p=0.95), RndES=-0.048 (p=1.00, uplift_p=1.00 击败100%随机平移)
+//   - 注记: 2021单边牛市导致 MaxGap=183d (>45d)，适合 Stage 5 与双向 KDJ+TD(5) 组合互补
+// ============================================================
+NK:=9;
+M1:=3;
+M2:=3;
+MAFAST:=60;
+MASLOW:=240;
+
+LLV_N:=LLV(LOW,NK);
+HHV_N:=HHV(HIGH,NK);
+DEN:=HHV_N-LLV_N;
+RSV:=IFELSE(DEN>0.000001,(CLOSE-LLV_N)/DEN*100,50);
+KV:SMA(RSV,M1,1);
+DV:SMA(KV,M2,1);
+
+MAF:MA(CLOSE,MAFAST);
+MAS:MA(CLOSE,MASLOW);
+
+VALID:=BARPOS>MASLOW+NK+5 && ISNULL(KV)=0 && ISNULL(DV)=0 && ISNULL(MAS)=0;
+DIRV:IFELSE(VALID && KV<DV && MAF<MAS,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

@@ -1,0 +1,20 @@
+// ============================================================
+// 策略：TSMOM(40)@LS（纯状态机 · 生猪 1day Stage 1 基石 2）
+// L3 依据：1day Momentum(40,h1) 2-sigma 显著延续 (nw_t=+2.49, 扣漂移+7.9bps)
+// Python Dev 验证 (大商所标准: 16吨/手, 开平1bps, 平今及开仓2bps, 2021-2025.12):
+//   SR=+0.486 (H1=+0.05 / H2=+1.30) | Cal=+0.22 | DD=39.42% | PnL=+183,562 | Alpha=+170,127
+//   BE=61.2 bps | Tr/yr=13.4 | Gap=0天 | 全历史双向检验猪周期上行期多头互补性
+// ============================================================
+N:=40;
+
+PREVC:=REF(CLOSE,N);
+VALID:=BARPOS>N+2 && ISNULL(PREVC)=0 && PREVC>0;
+LC:=VALID && CLOSE>PREVC;
+SC:=VALID && CLOSE<PREVC;
+
+LASTDIR:=VALUEWHEN(LC||SC,IFELSE(LC,1,-1));
+DIRV:IFELSE(VALID && ISNULL(LASTDIR)=0,LASTDIR,0),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

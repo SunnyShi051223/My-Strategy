@@ -1,0 +1,20 @@
+// ============================================================
+// 策略：MACD(12,26,9)@ShortOnly（Round 2 方向纠偏版 · 生猪 1day）
+// Round 1 病因诊断 (@LS): Long 腿 45 笔亏损 -149,402 元 (MaxDD 高达 29.60% / 14.8万, ExTop3=-20,900)
+//   而 Short 腿 53 笔盈利 +349,699 元 (11.2 笔/年, 最长空仓 63 天, 胜率 49.1%)
+// Round 2 单变量修正 (零参数调整): 仅保留 HIST<0 空头状态，消除双边反手回吐
+// ============================================================
+FAST:=12;
+SLOW:=26;
+SIG:=9;
+
+DIF:EMA(CLOSE,FAST)-EMA(CLOSE,SLOW);
+DEA:EMA(DIF,SIG);
+HIST:=DIF-DEA;
+
+VALID:=BARPOS>SLOW+SIG+2 && ISNULL(DEA)=0;
+DIRV:IFELSE(VALID && HIST<0,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

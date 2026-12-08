@@ -1,0 +1,49 @@
+// ============================================================
+// 策略：KDJ(9,3,3)+TD(5) + OBV(60)@LS（Stage 3 State Gate · 红枣 1h）
+// 门控逻辑（严格 Dev 2019-2025.09，未窥探 Holdout）：
+//   - Base A: KDJ(9,3,3)+TD(5)@LS (1h 双向摆动 + 5小时时间衰减退出)
+//   - Gate B: 异源量能流 OBV 与 MA(OBV,60) 同向确认 (State Gate 仅在入场时校验量价同向，持仓期保持TD退出节奏)
+//   - Dev 检验: SR 1.031 -> 1.134 (超越裸Base A!) | Cal 0.79 -> 1.00 | DD 3.45% -> 2.26% | PnL=+71,643 | Alpha=+71,687
+//   - 活跃度与随机对照: 113.7笔/年, MaxGap=21d<=45d | RndBR=0.810 (p=0.85), RndES=0.087 (p=1.00, uplift_p=0.75)
+// ============================================================
+NK:=9;
+M1:=3;
+M2:=3;
+HBARS:=5;
+OBVN:=60;
+
+LLV_N:=LLV(LOW,NK);
+HHV_N:=HHV(HIGH,NK);
+DEN:=HHV_N-LLV_N;
+RSV:=IFELSE(DEN>0.000001,(CLOSE-LLV_N)/DEN*100,50);
+KV:SMA(RSV,M1,1);
+DV:SMA(KV,M2,1);
+
+OBVV:=SUM(IFELSE(BARPOS>1 && CLOSE>REF(CLOSE,1),VOL,IFELSE(BARPOS>1 && CLOSE<REF(CLOSE,1),-VOL,0)),0);
+MAOBVV:=MA(OBVV,OBVN);
+
+VALID:=BARPOS>OBVN+NK+5 && ISNULL(KV)=0 && ISNULL(DV)=0 && ISNULL(MAOBVV)=0;
+RAW_E:=IFELSE(VALID=0,0,IFELSE(KV>DV,1,IFELSE(KV<DV,-1,0)));
+PREV_E:=REF(RAW_E,1);
+
+HCOUNT:=IF(VALID=0 || RAW_E=0,0,
+        IF(RAW_E<>PREV_E,1,
+        IF(REF(HCOUNT,1)>0 && REF(HCOUNT,1)<HBARS,REF(HCOUNT,1)+1,0)));
+A_SIG:=IFELSE(VALID && HCOUNT>0,RAW_E,0);
+
+BL:=OBVV>MAOBVV;
+BS:=OBVV<MAOBVV;
+
+ST:=IF(VALID=0,0,
+    IF(REF(ST,1)=1 && A_SIG=1,1,
+    IF(REF(ST,1)=-1 && A_SIG=-1,-1,
+    IF(A_SIG=1 && BL,1,
+    IF(A_SIG=-1 && BS,-1,0)))));
+
+DIRV:IFELSE(VALID,ST,0),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;
