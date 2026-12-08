@@ -1,0 +1,242 @@
+{
+  "variety_name": "菜粕主连",
+  "created_at_utc": "2026-12-08T08:12:35.899010+00:00",
+  "timeframes": {
+    "1day": {
+      "stat_profile_dev": {
+        "timeframe": "1day",
+        "as_of_date": "2025-03-07 00:00:00+0800",
+        "dev_bars": 2227,
+        "holdout_start_idx": 2232,
+        "holdout_start_time_sealed": null,
+        "ann_factor_dev": 252.0,
+        "avg_volume_dev": 624810.36,
+        "avg_close_oi_dev": 383828.68,
+        "zero_vol_ratio_dev": 0.0,
+        "ret_mean_ann_dev": 0.0301,
+        "ret_std_ann_dev": 0.2578,
+        "hurst_dfa_dev": 0.4949,
+        "vr_5_dev": 0.9452,
+        "vr_20_dev": 0.9378,
+        "acf_1_dev": -0.0233,
+        "er_10_med_dev": 0.28,
+        "er_20_med_dev": 0.1989,
+        "wick_ratio_med_dev": 0.5741,
+        "spec_ratio_med_dev": 1.5202,
+        "overnight_var_ratio_dev": 0.2343,
+        "has_night_session_dev": null,
+        "corr_ret_doi_dev": 0.0659,
+        "corr_doi_next_ret_dev": -0.0236,
+        "corr_vol_absret_dev": 0.2313,
+        "evidence_contradictions": [
+          "线性方差比接近随机游走，趋势或均值回归均需条件收益拆解而非盲猜",
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout",
+        "exchange_fee_spec": {
+          "name": "菜粕主连",
+          "code": "KQ.m@CZCE.RM",
+          "symbol": "RM",
+          "exchange": "CZCE",
+          "multiplier": 10.0,
+          "fee_type": "fixed",
+          "open_close_fee": 1.5,
+          "close_today_fee": 1.5,
+          "close_today_includes_open": false,
+          "notes": "",
+          "est_open_close_bps": 0.6051,
+          "est_close_today_bps": 0.6051
+        }
+      },
+      "behavior_response_file": "behavior_response_1day.csv",
+      "behavior_events_count": 16,
+      "behavior_matrix_file": "behavior_matrix_1day.csv",
+      "regime_shock_file": "regime_shock_1day.json",
+      "multiscale_sig_cells_count": 3,
+      "top_multiscale_discoveries": [
+        {
+          "timeframe": "1day",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 60,
+          "horizon_h": 20,
+          "n_obs": 177,
+          "mean_bps": -308.77,
+          "excess_vs_drift_bps": -266.41,
+          "hit_rate": 0.4124,
+          "nw_t_stat": -2.24,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1day",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 60,
+          "horizon_h": 10,
+          "n_obs": 177,
+          "mean_bps": -193.14,
+          "excess_vs_drift_bps": -170.46,
+          "hit_rate": 0.3955,
+          "nw_t_stat": -2.19,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1day",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 40,
+          "horizon_h": 10,
+          "n_obs": 152,
+          "mean_bps": -168.91,
+          "excess_vs_drift_bps": -146.23,
+          "hit_rate": 0.4211,
+          "nw_t_stat": -2.03,
+          "is_sig_2t": true
+        }
+      ],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 1322,
+        "ridge_oos_ic": -0.0013,
+        "ridge_sign_gross_bps": 11.24,
+        "stump_oos_ic": 0.0186,
+        "stump_sign_gross_bps": 1.83,
+        "ceiling_verdict": "Weak_Linear_Tree_Ceiling"
+      }
+    },
+    "1h": {
+      "stat_profile_dev": {
+        "timeframe": "1h",
+        "as_of_date": "2025-02-18 11:00:00+0800",
+        "dev_bars": 16185,
+        "holdout_start_idx": 16190,
+        "holdout_start_time_sealed": null,
+        "ann_factor_dev": 1773.87,
+        "avg_volume_dev": 84807.59,
+        "avg_close_oi_dev": 382317.93,
+        "zero_vol_ratio_dev": 0.0005,
+        "ret_mean_ann_dev": 0.0332,
+        "ret_std_ann_dev": 0.2598,
+        "hurst_dfa_dev": 0.4854,
+        "vr_5_dev": 0.9686,
+        "vr_20_dev": 0.9124,
+        "acf_1_dev": -0.0027,
+        "er_10_med_dev": 0.3084,
+        "er_20_med_dev": 0.2217,
+        "wick_ratio_med_dev": 0.5789,
+        "spec_ratio_med_dev": 0.1754,
+        "overnight_var_ratio_dev": 0.3166,
+        "has_night_session_dev": true,
+        "corr_ret_doi_dev": 0.0433,
+        "corr_doi_next_ret_dev": -0.0094,
+        "corr_vol_absret_dev": 0.4501,
+        "evidence_contradictions": [
+          "线性方差比接近随机游走，趋势或均值回归均需条件收益拆解而非盲猜",
+          "持仓变化对下期收益的线性领先预测弱，不宜单独用增减仓作入场信号"
+        ],
+        "data_tier": "Standard_Holdout",
+        "exchange_fee_spec": {
+          "name": "菜粕主连",
+          "code": "KQ.m@CZCE.RM",
+          "symbol": "RM",
+          "exchange": "CZCE",
+          "multiplier": 10.0,
+          "fee_type": "fixed",
+          "open_close_fee": 1.5,
+          "close_today_fee": 1.5,
+          "close_today_includes_open": false,
+          "notes": "",
+          "est_open_close_bps": 0.6075,
+          "est_close_today_bps": 0.6075
+        }
+      },
+      "behavior_response_file": "behavior_response_1h.csv",
+      "behavior_events_count": 18,
+      "behavior_matrix_file": "behavior_matrix_1h.csv",
+      "regime_shock_file": "regime_shock_1h.json",
+      "multiscale_sig_cells_count": 7,
+      "top_multiscale_discoveries": [
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 60,
+          "horizon_h": 10,
+          "n_obs": 1180,
+          "mean_bps": 30.95,
+          "excess_vs_drift_bps": 34.16,
+          "hit_rate": 0.5449,
+          "nw_t_stat": 2.19,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Long",
+          "lookback_n": 20,
+          "horizon_h": 10,
+          "n_obs": 884,
+          "mean_bps": 19.74,
+          "excess_vs_drift_bps": 16.52,
+          "hit_rate": 0.5441,
+          "nw_t_stat": 2.32,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Deviation_Revert_Short",
+          "lookback_n": 20,
+          "horizon_h": 3,
+          "n_obs": 907,
+          "mean_bps": 7.49,
+          "excess_vs_drift_bps": 8.28,
+          "hit_rate": 0.5226,
+          "nw_t_stat": 2.03,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Momentum",
+          "lookback_n": 10,
+          "horizon_h": 3,
+          "n_obs": 15924,
+          "mean_bps": -2.41,
+          "excess_vs_drift_bps": -2.42,
+          "hit_rate": 0.4672,
+          "nw_t_stat": -2.26,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Momentum",
+          "lookback_n": 10,
+          "horizon_h": 1,
+          "n_obs": 15924,
+          "mean_bps": -1.13,
+          "excess_vs_drift_bps": -1.13,
+          "hit_rate": 0.4597,
+          "nw_t_stat": -2.83,
+          "is_sig_2t": true
+        },
+        {
+          "timeframe": "1h",
+          "primitive": "Momentum",
+          "lookback_n": 5,
+          "horizon_h": 1,
+          "n_obs": 15823,
+          "mean_bps": -1.03,
+          "excess_vs_drift_bps": -1.03,
+          "hit_rate": 0.4541,
+          "nw_t_stat": -2.58,
+          "is_sig_2t": true
+        }
+      ],
+      "stat_learning_ceiling": {
+        "sufficient": true,
+        "horizon_bars": 5,
+        "oos_samples": 9696,
+        "ridge_oos_ic": -0.0103,
+        "ridge_sign_gross_bps": 2.55,
+        "stump_oos_ic": -0.0061,
+        "stump_sign_gross_bps": -1.08,
+        "ceiling_verdict": "Weak_Linear_Tree_Ceiling"
+      }
+    }
+  }
+}

@@ -144,6 +144,8 @@ def test_wt8_daily_mtm_reconstruction_gbk_and_rollover():
     with tempfile.TemporaryDirectory() as tmp:
         wt8_path = Path(tmp) / "wt8_signals.csv"
         wt8_path.write_bytes("\n".join(csv_lines).encode("gb18030"))
+        parsed = st._parse_wt8_signal_rows(wt8_path)
+        assert parsed["lots"].tolist() == ["0,1", "1,0", "0,1", "1,1"]
         res = st.reconstruct_wt8_daily_mtm(wt8_path, daily_df, multiplier=10.0, init_capital=100_000.0)
 
     mtm = res["mtm_df"]
@@ -312,6 +314,54 @@ def test_custom_primitives_causality_and_exits():
     assert out_ch[22] == 1 and out_ch[28] == 0 and out_ch[35] == 0
 
 
+def test_unified_variety_fee_integration():
+    """验证品种统一手续费与合约乘数在 dossier / gate / diagnostics / WT8 MTM 的联动精度。"""
+    n = 160
+    dts = pd.date_range("2025-01-01", periods=n, freq="B").strftime("%Y-%m-%d").tolist()
+    close_arr = np.full(n, 500.0)
+    close_arr[135:141] = np.array([502.0, 505.0, 507.0, 508.0, 510.0, 510.0])
+    df = pd.DataFrame({
+        "datetime": dts,
+        "open": np.roll(close_arr, 1),
+        "high": close_arr + 1.0,
+        "low": close_arr - 1.0,
+        "close": close_arr,
+        "volume": np.full(n, 10000.0),
+    })
+    df.loc[0, "open"] = close_arr[0]
+    pos_a = np.zeros(n, dtype=np.int8)
+    pos_a[134:140] = 1
+    cond_b = np.ones(n, dtype=bool)
+
+    gate_au = st.evaluate_gate_with_exposure_control(
+        pos_a, cond_b, df, start_idx=120, end_idx=n - 1, ann_factor=252.0,
+        variety="沪金主连", n_rand=5, seed=7,
+    )
+    diag_au = sd.diagnose_python_strategy(
+        pos_a, df, start_idx=120, end_idx=n - 1, ann_factor=252.0,
+        variety="沪金主连",
+    )
+    # 1 笔跨日黄金交易：开仓 10 元 + 平昨 10 元 = 20 元手续费，乘数 1000
+    assert abs(diag_au["cost_drag"]["cost_total"] - 20.0) < 1e-6
+    assert abs(gate_au["gated_ab"]["total_pnl"] - diag_au["overall"]["total_pnl"]) < 1e-6
+    assert abs(gate_au["gated_ab"]["total_pnl"] - (1000.0 * (510.0 - 500.0) - 20.0)) < 1e-6
+
+    # WT8 MTM 自动识别沪金乘数 = 1000
+    sig_df = pd.DataFrame([
+        {"datetime": "2025-07-07 09:00:00", "contract": "au2508", "signal": "买开", "price": 500.0, "lots": 1, "fee": 10.0, "wt8_realized_pnl": np.nan, "trade_date_raw": "2025/07/07"},
+        {"datetime": "2025-07-08 14:00:00", "contract": "au2508", "signal": "卖平", "price": 510.0, "lots": 1, "fee": 10.0, "wt8_realized_pnl": 10000.0, "trade_date_raw": "2025/07/08"},
+    ])
+    daily_wt8 = pd.DataFrame({
+        "datetime": ["2025-07-07", "2025-07-08"],
+        "open": [500.0, 505.0],
+        "high": [506.0, 511.0],
+        "low": [499.0, 504.0],
+        "close": [505.0, 510.0],
+    })
+    mtm_res = st.reconstruct_wt8_daily_mtm(sig_df, daily_wt8, variety="沪金主连")
+    assert abs(mtm_res["summary"]["net_pnl"] - 9980.0) < 1e-6
+
+
 if __name__ == "__main__":
     test_dev_stage1_dossier_holdout_isolation()
     test_gate_modes_and_exposure_control()
@@ -319,4 +369,5 @@ if __name__ == "__main__":
     test_research_trial_budget_and_portrait_compatibility()
     test_strategy_diagnostics_mfe_mae_counterfactual_and_causality()
     test_custom_primitives_causality_and_exits()
+    test_unified_variety_fee_integration()
     print("ALL SOP TOOLKIT TESTS PASSED")

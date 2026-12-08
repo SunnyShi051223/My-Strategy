@@ -22,6 +22,7 @@ import pandas as pd
 from research_engine import (
     INIT_CAPITAL,
     PURGE_BARS,
+    _build_trading_day_codes,
     _hurst_dfa,
     _sf,
     _vr_val,
@@ -29,9 +30,12 @@ from research_engine import (
     compute_dev_holdout_split,
     estimate_train_ann_factor,
     eval_fast_1lot_metrics,
+    eval_fast_1lot_metrics_with_fees,
     map_futures_trading_day,
+    resolve_variety_execution_config,
     simulate_1lot_ledger,
 )
+from variety_specs import describe_variety_fee, get_variety_spec
 
 WORKDIR = Path(__file__).resolve().parent
 FEATURE_DIR = WORKDIR / "feature"
@@ -593,6 +597,11 @@ def build_dev_stage1_dossier(
             holdout_start = int(split["holdout_start"])
         prof = compute_dev_stat_profile(ts_df, dev_end, tf, holdout_start)
         prof["data_tier"] = data_tier
+        try:
+            med_close = float(ts_df["close"].iloc[:dev_end].median()) if dev_end > 0 else None
+            prof["exchange_fee_spec"] = describe_variety_fee(sym, ref_price=med_close)
+        except KeyError:
+            pass
         beh_df = compute_dev_behavior_response(ts_df, dev_end, tf)
         beh_path = var_out / f"behavior_response_{tf}.csv"
         beh_df.to_csv(beh_path, index=False, encoding="utf-8-sig")
@@ -688,18 +697,25 @@ def apply_gate_structure(
 
 
 def _eval_weighted_exposure_series(
-    pos_series: np.ndarray, o_arr: np.ndarray, c_arr: np.ndarray, start_idx: int, end_idx: int, ann_factor: float
+    pos_series: np.ndarray,
+    o_arr: np.ndarray,
+    c_arr: np.ndarray,
+    start_idx: int,
+    end_idx: int,
+    ann_factor: float,
+    multiplier: float = 1.0,
 ) -> dict:
     """计算固定暴露基线 (如 Exposure-Matched Hold E[s]) 的收益与 Sharpe，用于分离 Beta 与择时 Alpha。"""
     n_seg = end_idx - start_idx - 1
     if n_seg < 2:
         return {"total_pnl": 0.0, "sharpe": 0.0}
+    mult = float(multiplier)
     pnl = np.zeros(n_seg, dtype=float)
     for k in range(n_seg):
         t = start_idx + k
         p_prev = float(pos_series[t - 1]) if k > 0 else 0.0
         p_cur = float(pos_series[t])
-        pnl[k] = p_prev * (o_arr[t + 1] - c_arr[t]) + p_cur * (c_arr[t + 1] - o_arr[t + 1])
+        pnl[k] = mult * (p_prev * (o_arr[t + 1] - c_arr[t]) + p_cur * (c_arr[t + 1] - o_arr[t + 1]))
     sd = float(np.std(pnl, ddof=1))
     sr = float((np.mean(pnl) / sd) * np.sqrt(ann_factor)) if sd > 1e-12 else 0.0
     return {"total_pnl": float(np.sum(pnl)), "sharpe": sr}
@@ -714,11 +730,19 @@ def evaluate_gate_with_exposure_control(
     ann_factor: float,
     cond_short_b: Optional[np.ndarray] = None,
     gate_mode: str = "state_gate",
-    cost_per_side: float = 0.0,
+    cost_per_side: Optional[float] = None,
     n_rand: int = 20,
     seed: int = 42,
     *,
     random_method: str = "base_runs",
+    multiplier: Optional[float] = None,
+    variety: Optional[str] = None,
+    cost_fixed_per_side: Optional[float] = None,
+    close_today_cost_per_side: Optional[float] = None,
+    close_today_fixed_per_side: Optional[float] = None,
+    close_today_includes_open: Optional[bool] = None,
+    fee_multiplier: float = 1.0,
+    slippage_bps: float = 0.0,
 ) -> dict:
     """
     定量检验 A+B 门控是否提供真实择时 Alpha:
@@ -732,9 +756,43 @@ def evaluate_gate_with_exposure_control(
     c_arr = ts_df["close"].to_numpy(dtype=float)
     nw_lags = 5 if ann_factor < 400 else 8
 
+    if variety is not None:
+        exec_cfg = resolve_variety_execution_config(
+            variety,
+            multiplier=multiplier,
+            cost_per_side=cost_per_side,
+            cost_fixed_per_side=cost_fixed_per_side,
+            close_today_cost_per_side=close_today_cost_per_side,
+            close_today_fixed_per_side=close_today_fixed_per_side,
+            close_today_includes_open=close_today_includes_open,
+            fee_multiplier=fee_multiplier,
+            slippage_per_side=slippage_bps * 1e-4,
+        )
+    else:
+        exec_cfg = resolve_variety_execution_config(
+            None,
+            multiplier=1.0 if multiplier is None else multiplier,
+            cost_per_side=0.0 if cost_per_side is None else cost_per_side,
+            cost_fixed_per_side=cost_fixed_per_side,
+            close_today_cost_per_side=close_today_cost_per_side,
+            close_today_fixed_per_side=close_today_fixed_per_side,
+            close_today_includes_open=close_today_includes_open,
+            fee_multiplier=fee_multiplier,
+            slippage_per_side=slippage_bps * 1e-4,
+        )
+    eff_mult = float(exec_cfg["multiplier"])
+    c_rate = float(exec_cfg["cost_per_side"])
+    ledger_kw = {
+        "cost_fixed_per_side": float(exec_cfg["cost_fixed_per_side"]),
+        "close_today_cost_per_side": float(exec_cfg["close_today_cost_per_side"]),
+        "close_today_fixed_per_side": float(exec_cfg["close_today_fixed_per_side"]),
+        "close_today_includes_open": bool(exec_cfg["close_today_includes_open"]),
+        "slippage_per_side": float(exec_cfg["slippage_per_side"]),
+    }
+
     def _run_one(p_arr):
-        eq, tr, sm = simulate_1lot_ledger(p_arr, dt_s, o_arr, c_arr, start_idx, end_idx, ann_factor, INIT_CAPITAL, 1.0, cost_per_side, 0)
-        st = calc_bar_trade_stats(eq, tr, ann_factor, nw_lags)
+        eq, tr, sm = simulate_1lot_ledger(p_arr, dt_s, o_arr, c_arr, start_idx, end_idx, ann_factor, INIT_CAPITAL, eff_mult, c_rate, 0, **ledger_kw)
+        st = calc_bar_trade_stats(eq, tr, ann_factor, nw_lags, multiplier=eff_mult)
         return st, eq
 
     st_a, eq_a = _run_one(pos_a)
@@ -744,7 +802,7 @@ def evaluate_gate_with_exposure_control(
 
     # 剥离净方向暴露 Beta: 常数暴露 = mean(pos_ab[start:end])
     signed_exp = float(np.mean(pos_ab[start_idx : end_idx - 1]))
-    exp_hold = _eval_weighted_exposure_series(np.full(len(ts_df), signed_exp), o_arr, c_arr, start_idx, end_idx, ann_factor)
+    exp_hold = _eval_weighted_exposure_series(np.full(len(ts_df), signed_exp), o_arr, c_arr, start_idx, end_idx, ann_factor, multiplier=eff_mult)
 
     # 门控延迟诊断
     pa_w = pos_a[start_idx : end_idx - 1]
@@ -785,11 +843,25 @@ def evaluate_gate_with_exposure_control(
         for cut in rng.choice(cuts, size=min(n_rand, len(cuts)), replace=False):
             p_a_random[start_idx : end_idx - 1] = np.roll(a_seg, -int(cut))
             p_ab_random[start_idx : end_idx - 1] = np.roll(ab_seg, -int(cut))
-            pnl, sr, dd, _ = eval_fast_1lot_metrics(
-                p_ab_random, o_arr, c_arr, start_idx, end_idx, ann_factor, 1.0, cost_per_side,
+            pnl, sr, dd, _ = eval_fast_1lot_metrics_with_fees(
+                p_ab_random, dt_s, o_arr, c_arr, start_idx, end_idx, ann_factor,
+                multiplier=eff_mult,
+                cost_per_side=c_rate,
+                cost_fixed_per_side=ledger_kw["cost_fixed_per_side"],
+                close_today_cost_per_side=ledger_kw["close_today_cost_per_side"],
+                close_today_fixed_per_side=ledger_kw["close_today_fixed_per_side"],
+                close_today_includes_open=ledger_kw["close_today_includes_open"],
+                slippage_per_side=ledger_kw["slippage_per_side"],
             )
-            _, a_sr, _, _ = eval_fast_1lot_metrics(
-                p_a_random, o_arr, c_arr, start_idx, end_idx, ann_factor, 1.0, cost_per_side,
+            _, a_sr, _, _ = eval_fast_1lot_metrics_with_fees(
+                p_a_random, dt_s, o_arr, c_arr, start_idx, end_idx, ann_factor,
+                multiplier=eff_mult,
+                cost_per_side=c_rate,
+                cost_fixed_per_side=ledger_kw["cost_fixed_per_side"],
+                close_today_cost_per_side=ledger_kw["close_today_cost_per_side"],
+                close_today_fixed_per_side=ledger_kw["close_today_fixed_per_side"],
+                close_today_includes_open=ledger_kw["close_today_includes_open"],
+                slippage_per_side=ledger_kw["slippage_per_side"],
             )
             rand_sharpes.append(sr)
             rand_pnls.append(pnl)
@@ -909,6 +981,7 @@ def _parse_wt8_signal_rows(wt8_csv_path: Path, end_date: Optional[str] = None) -
     i_contract = _find_col(("合约", "contract"))
     i_equity = _find_col(("权益", "equity"))
     assert i_time is not None and i_px is not None and (i_sig is not None or i_oc is not None), f"WT8 CSV 缺少必要列: {header}"
+    split_lots_header = i_lots is not None and i_lots + 1 < len(header) and header[i_lots + 1] == "开)"
 
     parsed = []
     for raw in rows_raw[1:]:
@@ -931,8 +1004,9 @@ def _parse_wt8_signal_rows(wt8_csv_path: Path, end_date: Optional[str] = None) -
         fee_str = _val(i_fee).replace(",", "") if i_fee is not None else "0"
         pnl_str = _val(i_pnl).replace(",", "") if i_pnl is not None else ""
         lots_str = _val(i_lots)
-        if extra > 0 and i_lots is not None:
-            lots_str = ",".join(raw[i_lots : i_lots + 1 + extra]).strip()
+        if i_lots is not None and (split_lots_header or extra > 0):
+            lots_width = 2 if split_lots_header else 1 + extra
+            lots_str = ",".join(value.strip() for value in raw[i_lots : i_lots + lots_width])
         try:
             dt_val = pd.to_datetime(dt_str)
             px_val = float(px_str)
@@ -978,16 +1052,21 @@ def _target_pos_after_wt8_signal(cur_pos: int, sig: str) -> int:
 def reconstruct_wt8_daily_mtm(
     wt8_csv_path: Path | pd.DataFrame,
     daily_ohlc: pd.DataFrame | Path,
-    multiplier: float = 5.0,
+    multiplier: Optional[float] = None,
     init_capital: float = INIT_CAPITAL,
     *,
     end_date: Optional[str] = None,
     contract_ohlc: Optional[pd.DataFrame] = None,
+    variety: Optional[str] = None,
 ) -> dict:
     """
     结合 WT8 信号成交明细与日线收盘价重建逐交易日盯市权益 (Daily MTM)，
     暴露持仓期未实现浮亏与真实最大回撤。
     """
+    if multiplier is None:
+        multiplier = get_variety_spec(variety).multiplier if variety is not None else 5.0
+    else:
+        multiplier = float(multiplier)
     if isinstance(wt8_csv_path, pd.DataFrame):
         sig_df = wt8_csv_path.copy()
         if end_date is not None:
@@ -1139,13 +1218,14 @@ def evaluate_wt8_csv_by_eras(
     daily_ohlc: pd.DataFrame | Path,
     dev_end_date: str,
     early_cutoff_date: str = "2016-01-01",
-    multiplier: float = 5.0,
+    multiplier: Optional[float] = None,
     init_capital: float = INIT_CAPITAL,
     reveal_holdout: bool = False,
     *,
     contract_ohlc: Optional[pd.DataFrame] = None,
     holdout_start_date: Optional[str] = None,
     evaluation_end_date: Optional[str] = None,
+    variety: Optional[str] = None,
 ) -> dict:
     """
     分时代评估 WT8 信号明细的逐日盯市表现 (Early / Pre-2016 vs Dev vs 封存 Holdout):
@@ -1156,6 +1236,7 @@ def evaluate_wt8_csv_by_eras(
         wt8_csv_path, daily_ohlc, multiplier=multiplier, init_capital=init_capital,
         end_date=evaluation_end_date if reveal_holdout else dev_end_date,
         contract_ohlc=contract_ohlc,
+        variety=variety,
     )
     mtm = res["mtm_df"]
     if len(mtm) == 0:

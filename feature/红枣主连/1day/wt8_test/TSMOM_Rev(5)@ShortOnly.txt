@@ -1,0 +1,17 @@
+// ============================================================
+// 策略：TSMOM_Rev(5)@ShortOnly（Round 2 方向纠偏版 · 红枣 1day）
+// Round 1 病因诊断 (@LS): Long 腿 172 笔仅赚 +1,249 元却在 2021-07 触发全组最大回撤 7.49% 且换月损益 -4,532 元
+//   而 Short 腿 175 笔盈利 +65,941 元 (胜率 75.4%)，且与 KDJ_Rev / RSI_Rev / DMI 呈 -0.04~-0.23 低/负相关
+// Round 2 单变量纠偏 (零参数调整): 仅保留 C>REF(C,5) 5日超涨做空反转，C<REF(C,5) 平空落袋
+// WT8 Dev(@ShortOnly 重建 <=2025-09-01) 参考:
+//   MTM_SR=0.681 | Cal=0.44 | DD=4.88% | PnL=+65,950 | 27.8笔/年 | Gap=35d
+// ============================================================
+N:=5;
+
+PREVC:=REF(CLOSE,N);
+VALID:=BARPOS>N+1 && ISNULL(PREVC)=0 && PREVC>0;
+DIRV:IFELSE(VALID && CLOSE>PREVC,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

@@ -1,0 +1,25 @@
+// ============================================================
+// 策略：KDJ(9,3,3)@LS（纯状态机 · 红枣 1h Stage 1 基石 3）
+// 依据（仅 Dev 2019-2025.09）：
+//   1. 在郑商所 CJ 固定 3元/手 (约 0.57 bps) 极低费率结构下，高频 K/D 交叉不再被成本吞噬 (Drag 仅 10.8%)
+//   2. 检验超低费率环境下 1h 高频摆动状态机在长历史换月回测下的稳健性边界
+// ============================================================
+NK:=9;
+M1:=3;
+M2:=3;
+
+LLV_N:=LLV(LOW,NK);
+HHV_N:=HHV(HIGH,NK);
+DEN:=HHV_N-LLV_N;
+RSV:=IFELSE(DEN>0.000001,(CLOSE-LLV_N)/DEN*100,50);
+KV:SMA(RSV,M1,1);
+DV:SMA(KV,M2,1);
+
+VALID:=BARPOS>NK+M1+M2+2 && ISNULL(KV)=0 && ISNULL(DV)=0;
+DIRV:IFELSE(VALID=0,0,IFELSE(KV>DV,1,IFELSE(KV<DV,-1,0))),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

@@ -1,0 +1,29 @@
+// ============================================================
+// 策略：SAR(4,2,20) + MA_TREND(120,480)@LS（Round 2 步长修复 + 降换手升级探索版）
+// Round 1 病因修复：SAR 参数由 (4,0.02,0.20) 修正为文华百分数单位 (4,2,20)
+// 门控逻辑：叠加 MA(120,480) 顺势滤波，仅在长短均线同向时持有 SAR 方向，否则空仓避震荡磨损
+// ============================================================
+N_SAR:=4;
+STEP_SAR:=2;
+MAX_SAR:=20;
+MAFAST:=120;
+MASLOW:=480;
+
+SARV:SAR(N_SAR,STEP_SAR,MAX_SAR);
+MAF:MA(CLOSE,MAFAST);
+MAS:MA(CLOSE,MASLOW);
+
+VALID:=BARPOS>MASLOW+10 && ISNULL(SARV)=0 && ISNULL(MAS)=0;
+LC_A:=VALID && CLOSE>SARV;
+SC_A:=VALID && CLOSE<SARV;
+BASE_DIR:=VALUEWHEN(LC_A||SC_A,IFELSE(LC_A,1,-1));
+
+DIRV:IF(VALID=0 || ISNULL(BASE_DIR),0,
+     IFELSE(BASE_DIR=1 && MAF>MAS,1,
+     IFELSE(BASE_DIR=-1 && MAF<MAS,-1,0))),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

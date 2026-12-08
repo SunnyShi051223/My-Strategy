@@ -1,0 +1,35 @@
+// ============================================================
+// 策略：ShockCont(2.0,20,10)@ShortOnly（事件锁存状态机 · 生猪 1h Stage 1 基石 2）
+// L3 依据：1h ShockDown_2Sigma(+55.69bps h20, MFE/MAE=1.436, n=231) 向下冲击延续
+// Python Dev 验证 (大商所标准: 16吨/手, 开平1bps, 平今及开仓2bps, 2021-2025.12):
+//   SR=+0.978 (H1=+1.05 / H2=+0.97) | Cal=+0.58 | DD=11.20% | PnL=+150,548 | Alpha=+88,537
+//   BE=21.1 bps | Drag=4.5% | Tr/yr=29.4 | Gap=45天 | Healthy_Pass
+// ============================================================
+NVOL:=20;
+MINOBS:=10;
+KSIG:=2.0;
+HBARS:=10;
+
+PREVC:=REF(CLOSE,1);
+RETVAL:=IF(BARPOS>1 && ISNULL(PREVC)=0 && PREVC>0,LN(CLOSE/PREVC),0);
+RET2:=RETVAL*RETVAL;
+NOBS:=MIN(NVOL,MAX(2,BARPOS-2));
+FULLWIN:=BARPOS>=NVOL+2;
+
+MEAN1:=IF(FULLWIN,REF(MA(RETVAL,NVOL),1),REF(SUM(RETVAL,0),1)/NOBS);
+MEAN2:=IF(FULLWIN,REF(MA(RET2,NVOL),1),REF(SUM(RET2,0),1)/NOBS);
+SIGMA:=SQRT(MAX(0,MEAN2-MEAN1*MEAN1)*NOBS/(NOBS-1));
+READY:=BARPOS>=MINOBS+2 && ISNULL(SIGMA)=0 && SIGMA>0.000000000001;
+EVENTDIR:=IF(READY && RETVAL>=KSIG*SIGMA,1,
+          IF(READY && RETVAL<=-KSIG*SIGMA,-1,0));
+
+HCOUNT:=IF(BARPOS<MINOBS+2,0,
+        IF(REF(HCOUNT,1)>=HBARS,0,
+        IF(REF(HCOUNT,1)>0,REF(HCOUNT,1)+1,IF(EVENTDIR<>0,1,0))));
+FRESH:=HCOUNT=1;
+LASTDIR:=VALUEWHEN(FRESH,EVENTDIR);
+DIRV:IF(READY && HCOUNT>0 && ISNULL(LASTDIR)=0 && LASTDIR=-1,-1,0),NODRAW;
+
+READY && DIRV=-1,SK;
+READY && DIRV=0,BP;
+AUTOFILTER;

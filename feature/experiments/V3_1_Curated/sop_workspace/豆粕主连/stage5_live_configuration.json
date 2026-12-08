@@ -1,0 +1,57 @@
+{
+  "symbol": "豆粕主连",
+  "decision": "NO_GO",
+  "mode": "NO_OPENING_ORDERS",
+  "order_submission_enabled": false,
+  "research_reference_capital_rmb": 500000,
+  "actual_broker_account_capital_rmb": null,
+  "live_risk_allocation_rmb": 0,
+  "live_target_lots": {
+    "A": 0,
+    "B": 0,
+    "C": 0
+  },
+  "initial_margin_required_for_config_rmb": 0,
+  "frozen_verdicts": {
+    "R3_OutsideBar_H10_Long_A": "NO_GO",
+    "R3_OutsideBar_Rev_H10_LongOnly_A": "NO_GO"
+  },
+  "research_configs": {
+    "A+B": {
+      "A": 1,
+      "B": 1
+    },
+    "A+C": {
+      "A": 1,
+      "C": 1
+    },
+    "A+B+C": {
+      "A": 1,
+      "B": 1,
+      "C": 1
+    }
+  },
+  "integer_lot_and_margin_policy": {
+    "aggregation_key": "exchange + actual delivery contract",
+    "target": "sum signed integer sleeves within each actual contract; order the difference from its actual position",
+    "allow_same_contract_signed_netting_for_orders": true,
+    "allow_intermonth_offset": false,
+    "margin_credit_assumed": false,
+    "research_margin_scenarios": [
+      0.12,
+      0.18
+    ],
+    "additional_slippage_rmb_per_side_fill": 10.0,
+    "roll_protocol": "Close the old contract, wait for confirmation, then recompute and submit the new target when deployment is enabled."
+  },
+  "archival": {
+    "1day": {
+      "retained_research_control": "R2_GapAbs_60_1p5_H5_Long.txt",
+      "archived_duplicate": "feature\\豆粕主连\\1day\\wt8_test\\archived\\GapAbs_60_1p5_H5_Long.txt"
+    },
+    "1h": {
+      "retained_research_control": "R2_OutsideBar_Rev_H10_LS.txt",
+      "archived_duplicate": "feature\\豆粕主连\\1h\\wt8_test\\archived\\OutsideBar_Rev_H10_LS.txt"
+    }
+  }
+}

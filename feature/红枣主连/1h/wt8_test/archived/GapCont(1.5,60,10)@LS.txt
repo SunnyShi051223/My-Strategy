@@ -1,0 +1,31 @@
+// ============================================================
+// 策略：GapCont(1.5,60,10)@LS（事件锁存状态机 · 红枣 1h Stage 1 基石 5）
+// 依据（仅 Dev 2019-2025.09）：
+//   1. 红枣 1h 无夜盘，但隔夜/开盘方差占总方差 38.61% (overnight_var_ratio=0.3861)
+//   2. L3 1h GapUp_1p5Sigma(+32.14bps h10/+45.86bps h20) 与 GapDown(+11.32bps h5) 均具延续特征
+//   3. 跳空事件触发后锁存持有 10 小时，在 1h 尺度满足 >=50 笔/年活跃度且与摆动类策略低相关
+// ============================================================
+NVOL:=60;
+KSIG:=1.5;
+HBARS:=10;
+
+PREVC:=REF(CLOSE,1);
+OV:=IF(BARPOS>1 && ISNULL(PREVC)=0 && PREVC>0,LN(OPEN/PREVC),0);
+OVSD:REF(STD(OV,NVOL),1);
+OVZ:OV/IFELSE(OVSD>0.000001,OVSD,1);
+
+VALID:=BARPOS>NVOL+5 && ISNULL(OVSD)=0 && OVSD>0.000001;
+EVENTDIR:=IF(VALID && OVZ>=KSIG,1,IF(VALID && OVZ<=-KSIG,-1,0));
+
+HCOUNT:=IF(BARPOS<=NVOL+5 || ISNULL(OVSD),0,
+        IF(REF(HCOUNT,1)>=HBARS,0,
+        IF(REF(HCOUNT,1)>0,REF(HCOUNT,1)+1,IF(EVENTDIR<>0,1,0))));
+FRESH:=HCOUNT=1;
+LASTDIR:=VALUEWHEN(FRESH,EVENTDIR);
+DIRV:IF(VALID && HCOUNT>0 && ISNULL(LASTDIR)=0,LASTDIR,0),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

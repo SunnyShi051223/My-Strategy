@@ -1,0 +1,35 @@
+// ============================================================
+// 策略：DMI(14,20) + OBV(30)@ShortOnly（Stage 3 门控优胜 2 · 生猪 1day 单品种专属版）
+// 机制：趋势强度(ADX>20 且 MDI>PDI) 与 量价能量潮空头(OBV<MA30) Hard AND 共振
+// Stage 3 检验 (Dev=1189, Hard AND):
+//   LH Dev: SR 0.507 -> 0.674 | Cal 0.44 -> 0.50 | Alpha=+110,907 | Tr/yr=10.2 | Gap=99天
+//   随机门控: ab_beats_rand_sr=0.95, ab_uplift_beats_rand=0.75 | 反事实: miss=6,101 vs avoid=-37,646
+//   注记: 姊妹品种鸡蛋(JD)不响应OBV过滤(uplift=0.15), 若长历史未稳可退回纯 DMI(14,20)@ShortOnly
+// ============================================================
+N:=14;
+ADXLIM:=20;
+OBVN:=30;
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+HD:=HIGH-REF(HIGH,1);
+LD:=REF(LOW,1)-LOW;
+DMP:=IFELSE(HD>0 && HD>LD,HD,0);
+DMM:=IFELSE(LD>0 && LD>HD,LD,0);
+
+TRS:=SUM(TRV,N);
+DMPS:=SUM(DMP,N)*100;
+DMMS:=SUM(DMM,N)*100;
+PDI:=IFELSE(TRS>0.000001,DMPS/TRS,0);
+MDI:=IFELSE(TRS>0.000001,DMMS/TRS,0);
+DXV:=IFELSE(PDI+MDI>0.000001,ABS(MDI-PDI)*100/(PDI+MDI),0);
+ADXV:MA(DXV,N);
+
+OBVV:=SUM(IFELSE(BARPOS>1 && CLOSE>REF(CLOSE,1),VOL,IFELSE(BARPOS>1 && CLOSE<REF(CLOSE,1),-VOL,0)),0);
+MAOBVV:=MA(OBVV,OBVN);
+
+VALID:=BARPOS>OBVN+N+5 && ISNULL(ADXV)=0 && ISNULL(MAOBVV)=0;
+DIRV:IFELSE(VALID && ADXV>ADXLIM && MDI>PDI && OBVV<MAOBVV,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

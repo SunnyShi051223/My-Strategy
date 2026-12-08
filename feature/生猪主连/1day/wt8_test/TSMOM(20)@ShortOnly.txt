@@ -1,0 +1,17 @@
+// ============================================================
+// 策略：TSMOM(20)@ShortOnly（纯状态机 · 生猪 1day Stage 1 基石 1）
+// L3 依据：Dev 期 Deviation_Revert_Long 10/20 格显著续跌 + 20日动量高原，空头显著占优
+// Python Dev 验证 (大商所标准: 16吨/手, 开平1bps, 平今及开仓2bps, 2021-2025.12):
+//   SR=+0.786 (H1=+0.50 / H2=+1.32) | Cal=+0.63 | DD=15.29% | PnL=+204,270 | Alpha=+136,524
+//   BE=86.2 bps | Tr/yr=10.2 | Gap=98天 (通过日线活跃度门槛) | 诊断: Type_C/D/F
+// ============================================================
+N:=20;
+
+PREVC:=REF(CLOSE,N);
+VALID:=BARPOS>N+2 && ISNULL(PREVC)=0 && PREVC>0;
+
+DIRV:IFELSE(VALID && CLOSE<PREVC,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

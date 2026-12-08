@@ -1,0 +1,23 @@
+// ============================================================
+// 策略：SAR(4,0.02,0.20)@LS（纯状态机 · 现有实盘台账 1h SAR 多空基准对照版）
+// 定位：按 SOP 与画像卡要求，对台账记录策略“小时 SAR 多空”做 WT8 全历史同口径复核
+// Python Dev 审计 (1000克/手, 2016-2025.03):
+//   3bps SR=-0.3081 | 1bps SR=+0.2410 | BE=1.88 bps | 180.1 笔/年 (极度费率敏感)
+//   空头腿 9 年毛亏，主要依赖极低佣金滑点或长周期多头；与 MA_TREND 升级版同场对照
+// ============================================================
+N_SAR:=4;
+STEP_SAR:=0.02;
+MAX_SAR:=0.20;
+
+SARV:SAR(N_SAR,STEP_SAR,MAX_SAR);
+
+VALID:=BARPOS>10 && ISNULL(SARV)=0;
+LC:=VALID && CLOSE>SARV;
+SC:=VALID && CLOSE<SARV;
+
+LASTDIR:=VALUEWHEN(LC||SC,IFELSE(LC,1,-1));
+DIRV:IF(ISNULL(LASTDIR),0,LASTDIR),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

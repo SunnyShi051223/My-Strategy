@@ -1,0 +1,25 @@
+// 豆粕主连 1h Stage 1 研究基石。
+// 阳外包做空，阴外包做多；锁存方向，固定 10 根退出。
+// Dev 按次根开盘、固定一手、单边 3 bps 检查。年均 82.99 笔，最长连续空仓 21.83 天。
+// WT8 优先验证，核查换月、真实费用和多空腿。
+// WT8 按完成 K 线确认信号，以次根开盘执行；按目标方向处理换月。
+
+HOLDLEN:=10;
+READY:=BARPOS>1 && ISNULL(REF(HIGH,1))=0 && ISNULL(REF(LOW,1))=0;
+OUTV:=READY && HIGH>REF(HIGH,1) && LOW<REF(LOW,1);
+BULLV:=OUTV && CLOSE>OPEN;
+BEARV:=OUTV && CLOSE<OPEN;
+EVENTV:=BULLV || BEARV;
+HOLDN:=IF(BARPOS=1,0,
+    IF(ISNULL(REF(HOLDN,1)),IF(EVENTV,1,0),
+    IF(REF(HOLDN,1)=0,IF(EVENTV,1,0),
+    IF(REF(HOLDN,1)<HOLDLEN,REF(HOLDN,1)+1,0))));
+FRESH:=HOLDN=1;
+SIDEV:=VALUEWHEN(FRESH,IFELSE(BEARV,1,-1));
+DIRV:IF(HOLDN>0 && ISNULL(SIDEV)=0,SIDEV,0),NODRAW;
+
+DIRV=1,BK;
+DIRV=-1,SK;
+DIRV=0,SP;
+DIRV=0,BP;
+AUTOFILTER;

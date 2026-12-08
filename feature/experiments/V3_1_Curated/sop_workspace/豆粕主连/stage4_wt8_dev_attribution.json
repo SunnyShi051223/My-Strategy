@@ -1,0 +1,266 @@
+{
+  "R3_OutsideBar_H10_Long_A": {
+    "timeframe": "1day",
+    "booked_equity_max_difference": 0.5,
+    "window_start": "2016-01-05",
+    "window_end": "2025-03-07",
+    "n_days": 2227,
+    "buy_hold": {
+      "net_pnl": 5420.0,
+      "sharpe_daily": 0.082,
+      "max_dd_rmb": 19210.0
+    },
+    "sell_hold": {
+      "net_pnl": -5420.0,
+      "sharpe_daily": -0.082,
+      "max_dd_rmb": 21930.0
+    },
+    "by_direction": {
+      "LS": {
+        "net_pnl": 23297.0,
+        "sharpe_daily": 0.5563,
+        "max_dd_rmb": 10706.0,
+        "signed_eod_exposure": 0.515723,
+        "benchmark_days": 2226,
+        "omitted_mark_days": 1,
+        "aligned_net_pnl": 23297.0,
+        "matched_hold_pnl": 2795.22,
+        "matched_hold_sharpe": 0.082,
+        "net_timing_residual": 20501.78,
+        "closed_legs": 121,
+        "closed_legs_net_pnl": 23297.0,
+        "roll_closes": 11
+      },
+      "LongOnly": {
+        "net_pnl": 23297.0,
+        "sharpe_daily": 0.5563,
+        "max_dd_rmb": 10706.0,
+        "signed_eod_exposure": 0.515723,
+        "benchmark_days": 2226,
+        "omitted_mark_days": 1,
+        "aligned_net_pnl": 23297.0,
+        "matched_hold_pnl": 2795.22,
+        "matched_hold_sharpe": 0.082,
+        "net_timing_residual": 20501.78,
+        "closed_legs": 121,
+        "closed_legs_net_pnl": 23297.0,
+        "roll_closes": 11
+      },
+      "ShortOnly": {
+        "net_pnl": 0.0,
+        "sharpe_daily": 0.0,
+        "max_dd_rmb": 0.0,
+        "signed_eod_exposure": 0.0,
+        "benchmark_days": 2226,
+        "omitted_mark_days": 1,
+        "aligned_net_pnl": 0.0,
+        "matched_hold_pnl": 0.0,
+        "matched_hold_sharpe": 0.0,
+        "net_timing_residual": 0.0,
+        "closed_legs": 0,
+        "closed_legs_net_pnl": 0.0,
+        "roll_closes": 0
+      }
+    },
+    "bear": {
+      "down_days": {
+        "n_days": 1074,
+        "buy_hold_pnl": -334240.0,
+        "LS": -151232.0,
+        "LongOnly": -151232.0,
+        "ShortOnly": 0.0
+      },
+      "complete_down_months": {
+        "n_days": 1063,
+        "buy_hold_pnl": -75470.0,
+        "LS": -21121.5,
+        "LongOnly": -21121.5,
+        "ShortOnly": 0.0,
+        "n_months": 52
+      },
+      "causal_prev_close_below_sma120": {
+        "n_days": 1011,
+        "buy_hold_pnl": 9160.0,
+        "LS": 23189.0,
+        "LongOnly": 23189.0,
+        "ShortOnly": 0.0
+      }
+    }
+  },
+  "R3_OutsideBar_Rev_H10_LongOnly_A": {
+    "timeframe": "1h",
+    "booked_equity_max_difference": 0.5,
+    "window_start": "2016-01-05",
+    "window_end": "2025-02-21",
+    "n_days": 2217,
+    "buy_hold": {
+      "net_pnl": 6020.0,
+      "sharpe_daily": 0.0914,
+      "max_dd_rmb": 19210.0
+    },
+    "sell_hold": {
+      "net_pnl": -6020.0,
+      "sharpe_daily": -0.0914,
+      "max_dd_rmb": 21930.0
+    },
+    "by_direction": {
+      "LS": {
+        "net_pnl": 8442.0,
+        "sharpe_daily": 0.2526,
+        "max_dd_rmb": 10970.5,
+        "signed_eod_exposure": 0.283394,
+        "benchmark_days": 2216,
+        "omitted_mark_days": 1,
+        "aligned_net_pnl": 8442.0,
+        "matched_hold_pnl": 1706.03,
+        "matched_hold_sharpe": 0.0914,
+        "net_timing_residual": 6735.97,
+        "closed_legs": 466,
+        "closed_legs_net_pnl": 8442.0,
+        "roll_closes": 8
+      },
+      "LongOnly": {
+        "net_pnl": 8442.0,
+        "sharpe_daily": 0.2526,
+        "max_dd_rmb": 10970.5,
+        "signed_eod_exposure": 0.283394,
+        "benchmark_days": 2216,
+        "omitted_mark_days": 1,
+        "aligned_net_pnl": 8442.0,
+        "matched_hold_pnl": 1706.03,
+        "matched_hold_sharpe": 0.0914,
+        "net_timing_residual": 6735.97,
+        "closed_legs": 466,
+        "closed_legs_net_pnl": 8442.0,
+        "roll_closes": 8
+      },
+      "ShortOnly": {
+        "net_pnl": 0.0,
+        "sharpe_daily": 0.0,
+        "max_dd_rmb": 0.0,
+        "signed_eod_exposure": 0.0,
+        "benchmark_days": 2216,
+        "omitted_mark_days": 1,
+        "aligned_net_pnl": 0.0,
+        "matched_hold_pnl": 0.0,
+        "matched_hold_sharpe": 0.0,
+        "net_timing_residual": 0.0,
+        "closed_legs": 0,
+        "closed_legs_net_pnl": 0.0,
+        "roll_closes": 0
+      }
+    },
+    "bear": {
+      "down_days": {
+        "n_days": 1068,
+        "buy_hold_pnl": -332170.0,
+        "LS": -104881.0,
+        "LongOnly": -104881.0,
+        "ShortOnly": 0.0
+      },
+      "complete_down_months": {
+        "n_days": 1063,
+        "buy_hold_pnl": -75470.0,
+        "LS": -16916.5,
+        "LongOnly": -16916.5,
+        "ShortOnly": 0.0,
+        "n_months": 52
+      },
+      "causal_prev_close_below_sma120": {
+        "n_days": 1011,
+        "buy_hold_pnl": 9160.0,
+        "LS": 12310.0,
+        "LongOnly": 12310.0,
+        "ShortOnly": 0.0
+      }
+    }
+  },
+  "R2_OutsideBar_Rev_H10_LS": {
+    "timeframe": "1h",
+    "booked_equity_max_difference": 0.5,
+    "window_start": "2016-01-04",
+    "window_end": "2025-02-21",
+    "n_days": 2218,
+    "buy_hold": {
+      "net_pnl": 6020.0,
+      "sharpe_daily": 0.0914,
+      "max_dd_rmb": 19210.0
+    },
+    "sell_hold": {
+      "net_pnl": -6020.0,
+      "sharpe_daily": -0.0914,
+      "max_dd_rmb": 21930.0
+    },
+    "by_direction": {
+      "LS": {
+        "net_pnl": 7026.5,
+        "sharpe_daily": 0.1707,
+        "max_dd_rmb": 14626.0,
+        "signed_eod_exposure": -0.018502,
+        "benchmark_days": 2216,
+        "omitted_mark_days": 2,
+        "aligned_net_pnl": 6659.5,
+        "matched_hold_pnl": -111.38,
+        "matched_hold_sharpe": -0.0914,
+        "net_timing_residual": 6770.88,
+        "closed_legs": 705,
+        "closed_legs_net_pnl": 7025.0,
+        "roll_closes": 11
+      },
+      "LongOnly": {
+        "net_pnl": 11764.0,
+        "sharpe_daily": 0.3971,
+        "max_dd_rmb": 7187.5,
+        "signed_eod_exposure": 0.209838,
+        "benchmark_days": 2216,
+        "omitted_mark_days": 2,
+        "aligned_net_pnl": 11764.0,
+        "matched_hold_pnl": 1263.22,
+        "matched_hold_sharpe": 0.0914,
+        "net_timing_residual": 10500.78,
+        "closed_legs": 342,
+        "closed_legs_net_pnl": 11764.0,
+        "roll_closes": 7
+      },
+      "ShortOnly": {
+        "net_pnl": -4737.5,
+        "sharpe_daily": -0.1661,
+        "max_dd_rmb": 12200.0,
+        "signed_eod_exposure": -0.228339,
+        "benchmark_days": 2216,
+        "omitted_mark_days": 2,
+        "aligned_net_pnl": -5104.5,
+        "matched_hold_pnl": -1374.6,
+        "matched_hold_sharpe": -0.0914,
+        "net_timing_residual": -3729.9,
+        "closed_legs": 363,
+        "closed_legs_net_pnl": -4739.0,
+        "roll_closes": 4
+      }
+    },
+    "bear": {
+      "down_days": {
+        "n_days": 1068,
+        "buy_hold_pnl": -332170.0,
+        "LS": 7401.0,
+        "LongOnly": -74913.5,
+        "ShortOnly": 82314.5
+      },
+      "complete_down_months": {
+        "n_days": 1063,
+        "buy_hold_pnl": -75470.0,
+        "LS": 4261.0,
+        "LongOnly": -10054.0,
+        "ShortOnly": 14315.0,
+        "n_months": 52
+      },
+      "causal_prev_close_below_sma120": {
+        "n_days": 1011,
+        "buy_hold_pnl": 9160.0,
+        "LS": 10886.5,
+        "LongOnly": 10498.0,
+        "ShortOnly": 388.5
+      }
+    }
+  }
+}

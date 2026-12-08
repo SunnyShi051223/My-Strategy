@@ -1,0 +1,36 @@
+// ============================================================
+// 策略：KDJ(21,5,5) + MA_TREND(120,480)@LS（纯状态机 · 沪金 1h 首选低费率探索版）
+// 定位：C_Thin_or_ZeroCost 低费率探索（Python 1bps SR=0.6286, 3bps SR=+0.1528, BE=3.64 bps）
+//       Dev H1=+0.606 / H2=+0.659 | 110.4 笔/年 | br_shift=1.00 | 姊妹沪银 1bps SR=+0.6420
+//       须交付 WT8 检验 SHFE 极低实际费率与 2008-2015 含熊市周期表现
+// ============================================================
+NK:=21;
+M1:=5;
+M2:=5;
+MAFAST:=120;
+MASLOW:=480;
+
+LLV_N:=LLV(LOW,NK);
+HHV_N:=HHV(HIGH,NK);
+DEN:=HHV_N-LLV_N;
+RSV:=IFELSE(DEN>0.000001,(CLOSE-LLV_N)/DEN*100,50);
+KV:SMA(RSV,M1,1);
+DV:SMA(KV,M2,1);
+
+MAF:MA(CLOSE,MAFAST);
+MAS:MA(CLOSE,MASLOW);
+
+VALID:=BARPOS>MASLOW+NK+5 && ISNULL(KV)=0 && ISNULL(DV)=0 && ISNULL(MAS)=0;
+LC_A:=VALID && KV>DV;
+SC_A:=VALID && KV<DV;
+BASE_DIR:=VALUEWHEN(LC_A||SC_A,IFELSE(LC_A,1,-1));
+
+DIRV:IF(VALID=0 || ISNULL(BASE_DIR),0,
+     IFELSE(BASE_DIR=1 && MAF>MAS,1,
+     IFELSE(BASE_DIR=-1 && MAF<MAS,-1,0))),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

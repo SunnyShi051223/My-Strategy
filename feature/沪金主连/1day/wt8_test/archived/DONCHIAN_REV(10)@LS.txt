@@ -1,0 +1,22 @@
+// ============================================================
+// 策略：DONCHIAN_REV(10)@LS（纯状态机 · 沪金 1day 无滤波回归对照组）
+// 定位：对照验证 HighVol 门控在 WT8 全上市历史 (2008-2025) 是否真正优于无滤波原版
+// Python Dev 验证 (3bps 单边):
+//   沪金 Dev SR=+0.1584 (BE=12.55 bps, Alpha=+124,343 元, 10.8 笔/年)
+//   姊妹沪银 Dev SR=+0.4968 | 与沪金 TSMOM(60) 相关性 = -0.4770
+// ============================================================
+N:=10;
+
+HI:REF(HHV(HIGH,N),1);
+LO:REF(LLV(LOW,N),1);
+
+VALID:=BARPOS>N+2 && ISNULL(HI)=0 && ISNULL(LO)=0;
+LC:=VALID && CLOSE<LO;
+SC:=VALID && CLOSE>HI;
+
+LASTDIR:=VALUEWHEN(LC||SC,IFELSE(LC,1,-1));
+DIRV:IF(ISNULL(LASTDIR),0,LASTDIR),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

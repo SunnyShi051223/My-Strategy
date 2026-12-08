@@ -1,0 +1,29 @@
+// ============================================================
+// 策略：RSI_Rev(6,14)@ShortOnly（Round 2 方向纠偏版 · 红枣 1day）
+// Round 1 病因诊断 (@LS): Long 腿 176 笔净亏 -3,253 元 (最大回撤 5.12%)，拖累整体夏普降至 0.5134
+//   而 Short 腿 179 笔盈利 +64,970 元 (胜率高达 79.3%, 28.8 笔/年)
+// Round 2 单变量纠偏 (零参数调整): 仅保留 RSI6>RSI14 的空头超买反做状态，彻底剥离多头负期望及换月拖累
+// WT8 Dev(@ShortOnly 重建 <=2025-09-01) 参考:
+//   MTM_SR=1.084 (Early=1.01 / LateDev=1.13) | Cal=1.36 | DD=1.59% | PnL=+64,976 | Gap=33d
+// ============================================================
+N1:=6;
+N2:=14;
+
+DC:=CLOSE-REF(CLOSE,1);
+UPV:=IFELSE(BARPOS>1 && ISNULL(DC)=0,MAX(DC,0),0);
+ABV:=IFELSE(BARPOS>1 && ISNULL(DC)=0,ABS(DC),0);
+
+SU1:=SMA(UPV,N1,1);
+SA1:=SMA(ABV,N1,1);
+RSI1:IFELSE(SA1>0.000001,SU1*100/SA1,50);
+
+SU2:=SMA(UPV,N2,1);
+SA2:=SMA(ABV,N2,1);
+RSI2:IFELSE(SA2>0.000001,SU2*100/SA2,50);
+
+VALID:=BARPOS>N2+2 && ISNULL(RSI1)=0 && ISNULL(RSI2)=0;
+DIRV:IFELSE(VALID && RSI1>RSI2,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

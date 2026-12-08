@@ -1,0 +1,20 @@
+// 豆粕主连 1h Stage 3 原基石，WT8 长历史对照。
+// 双品种 Dev 门控筛选没有通过全部准入条件。沿用 Round 2 入场、方向与 10 根退出。
+// Round 2 WT8 Dev 主连盯市代理夏普 0.2526。沿用相同成交、手续费和换月设置。
+
+HOLDLEN:=10;
+READY:=BARPOS>1 && ISNULL(REF(HIGH,1))=0 && ISNULL(REF(LOW,1))=0;
+OUTV:=READY && HIGH>REF(HIGH,1) && LOW<REF(LOW,1);
+BEARV:=OUTV && CLOSE<OPEN;
+EVENTV:=BEARV;
+HOLDN:=IF(BARPOS=1,0,
+    IF(ISNULL(REF(HOLDN,1)),IF(EVENTV,1,0),
+    IF(REF(HOLDN,1)=0,IF(EVENTV,1,0),
+    IF(REF(HOLDN,1)<HOLDLEN,REF(HOLDN,1)+1,0))));
+DIRV:IF(HOLDN>0,1,0),NODRAW;
+
+DIRV=1,BK;
+DIRV=-1,SK;
+DIRV=0,SP;
+DIRV=0,BP;
+AUTOFILTER;

@@ -1,0 +1,30 @@
+// ============================================================
+// 策略：DMI(14,20)@ShortOnly（纯状态机 · 红枣 1day Stage 1 基石 5）
+// 依据（仅 Dev 2019-2025.09）：
+//   1. 红枣 1day Deviation_Revert_Short 在 h10/h20 出现强负面挤压(-270/-381bps)，且正偏态极端尾行情频发
+//   2. 用异源趋势强度门控 ADX>20 且 MDI>PDI 的纯空头趋势基石作为反转家族的趋势/危机对冲候选
+// ============================================================
+N:=14;
+ADXLIM:=20;
+
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+HD:=HIGH-REF(HIGH,1);
+LD:=REF(LOW,1)-LOW;
+DMP:=IFELSE(HD>0 && HD>LD,HD,0);
+DMM:=IFELSE(LD>0 && LD>HD,LD,0);
+
+TRS:=SUM(TRV,N);
+DMPS:=SUM(DMP,N)*100;
+DMMS:=SUM(DMM,N)*100;
+
+PDI:IFELSE(TRS>0.000001,DMPS/TRS,0);
+MDI:IFELSE(TRS>0.000001,DMMS/TRS,0);
+DXV:=IFELSE(PDI+MDI>0.000001,ABS(MDI-PDI)*100/(PDI+MDI),0);
+ADXV:MA(DXV,N);
+
+VALID:=BARPOS>N*2+2 && ISNULL(ADXV)=0;
+DIRV:IFELSE(VALID && ADXV>ADXLIM && MDI>PDI,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

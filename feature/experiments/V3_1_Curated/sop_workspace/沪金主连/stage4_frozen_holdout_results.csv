@@ -1,0 +1,6 @@
+﻿tf,strategy,early_realized_08_15,early_closes,dev_mtm_net,dev_mtm_sr,dev_mtm_cal,dev_dd_pct,ho_mtm_net,ho_mtm_sr,ho_mtm_cal,ho_dd_pct,ho_closes,ho_long_n_pnl,ho_short_n_pnl,ho_exp_mean,ho_alpha_vs_exphold,cont_11y_net,cont_11y_sr,cont_11y_cal,cont_11y_dd_pct,full_tpy,full_tags,verdict
+1day,TSMOM(60)@LS,34830.0,131,145300.0,0.3304,0.1609,20.44,56620.0,0.1307,0.0789,91.78,31,"18/160,620","13/-63,880",0.376,-8597.7,217400.0,0.1788,0.0455,91.78,15.91,Type_D_Regime_Mismatch|Type_F_Tail_Dependence,FINAL_PASS
+1day,"DONCHIAN_REV(10)_L_SHV(14,120)@LS",-120280.0,48,253980.0,0.6928,0.4324,13.29,13020.0,0.0311,0.0256,65.0,23,"9/40,540","14/8,880",0.165,-15622.9,272000.0,0.2362,0.0803,65.0,9.98,Type_F_Tail_Dependence|Type_G_Sparse_Signals,FINAL_PASS
+1day,DONCHIAN_REV(10)@LS,-120480.0,103,123690.0,0.2817,0.1702,16.44,-139740.0,-0.3227,-0.2415,74.03,21,"9/40,500","12/-154,420",-0.046,-131808.1,-21530.0,-0.0177,-0.0049,84.98,13.33,Type_A_No_Alpha,NO_GO
+1h,"SAR(4,0.02,0.20)_R3@LS",271630.0,1122,365700.0,0.7893,0.5479,14.32,516340.0,1.1683,1.4424,42.75,430,"216/344,960","214/166,740",0.069,504408.8,892400.0,0.7185,0.3788,42.75,211.94,Healthy_Pass,FINAL_PASS
+1h,"KDJ(21,5,5)+MA_TREND(120,480)@LS",116540.0,394,251610.0,0.7629,0.5332,10.21,402640.0,1.593,1.5669,31.13,172,"111/302,620","61/58,640",0.13,380102.8,669290.0,0.899,0.3939,31.13,83.34,Healthy_Pass,FINAL_PASS

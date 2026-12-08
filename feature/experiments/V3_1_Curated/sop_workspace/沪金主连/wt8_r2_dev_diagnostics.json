@@ -1,0 +1,756 @@
+[
+  {
+    "tf": "1day",
+    "file": "TSMOM(60)@LS.csv",
+    "first_sig": "2008-04-14 00:00:00",
+    "last_dev_sig": "2025-01-15 00:00:00",
+    "early_closes": 131,
+    "early_rolls": 16,
+    "early_realized_net_rmb": 34830.0,
+    "early_fee": 5260.0,
+    "dev_closes": 133,
+    "dev_rolls": 31,
+    "dev_realized_net_rmb": 102660.0,
+    "dev_fee": 5320.0,
+    "dev_mtm": {
+      "start": "2016-01-05",
+      "end": "2025-03-07",
+      "n_days": 2227,
+      "net_pnl": 145300.0,
+      "ann_ret_pct": 3.29,
+      "max_dd_rmb": 102200.0,
+      "max_dd_pct": 20.44,
+      "daily_mtm_sharpe": 0.3304,
+      "daily_mtm_calmar": 0.1609
+    },
+    "dev_eod_max_flat_days": 0.0,
+    "diag_overall": {
+      "sharpe": 0.3149,
+      "calmar": 0.1862,
+      "total_pnl": 180130.0,
+      "max_dd_pct": 20.67,
+      "n_trades": 264,
+      "trades_per_year": 15.63,
+      "max_flat_gap_days": 0,
+      "win_rate": 0.375
+    },
+    "diag_mfe_mae": {
+      "n_total_trades": 264,
+      "n_path_trades": 132,
+      "median_mfe_bps": 104.3,
+      "median_mae_bps": 112.5,
+      "median_capture_ratio": -0.3266,
+      "entry_favorable_rate": 0.6667,
+      "win_avg_hold_days": 38.9,
+      "loss_avg_hold_days": 13.7
+    },
+    "diag_tail": {
+      "top3_trades_pnl": 170520.0,
+      "top3_share_of_total_pnl": 1.3236,
+      "ex_top3_net_pnl": -41690.0
+    },
+    "diag_dir": {
+      "long_trades": 135,
+      "long_pnl": 223210.0,
+      "short_trades": 129,
+      "short_pnl": -94380.0
+    },
+    "diag_regime": {
+      "HighVol_HighER": {
+        "days": 515,
+        "pnl": 153480.0,
+        "sharpe": 1.241
+      },
+      "HighVol_LowER": {
+        "days": 440,
+        "pnl": -177020.0,
+        "sharpe": -1.638
+      },
+      "LowVol_HighER": {
+        "days": 563,
+        "pnl": 219100.0,
+        "sharpe": 2.226
+      },
+      "LowVol_LowER": {
+        "days": 649,
+        "pnl": -52970.0,
+        "sharpe": -0.627
+      }
+    },
+    "diag_counterfactual": null,
+    "failure_tags": [
+      "Type_D_Regime_Mismatch",
+      "Type_F_Tail_Dependence"
+    ],
+    "diagnosis_summary": "高效率趋势象限盈利，但低效率震荡象限大幅反手回吐；Top-3 交易贡献 132.4% 总盈利，高度依赖少数极端行情",
+    "sample_first_6_signals": [
+      {
+        "datetime": "2008-04-14 00:00:00",
+        "signal": "SK 卖 开",
+        "price": "205.4",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2008-04-24 00:00:00",
+        "signal": "全清",
+        "price": "204.5",
+        "wt8_realized_pnl": "900.0"
+      },
+      {
+        "datetime": "2008-04-24 00:00:00",
+        "signal": "SK 卖 开",
+        "price": "201.49",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2008-06-30 00:00:00",
+        "signal": "BPK 买 平开",
+        "price": "205.71",
+        "wt8_realized_pnl": "-4220.0"
+      },
+      {
+        "datetime": "2008-07-08 00:00:00",
+        "signal": "SPK 卖 平开",
+        "price": "205.75",
+        "wt8_realized_pnl": "40.0"
+      },
+      {
+        "datetime": "2008-07-09 00:00:00",
+        "signal": "BPK 买 平开",
+        "price": "204.24",
+        "wt8_realized_pnl": "1510.0"
+      }
+    ]
+  },
+  {
+    "tf": "1day",
+    "file": "DONCHIAN_REV(10)@LS.csv",
+    "first_sig": "2008-02-21 00:00:00",
+    "last_dev_sig": "2025-02-28 00:00:00",
+    "early_closes": 103,
+    "early_rolls": 16,
+    "early_realized_net_rmb": -120480.0,
+    "early_fee": 4140.0,
+    "dev_closes": 124,
+    "dev_rolls": 31,
+    "dev_realized_net_rmb": 116330.0,
+    "dev_fee": 4960.0,
+    "dev_mtm": {
+      "start": "2016-01-05",
+      "end": "2025-03-07",
+      "n_days": 2227,
+      "net_pnl": 123690.0,
+      "ann_ret_pct": 2.8,
+      "max_dd_rmb": 82220.0,
+      "max_dd_pct": 16.44,
+      "daily_mtm_sharpe": 0.2817,
+      "daily_mtm_calmar": 0.1702
+    },
+    "dev_eod_max_flat_days": 0.0,
+    "diag_overall": {
+      "sharpe": 0.0057,
+      "calmar": 0.0014,
+      "total_pnl": 3210.0,
+      "max_dd_pct": 51.2,
+      "n_trades": 227,
+      "trades_per_year": 13.32,
+      "max_flat_gap_days": 0,
+      "win_rate": 0.6035
+    },
+    "diag_mfe_mae": {
+      "n_total_trades": 227,
+      "n_path_trades": 123,
+      "median_mfe_bps": 171.5,
+      "median_mae_bps": 165.8,
+      "median_capture_ratio": 0.5982,
+      "entry_favorable_rate": 0.9593,
+      "win_avg_hold_days": 18.3,
+      "loss_avg_hold_days": 41.2
+    },
+    "diag_tail": {
+      "top3_trades_pnl": 88240.0,
+      "top3_share_of_total_pnl": null,
+      "ex_top3_net_pnl": -99550.0
+    },
+    "diag_dir": {
+      "long_trades": 112,
+      "long_pnl": 161880.0,
+      "short_trades": 115,
+      "short_pnl": -173190.0
+    },
+    "diag_regime": {
+      "HighVol_HighER": {
+        "days": 515,
+        "pnl": -188120.0,
+        "sharpe": -1.524
+      },
+      "HighVol_LowER": {
+        "days": 440,
+        "pnl": 352340.0,
+        "sharpe": 3.316
+      },
+      "LowVol_HighER": {
+        "days": 563,
+        "pnl": -246200.0,
+        "sharpe": -2.511
+      },
+      "LowVol_LowER": {
+        "days": 649,
+        "pnl": 237810.0,
+        "sharpe": 2.866
+      }
+    },
+    "diag_counterfactual": null,
+    "failure_tags": [
+      "Type_A_No_Alpha"
+    ],
+    "diagnosis_summary": "扣费前毛收益未建立正期望优势，优先淘汰或重设信号机制",
+    "sample_first_6_signals": [
+      {
+        "datetime": "2008-02-21 00:00:00",
+        "signal": "SK 卖 开",
+        "price": "223.58",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2008-03-20 00:00:00",
+        "signal": "BPK 买 平开",
+        "price": "214.55",
+        "wt8_realized_pnl": "9030.0"
+      },
+      {
+        "datetime": "2008-04-17 00:00:00",
+        "signal": "SPK 卖 平开",
+        "price": "210.66",
+        "wt8_realized_pnl": "-3890.0"
+      },
+      {
+        "datetime": "2008-04-24 00:00:00",
+        "signal": "全清",
+        "price": "204.5",
+        "wt8_realized_pnl": "6160.0"
+      },
+      {
+        "datetime": "2008-04-24 00:00:00",
+        "signal": "SK 卖 开",
+        "price": "201.49",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2008-04-25 00:00:00",
+        "signal": "BPK 买 平开",
+        "price": "198.22",
+        "wt8_realized_pnl": "3270.0"
+      }
+    ]
+  },
+  {
+    "tf": "1day",
+    "file": "DONCHIAN_REV(10)_L_SHV(14,120)@LS.csv",
+    "first_sig": "2008-08-05 00:00:00",
+    "last_dev_sig": "2025-02-28 00:00:00",
+    "early_closes": 48,
+    "early_rolls": 13,
+    "early_realized_net_rmb": -120280.0,
+    "early_fee": 1920.0,
+    "dev_closes": 110,
+    "dev_rolls": 20,
+    "dev_realized_net_rmb": 246620.0,
+    "dev_fee": 4420.0,
+    "dev_mtm": {
+      "start": "2016-01-05",
+      "end": "2025-03-07",
+      "n_days": 2227,
+      "net_pnl": 253980.0,
+      "ann_ret_pct": 5.75,
+      "max_dd_rmb": 66460.0,
+      "max_dd_pct": 13.29,
+      "daily_mtm_sharpe": 0.6928,
+      "daily_mtm_calmar": 0.4324
+    },
+    "dev_eod_max_flat_days": 82.0,
+    "diag_overall": {
+      "sharpe": 0.3056,
+      "calmar": 0.0769,
+      "total_pnl": 133700.0,
+      "max_dd_pct": 37.93,
+      "n_trades": 158,
+      "trades_per_year": 9.53,
+      "max_flat_gap_days": 151,
+      "win_rate": 0.6329
+    },
+    "diag_mfe_mae": {
+      "n_total_trades": 158,
+      "n_path_trades": 110,
+      "median_mfe_bps": 166.3,
+      "median_mae_bps": 121.3,
+      "median_capture_ratio": 0.3798,
+      "entry_favorable_rate": 0.8909,
+      "win_avg_hold_days": 14.5,
+      "loss_avg_hold_days": 27.1
+    },
+    "diag_tail": {
+      "top3_trades_pnl": 86100.0,
+      "top3_share_of_total_pnl": 0.6909,
+      "ex_top3_net_pnl": 38520.0
+    },
+    "diag_dir": {
+      "long_trades": 80,
+      "long_pnl": 125500.0,
+      "short_trades": 78,
+      "short_pnl": -880.0
+    },
+    "diag_regime": {
+      "HighVol_HighER": {
+        "days": 515,
+        "pnl": -184300.0,
+        "sharpe": -1.575
+      },
+      "HighVol_LowER": {
+        "days": 440,
+        "pnl": 300960.0,
+        "sharpe": 2.974
+      },
+      "LowVol_HighER": {
+        "days": 563,
+        "pnl": -16480.0,
+        "sharpe": -0.348
+      },
+      "LowVol_LowER": {
+        "days": 649,
+        "pnl": 160410.0,
+        "sharpe": 2.923
+      }
+    },
+    "diag_counterfactual": {
+      "base_trades": 227,
+      "matched_passed": 102,
+      "blocked_filtered": 125,
+      "missed_winners": 72,
+      "avoided_losers": 53,
+      "missed_gain_pnl": 474230.0,
+      "avoided_loss_pnl": -620330.0,
+      "net_filter_value": 130490.0
+    },
+    "failure_tags": [
+      "Type_F_Tail_Dependence",
+      "Type_G_Sparse_Signals"
+    ],
+    "diagnosis_summary": "Top-3 交易贡献 69.1% 总盈利，高度依赖少数极端行情；交易过于稀疏 (年均=9.53笔, 最长空仓=151天)，实盘可交易性差",
+    "sample_first_6_signals": [
+      {
+        "datetime": "2008-08-05 00:00:00",
+        "signal": "BK 买 开",
+        "price": "196.55",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2008-09-18 00:00:00",
+        "signal": "SPK 卖 平开",
+        "price": "182.86",
+        "wt8_realized_pnl": "-13690.0"
+      },
+      {
+        "datetime": "2008-10-16 00:00:00",
+        "signal": "BPK 买 平开",
+        "price": "178.99",
+        "wt8_realized_pnl": "3870.0"
+      },
+      {
+        "datetime": "2008-10-29 00:00:00",
+        "signal": "全清",
+        "price": "163.98",
+        "wt8_realized_pnl": "-15010.0"
+      },
+      {
+        "datetime": "2009-03-03 00:00:00",
+        "signal": "BK 买 开",
+        "price": "203.96",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2009-03-20 00:00:00",
+        "signal": "SP 卖 平",
+        "price": "210.41",
+        "wt8_realized_pnl": "6450.0"
+      }
+    ]
+  },
+  {
+    "tf": "1h",
+    "file": "KDJ(21,5,5) + MA_TREND(120,480)@LS.csv",
+    "first_sig": "2008-07-16 14:15:00",
+    "last_dev_sig": "2025-03-05 21:00:00",
+    "early_closes": 394,
+    "early_rolls": 5,
+    "early_realized_net_rmb": 116540.0,
+    "early_fee": 15760.0,
+    "dev_closes": 955,
+    "dev_rolls": 12,
+    "dev_realized_net_rmb": 245610.0,
+    "dev_fee": 38200.0,
+    "dev_mtm": {
+      "start": "2016-01-05",
+      "end": "2025-03-07",
+      "n_days": 2329,
+      "net_pnl": 251610.0,
+      "ann_ret_pct": 5.44,
+      "max_dd_rmb": 51060.0,
+      "max_dd_pct": 10.21,
+      "daily_mtm_sharpe": 0.7629,
+      "daily_mtm_calmar": 0.5332
+    },
+    "dev_eod_max_flat_days": 15.0,
+    "diag_overall": {
+      "sharpe": 0.7893,
+      "calmar": 0.4681,
+      "total_pnl": 375600.0,
+      "max_dd_pct": 13.59,
+      "n_trades": 1349,
+      "trades_per_year": 81.07,
+      "max_flat_gap_days": 102,
+      "win_rate": 0.3692
+    },
+    "diag_mfe_mae": {
+      "n_total_trades": 1349,
+      "n_path_trades": 846,
+      "median_mfe_bps": 45.6,
+      "median_mae_bps": 56.6,
+      "median_capture_ratio": -0.0701,
+      "entry_favorable_rate": 0.4752,
+      "win_avg_hold_days": 3.2,
+      "loss_avg_hold_days": 1.6
+    },
+    "diag_tail": {
+      "top3_trades_pnl": 82680.0,
+      "top3_share_of_total_pnl": 0.2284,
+      "ex_top3_net_pnl": 279390.0
+    },
+    "diag_dir": {
+      "long_trades": 764,
+      "long_pnl": 294600.0,
+      "short_trades": 585,
+      "short_pnl": 67470.0
+    },
+    "diag_regime": {
+      "HighVol_HighER": {
+        "days": 515,
+        "pnl": 93160.0,
+        "sharpe": 1.019
+      },
+      "HighVol_LowER": {
+        "days": 440,
+        "pnl": 51500.0,
+        "sharpe": 0.707
+      },
+      "LowVol_HighER": {
+        "days": 563,
+        "pnl": 176370.0,
+        "sharpe": 2.419
+      },
+      "LowVol_LowER": {
+        "days": 649,
+        "pnl": -39610.0,
+        "sharpe": -0.706
+      }
+    },
+    "diag_counterfactual": null,
+    "failure_tags": [
+      "Healthy_Pass"
+    ],
+    "diagnosis_summary": "信号路径质量、状态分布与尾部分散度整体健康",
+    "sample_first_6_signals": [
+      {
+        "datetime": "2008-07-16 14:15:00",
+        "signal": "SK 卖 开",
+        "price": "211.6",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2008-07-22 10:00:00",
+        "signal": "BP 买 平",
+        "price": "212.67",
+        "wt8_realized_pnl": "-1070.0"
+      },
+      {
+        "datetime": "2008-07-23 09:00:00",
+        "signal": "SK 卖 开",
+        "price": "208.43",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2008-07-29 09:00:00",
+        "signal": "BP 买 平",
+        "price": "205.53",
+        "wt8_realized_pnl": "2900.0"
+      },
+      {
+        "datetime": "2008-07-30 09:00:00",
+        "signal": "SK 卖 开",
+        "price": "202.1",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2008-07-31 14:15:00",
+        "signal": "BP 买 平",
+        "price": "202.87",
+        "wt8_realized_pnl": "-770.0"
+      }
+    ]
+  },
+  {
+    "tf": "1h",
+    "file": "SAR(4,2,20)@LS.csv",
+    "first_sig": "2008-01-11 11:15:00",
+    "last_dev_sig": "2025-01-14 21:00:00",
+    "early_closes": 16,
+    "early_rolls": 16,
+    "early_realized_net_rmb": -8730.0,
+    "early_fee": 660.0,
+    "dev_closes": 31,
+    "dev_rolls": 31,
+    "dev_realized_net_rmb": 333310.0,
+    "dev_fee": 1240.0,
+    "dev_mtm": {
+      "start": "2016-01-05",
+      "end": "2025-03-07",
+      "n_days": 2228,
+      "net_pnl": 364910.0,
+      "ann_ret_pct": 8.25,
+      "max_dd_rmb": 96420.0,
+      "max_dd_pct": 19.28,
+      "daily_mtm_sharpe": 0.8537,
+      "daily_mtm_calmar": 0.4281
+    },
+    "dev_eod_max_flat_days": 66.0,
+    "diag_overall": {
+      "sharpe": 0.6254,
+      "calmar": 0.2809,
+      "total_pnl": 356180.0,
+      "max_dd_pct": 28.47,
+      "n_trades": 47,
+      "trades_per_year": 2.74,
+      "max_flat_gap_days": 0,
+      "win_rate": 0.6809
+    },
+    "diag_mfe_mae": {
+      "n_total_trades": 47,
+      "n_path_trades": 29,
+      "median_mfe_bps": 352.0,
+      "median_mae_bps": 294.5,
+      "median_capture_ratio": 0.4844,
+      "entry_favorable_rate": 1.0,
+      "win_avg_hold_days": 118.6,
+      "loss_avg_hold_days": 161.3
+    },
+    "diag_tail": {
+      "top3_trades_pnl": 147830.0,
+      "top3_share_of_total_pnl": 0.4554,
+      "ex_top3_net_pnl": 176770.0
+    },
+    "diag_dir": {
+      "long_trades": 47,
+      "long_pnl": 324600.0,
+      "short_trades": 0,
+      "short_pnl": 0.0
+    },
+    "diag_regime": {
+      "HighVol_HighER": {
+        "days": 515,
+        "pnl": 132950.0,
+        "sharpe": 1.075
+      },
+      "HighVol_LowER": {
+        "days": 440,
+        "pnl": -136890.0,
+        "sharpe": -1.399
+      },
+      "LowVol_HighER": {
+        "days": 563,
+        "pnl": 233250.0,
+        "sharpe": 2.352
+      },
+      "LowVol_LowER": {
+        "days": 649,
+        "pnl": 112830.0,
+        "sharpe": 1.343
+      }
+    },
+    "diag_counterfactual": null,
+    "failure_tags": [
+      "Type_G_Sparse_Signals"
+    ],
+    "diagnosis_summary": "交易过于稀疏 (年均=2.74笔, 最长空仓=0天)，实盘可交易性差",
+    "sample_first_6_signals": [
+      {
+        "datetime": "2008-01-11 11:15:00",
+        "signal": "BK 买 开",
+        "price": "218.0",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2008-04-24 09:00:00",
+        "signal": "全清",
+        "price": "204.5",
+        "wt8_realized_pnl": "-13500.0"
+      },
+      {
+        "datetime": "2008-04-24 09:00:00",
+        "signal": "BK 买 开",
+        "price": "200.98",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2008-10-29 09:00:00",
+        "signal": "全清",
+        "price": "163.98",
+        "wt8_realized_pnl": "-37000.0"
+      },
+      {
+        "datetime": "2008-10-29 09:00:00",
+        "signal": "BK 买 开",
+        "price": "163.3",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2009-04-17 09:00:00",
+        "signal": "全清",
+        "price": "196.77",
+        "wt8_realized_pnl": "33470.0"
+      }
+    ]
+  },
+  {
+    "tf": "1h",
+    "file": "SAR(4,2,20) + MA_TREND(120,480)@LS.csv",
+    "first_sig": "2009-02-02 14:15:00",
+    "last_dev_sig": "2025-01-14 21:00:00",
+    "early_closes": 15,
+    "early_rolls": 7,
+    "early_realized_net_rmb": 34030.0,
+    "early_fee": 600.0,
+    "dev_closes": 45,
+    "dev_rolls": 19,
+    "dev_realized_net_rmb": 243360.0,
+    "dev_fee": 1820.0,
+    "dev_mtm": {
+      "start": "2016-01-05",
+      "end": "2025-03-07",
+      "n_days": 2231,
+      "net_pnl": 286280.0,
+      "ann_ret_pct": 6.47,
+      "max_dd_rmb": 81520.0,
+      "max_dd_pct": 16.3,
+      "daily_mtm_sharpe": 0.7585,
+      "daily_mtm_calmar": 0.3967
+    },
+    "dev_eod_max_flat_days": 114.0,
+    "diag_overall": {
+      "sharpe": 0.775,
+      "calmar": 0.4379,
+      "total_pnl": 320310.0,
+      "max_dd_pct": 16.3,
+      "n_trades": 60,
+      "trades_per_year": 3.73,
+      "max_flat_gap_days": 233,
+      "win_rate": 0.55
+    },
+    "diag_mfe_mae": {
+      "n_total_trades": 60,
+      "n_path_trades": 41,
+      "median_mfe_bps": 217.8,
+      "median_mae_bps": 150.5,
+      "median_capture_ratio": 0.1467,
+      "entry_favorable_rate": 0.8537,
+      "win_avg_hold_days": 71.2,
+      "loss_avg_hold_days": 27.1
+    },
+    "diag_tail": {
+      "top3_trades_pnl": 150180.0,
+      "top3_share_of_total_pnl": 0.5414,
+      "ex_top3_net_pnl": 127230.0
+    },
+    "diag_dir": {
+      "long_trades": 60,
+      "long_pnl": 277410.0,
+      "short_trades": 0,
+      "short_pnl": 0.0
+    },
+    "diag_regime": {
+      "HighVol_HighER": {
+        "days": 515,
+        "pnl": 153440.0,
+        "sharpe": 1.336
+      },
+      "HighVol_LowER": {
+        "days": 440,
+        "pnl": -158020.0,
+        "sharpe": -1.748
+      },
+      "LowVol_HighER": {
+        "days": 563,
+        "pnl": 267010.0,
+        "sharpe": 3.215
+      },
+      "LowVol_LowER": {
+        "days": 649,
+        "pnl": 280.0,
+        "sharpe": 0.005
+      }
+    },
+    "diag_counterfactual": {
+      "base_trades": 47,
+      "matched_passed": 22,
+      "blocked_filtered": 25,
+      "missed_winners": 15,
+      "avoided_losers": 10,
+      "missed_gain_pnl": 348950.0,
+      "avoided_loss_pnl": -245420.0,
+      "net_filter_value": -35870.0
+    },
+    "failure_tags": [
+      "Type_C_Exit_Giveback",
+      "Type_B_Counterfactual_Miss",
+      "Type_G_Sparse_Signals"
+    ],
+    "diagnosis_summary": "盘中 MFE 中位数达 218bps 但利润捕获率仅 14.7%，主因退出回吐；过滤器错过盈利 (348950) 大于避免亏损 (245420)；交易过于稀疏 (年均=3.73笔, 最长空仓=233天)，实盘可交易性差",
+    "sample_first_6_signals": [
+      {
+        "datetime": "2009-02-02 14:15:00",
+        "signal": "BK 买 开",
+        "price": "198.46",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2009-04-17 09:00:00",
+        "signal": "全清",
+        "price": "196.77",
+        "wt8_realized_pnl": "-1690.0"
+      },
+      {
+        "datetime": "2009-07-02 14:15:00",
+        "signal": "BK 买 开",
+        "price": "206.06",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2009-10-13 09:00:00",
+        "signal": "全清",
+        "price": "229.75",
+        "wt8_realized_pnl": "23690.0"
+      },
+      {
+        "datetime": "2009-12-28 11:15:00",
+        "signal": "BK 买 开",
+        "price": "248.2",
+        "wt8_realized_pnl": "nan"
+      },
+      {
+        "datetime": "2010-04-14 09:00:00",
+        "signal": "全清",
+        "price": "253.45",
+        "wt8_realized_pnl": "5250.0"
+      }
+    ]
+  }
+]

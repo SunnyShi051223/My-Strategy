@@ -1,0 +1,31 @@
+// ============================================================
+// 策略：GapCont(1.5,60,10)@LS（事件锁存状态机 · 生猪 1h Stage 1 基石 5）
+// L3 依据：生猪无夜盘但隔夜开盘跳空方差占比达 60.0%; GapDown_1p5Sigma h10 +41.5bps
+// Python Dev 验证 (大商所标准: 16吨/手, 开平1bps, 平今及开仓2bps, 2021-2025.12):
+//   SR=+0.753 (H1=+1.12 / H2=+0.31) | Cal=+0.63 | DD=11.74% | PnL=+169,689 | Alpha=+179,264
+//   BE=15.2 bps | Drag=6.2% | Tr/yr=46.5 | Gap=27天 | Healthy_Pass (与趋势基石相关性仅-0.08~0.16)
+// ============================================================
+NVOL:=60;
+KSIG:=1.5;
+HBARS:=10;
+
+PREVC:=REF(CLOSE,1);
+OV:=IF(BARPOS>1 && ISNULL(PREVC)=0 && PREVC>0,LN(OPEN/PREVC),0);
+OVSD:REF(STD(OV,NVOL),1);
+OVZ:OV/IFELSE(OVSD>0.000001,OVSD,1);
+
+VALID:=BARPOS>NVOL+5 && ISNULL(OVSD)=0 && OVSD>0.000001;
+EVENTDIR:=IF(VALID && OVZ>=KSIG,1,IF(VALID && OVZ<=-KSIG,-1,0));
+
+HCOUNT:=IF(BARPOS<=NVOL+5 || ISNULL(OVSD),0,
+        IF(REF(HCOUNT,1)>=HBARS,0,
+        IF(REF(HCOUNT,1)>0,REF(HCOUNT,1)+1,IF(EVENTDIR<>0,1,0))));
+FRESH:=HCOUNT=1;
+LASTDIR:=VALUEWHEN(FRESH,EVENTDIR);
+DIRV:IF(VALID && HCOUNT>0 && ISNULL(LASTDIR)=0,LASTDIR,0),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

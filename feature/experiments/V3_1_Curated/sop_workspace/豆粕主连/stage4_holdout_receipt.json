@@ -1,0 +1,26 @@
+{
+  "status": "COMPLETED_ONE_SHOT",
+  "opened_at_utc": "2026-12-08T08:29:56.186692+00:00",
+  "symbol": "豆粕主连",
+  "frozen_manifest_sha256": "40a1d7e6d7646273f18e902abe3a07ef2db1737235eb575cf70969c5a65c5b1a",
+  "frozen_candidate_count": 2,
+  "completed_at_utc": "2026-12-08T08:30:11.171343+00:00",
+  "results_csv": "stage4_frozen_holdout_results.csv",
+  "result_sha256": "4c301a50c0e283148fdad96327539c0b4cd097e7e9a1cd94694b8a7f60a170c6",
+  "decisions": {
+    "R3_OutsideBar_H10_Long_A": "NO_GO",
+    "R3_OutsideBar_Rev_H10_LongOnly_A": "NO_GO"
+  },
+  "archived_sources": {
+    "R3_OutsideBar_H10_Long_A": [
+      "feature\\豆粕主连\\1day\\wt8_test\\archived\\OutsideBar_H10_Long.txt",
+      "feature\\豆粕主连\\1day\\wt8_test\\archived\\R2_OutsideBar_H10_Long.txt",
+      "feature\\豆粕主连\\1day\\wt8_test\\archived\\R3_OutsideBar_H10_Long_A.txt"
+    ],
+    "R3_OutsideBar_Rev_H10_LongOnly_A": [
+      "feature\\豆粕主连\\1h\\wt8_test\\archived\\R2_OutsideBar_Rev_H10_LongOnly.txt",
+      "feature\\豆粕主连\\1h\\wt8_test\\archived\\R3_OutsideBar_Rev_H10_LongOnly_A.txt"
+    ]
+  },
+  "trial_log_reconciled": true
+}

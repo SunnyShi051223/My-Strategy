@@ -1,0 +1,21 @@
+// ============================================================
+// 策略：SAR(4,2,20)@LS（Round 2 步长单位修复版 · 现有实盘台账 1h SAR 多空基准）
+// Round 1 病因：WT8 系统 SAR(N,STEP,MAX) 的 STEP/MAX 为百分数单位 (2=0.02, 20=0.20)，
+//               此前传入 (4,0.02,0.20) 致 17 年仅做多 47 笔从不翻空；现修正为 SAR(4,2,20)
+// ============================================================
+N_SAR:=4;
+STEP_SAR:=2;
+MAX_SAR:=20;
+
+SARV:SAR(N_SAR,STEP_SAR,MAX_SAR);
+
+VALID:=BARPOS>10 && ISNULL(SARV)=0;
+LC:=VALID && CLOSE>SARV;
+SC:=VALID && CLOSE<SARV;
+
+LASTDIR:=VALUEWHEN(LC||SC,IFELSE(LC,1,-1));
+DIRV:IF(ISNULL(LASTDIR),0,LASTDIR),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+AUTOFILTER;

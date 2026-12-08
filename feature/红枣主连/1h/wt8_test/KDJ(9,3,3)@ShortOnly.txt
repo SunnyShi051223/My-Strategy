@@ -1,0 +1,25 @@
+// ============================================================
+// 策略：KDJ(9,3,3)@ShortOnly（Round 2 方向纠偏版 · 红枣 1h）
+// Round 1 病因诊断 (@LS): Long 腿 508 笔仅盈利 +4,549 元 (胜率 36.8%, 高频多头对冲正升水磨损)
+//   而 Short 腿 506 笔净盈利 +60,764 元 (胜率 45.1%)
+// Round 2 单变量纠偏 (零参数调整): 仅执行 K<D 空头状态，K>D 平空待机，剥离低胜率多头端
+// WT8 Dev(@ShortOnly 重建 <=2025-09-01) 参考:
+//   MTM_SR=0.805 | Cal=0.50 | DD=4.03% | PnL=+60,986 | 80.3笔/年 | Gap=14d
+// ============================================================
+NK:=9;
+M1:=3;
+M2:=3;
+
+LLV_N:=LLV(LOW,NK);
+HHV_N:=HHV(HIGH,NK);
+DEN:=HHV_N-LLV_N;
+RSV:=IFELSE(DEN>0.000001,(CLOSE-LLV_N)/DEN*100,50);
+KV:SMA(RSV,M1,1);
+DV:SMA(KV,M2,1);
+
+VALID:=BARPOS>NK+M1+M2+2 && ISNULL(KV)=0 && ISNULL(DV)=0;
+DIRV:IFELSE(VALID && KV<DV,-1,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

@@ -1,0 +1,34 @@
+// ============================================================
+// 策略：KDJ(9,3,3)+TD(5)@LS（大尺度切换规范版 · 红枣 1h Stage 2 新增）
+// 依据：对应用户发现的日线 KDJ_Rev+TD(5) 在 1h 反向跑通现象 (K>D做多, K<D做空 + 5小时时间衰减)
+//   1. 与无 TD(5) 的 KDJ(9,3,3)@LS 相比，TD(5) 限制了多头持仓在升水/阴跌环境中的拖累：
+//      WT8 Dev(@LS) 多头由 +4,549 跃升至 +19,179 (胜率 36.8%->42.9%)，LateDev SR=0.8015
+//   2. 是唯一 1h 上多空双腿均实现厚实盈利 (Long=+19,179 / Short=+39,723) 的摆动基石，将与 KDJ@ShortOnly 同台检验
+// ============================================================
+NK:=9;
+M1:=3;
+M2:=3;
+HBARS:=5;
+
+LLV_N:=LLV(LOW,NK);
+HHV_N:=HHV(HIGH,NK);
+DEN:=HHV_N-LLV_N;
+RSV:=IFELSE(DEN>0.000001,(CLOSE-LLV_N)/DEN*100,50);
+KV:SMA(RSV,M1,1);
+DV:SMA(KV,M2,1);
+
+VALID:=BARPOS>NK+M1+M2+2 && ISNULL(KV)=0 && ISNULL(DV)=0;
+RAW_E:=IFELSE(VALID=0,0,IFELSE(KV>DV,1,IFELSE(KV<DV,-1,0)));
+PREV_E:=REF(RAW_E,1);
+
+HCOUNT:=IF(VALID=0 || RAW_E=0,0,
+        IF(RAW_E<>PREV_E,1,
+        IF(REF(HCOUNT,1)>0 && REF(HCOUNT,1)<HBARS,REF(HCOUNT,1)+1,0)));
+
+DIRV:IFELSE(VALID && HCOUNT>0,RAW_E,0),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

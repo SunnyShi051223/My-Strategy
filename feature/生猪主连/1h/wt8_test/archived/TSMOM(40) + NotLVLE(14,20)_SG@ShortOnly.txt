@@ -1,0 +1,36 @@
+// ============================================================
+// 策略：TSMOM(40) + NotLVLE(14,20)_SG@ShortOnly（Stage 3 门控优胜 3 · 生猪 1h State Gate）
+// 事前依据：Stage 1 1h LowVol_LowER 象限动量最弱且 WT8 实测该象限亏损 -84,781 元
+// 门控结构：State Gate（仅在非 LowVol_LowER 时允许新开空仓，持仓由 TSMOM(40) 独立退出，严禁延迟砍单）
+// Stage 3 检验 (Dev=5965, State Gate vs Event Gate/Hard AND/Dual Latch 唯一全过):
+//   LH Dev: SR 1.200 -> 1.378 | Cal 0.63 -> 0.71 | Alpha 190.5k -> 227.9k
+//   随机门控: ab_beats_rand_sr=1.00, ab_uplift_beats_rand=0.97 | 活跃度: 27.9笔/年, Gap=37天
+//   反事实: miss=2,687 vs avoid=-77,907 (零错杀) | 注: 鸡蛋1h无熊市漂移故不共享此空头门控
+// ============================================================
+N:=40;
+NATRN:=14;
+ERN:=20;
+MEDWIN:=360;
+
+PREVC:=REF(CLOSE,N);
+TRV:=MAX(MAX(HIGH-LOW,ABS(HIGH-REF(CLOSE,1))),ABS(LOW-REF(CLOSE,1)));
+NATRV:=MA(TRV,NATRN)/IFELSE(CLOSE>0.000001,CLOSE,1);
+NATRMED:=REF(MEDIAN(NATRV,MEDWIN),1);
+
+ABSDC:=ABS(CLOSE-REF(CLOSE,1));
+SUMDC:=SUM(ABSDC,ERN);
+ERV:=ABS(CLOSE-REF(CLOSE,ERN))/IFELSE(SUMDC>0.000001,SUMDC,1);
+ERMED:=REF(MEDIAN(ERV,MEDWIN),1);
+
+VALID:=BARPOS>MEDWIN+N+10 && ISNULL(PREVC)=0 && PREVC>0 && ISNULL(NATRMED)=0 && ISNULL(ERMED)=0;
+ST_A:=VALID && CLOSE<PREVC;
+NOT_LVLE:=(NATRV>=NATRMED) || (ERV>=ERMED);
+
+PASS_B:=ST_A && NOT_LVLE;
+EXIT_A:=VALID=0 || ST_A=0;
+STATE_S:=VALUEWHEN(PASS_B || EXIT_A,IFELSE(PASS_B,-1,0));
+DIRV:IFELSE(VALID && ST_A && ISNULL(STATE_S)=0,STATE_S,0),NODRAW;
+
+VALID && DIRV=-1,SK;
+VALID && DIRV=0,BP;
+AUTOFILTER;

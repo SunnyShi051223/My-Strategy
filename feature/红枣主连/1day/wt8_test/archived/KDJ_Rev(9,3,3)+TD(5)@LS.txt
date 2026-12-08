@@ -1,0 +1,34 @@
+// ============================================================
+// 策略：KDJ_Rev(9,3,3)+TD(5)@LS（纯状态机 + 5日时间衰减 · 红枣 1day Stage 1 基石 1）
+// 依据（仅 Dev 2019-2025.09）：
+//   1. L3 Deviation_Revert_Short 在 h3 显著正收益(+75~+104bps, t=2.67~3.38)，但 h10/h20 反转为深负(-270~-381bps)
+//   2. 说明短期超买/超卖脉冲回撤存在严格 3~5 日半衰期，叠加 5 日时间衰减止盈消除长尾反转回吐
+//   3. 郑商所 CJ 标准手续费 (5吨/手, 开平/平今固定 3元/手) 实测参考：SR=1.072, DD=3.80%, 44.7笔/年
+// ============================================================
+NK:=9;
+M1:=3;
+M2:=3;
+HBARS:=5;
+
+LLV_N:=LLV(LOW,NK);
+HHV_N:=HHV(HIGH,NK);
+DEN:=HHV_N-LLV_N;
+RSV:=IFELSE(DEN>0.000001,(CLOSE-LLV_N)/DEN*100,50);
+KV:SMA(RSV,M1,1);
+DV:SMA(KV,M2,1);
+
+VALID:=BARPOS>NK+M1+M2+2 && ISNULL(KV)=0 && ISNULL(DV)=0;
+RAW_E:=IFELSE(VALID=0,0,IFELSE(KV>DV,-1,IFELSE(KV<DV,1,0)));
+PREV_E:=REF(RAW_E,1);
+
+HCOUNT:=IF(VALID=0 || RAW_E=0,0,
+        IF(RAW_E<>PREV_E,1,
+        IF(REF(HCOUNT,1)>0 && REF(HCOUNT,1)<HBARS,REF(HCOUNT,1)+1,0)));
+
+DIRV:IFELSE(VALID && HCOUNT>0,RAW_E,0),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

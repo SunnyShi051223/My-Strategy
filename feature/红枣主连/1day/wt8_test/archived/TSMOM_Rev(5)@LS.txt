@@ -1,0 +1,17 @@
+// ============================================================
+// 策略：TSMOM_Rev(5)@LS（纯状态机 · 红枣 1day Stage 1 基石 3）
+// 依据（仅 Dev 2019-2025.09）：
+//   1. L3 1day Momentum(5,1) 在全市场基准中唯一显著为负 (excess=-8.88bps, NW_t=-2.03)
+//   2. 与 KDJ/RSI 平滑震荡不同，直接使用 5 日收盘净涨跌反手 (C<REF(C,5) 做多, C>REF(C,5) 做空)
+// ============================================================
+N:=5;
+
+PREVC:=REF(CLOSE,N);
+VALID:=BARPOS>N+1 && ISNULL(PREVC)=0 && PREVC>0;
+DIRV:IFELSE(VALID=0,0,IFELSE(CLOSE<PREVC,1,IFELSE(CLOSE>PREVC,-1,0))),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;

@@ -200,9 +200,12 @@ def test_v3_single_side_grid_and_short_history():
 
 
 def test_trading_day_night_session_mapping():
-    dts = pd.Series(["2025-01-03 21:00:00", "2025-01-06 10:00:00", "2025-01-06 21:00:00", "2025-01-07 14:00:00"])
+    dts = pd.Series([
+        "2025-01-03 21:00:00", "2025-01-04 02:00:00", "2025-01-06 10:00:00",
+        "2025-01-06 21:00:00", "2025-01-07 02:00:00", "2025-01-07 14:00:00",
+    ])
     mapped = re_eng.map_futures_trading_day(dts)
-    assert [d.strftime("%Y-%m-%d") for d in mapped] == ["2025-01-06", "2025-01-06", "2025-01-07", "2025-01-07"]
+    assert mapped.strftime("%Y-%m-%d").tolist() == ["2025-01-06"] * 3 + ["2025-01-07"] * 3
 
 
 def test_v31_isolation_strategy_spec_and_no_leak():
@@ -253,6 +256,81 @@ def test_v31_isolation_strategy_spec_and_no_leak():
             pass
 
 
+def test_unified_exchange_fees_and_ledger_reconciliation():
+    import variety_specs as vs
+
+    # 1) 验证 88 个活跃品种全部在 variety_specs 中精准注册
+    portraits = pd.read_csv(ROOT / "feature" / "experiments" / "V3_1_Curated" / "ai_portraits" / "ai_variety_portraits.csv")
+    assert len(portraits) == 88
+    for sym in portraits["品种名称"]:
+        sp = vs.get_variety_spec(sym)
+        assert sp.multiplier > 0
+
+    au = vs.get_variety_spec("沪金主连")
+    assert (au.multiplier, au.fee_type, au.open_close_fee, au.close_today_fee) == (1000.0, "fixed", 10.0, 0.0)
+    rb = vs.get_variety_spec("螺纹钢主连")
+    assert rb.multiplier == 10.0 and rb.fee_type == "rate"
+    assert abs(rb.open_close_fee - 0.2e-4) < 1e-12 and abs(rb.close_today_fee - 0.2e-4) < 1e-12
+    if_sp = vs.get_variety_spec("沪深主连")
+    assert if_sp.multiplier == 300.0 and if_sp.fee_type == "rate" and not if_sp.close_today_includes_open
+    assert abs(if_sp.open_close_fee - 0.23e-4) < 1e-12 and abs(if_sp.close_today_fee - 2.3e-4) < 1e-12
+    j_sp = vs.get_variety_spec("焦炭主连")
+    assert j_sp.multiplier == 100.0 and j_sp.fee_type == "rate" and j_sp.close_today_includes_open
+    assert abs(j_sp.open_close_fee - 1.0e-4) < 1e-12 and abs(j_sp.close_today_fee - 1.4e-4) < 1e-12
+    lh_sp = vs.get_variety_spec("生猪主连")
+    assert lh_sp.multiplier == 16.0 and lh_sp.fee_type == "rate" and lh_sp.close_today_includes_open
+    assert abs(lh_sp.open_close_fee - 1.0e-4) < 1e-12 and abs(lh_sp.close_today_fee - 2.0e-4) < 1e-12
+
+    # 2) 验证日内平今与跨日平仓账本扣费一致性 (以 1h K线跨夜盘交易日为例)
+    dt = np.array([
+        "2025-01-02 09:00:00",  # bar 0 (start_idx=1 prev)
+        "2025-01-02 10:00:00",  # bar 1 -> next open is bar 2 (day 01-02)
+        "2025-01-02 11:00:00",  # bar 2 (same day 01-02)
+        "2025-01-02 14:00:00",  # bar 3 -> next open is bar 4 (day 01-02)
+        "2025-01-02 21:00:00",  # bar 4 (夜盘 21:00 -> next trading day 01-03!)
+        "2025-01-03 10:00:00",  # bar 5 (day 01-03)
+        "2025-01-03 14:00:00",  # bar 6
+    ])
+    o = np.full(len(dt), 500.0)
+    c = np.full(len(dt), 500.0)
+
+    # Intraday trade: signal at bar 1 -> entry at bar 2 open (01-02 11:00), exit signal at bar 2 -> exit at bar 3 open (01-02 14:00)
+    pos_intra = np.array([0, 1, 0, 0, 0, 0, 0], dtype=np.int8)
+    # Overnight trade: signal at bar 3 -> entry at bar 4 open (21:00 => td 01-03), wait bar 4 signal 1 -> bar 5 exit at bar 6 (01-03)?
+    # Better: bar 1 signal=1 (entry bar 2 = 01-02), bar 4 signal=0 (exit bar 5 = 01-03)
+    pos_over = np.array([0, 1, 1, 1, 0, 0, 0], dtype=np.int8)
+
+    # au: fixed 10 open, 0 close_today -> intra fee=10, overnight fee=20
+    eq_au_i, tr_au_i, sm_au_i = re_eng.simulate_1lot_ledger(pos_intra, dt, o, c, 1, len(dt), 1000.0, variety="沪金主连")
+    eq_au_o, tr_au_o, sm_au_o = re_eng.simulate_1lot_ledger(pos_over, dt, o, c, 1, len(dt), 1000.0, variety="沪金主连")
+    assert abs(float(tr_au_i["trade_cost"].iloc[0]) - 10.0) < 1e-9
+    assert abs(float(tr_au_o["trade_cost"].iloc[0]) - 20.0) < 1e-9
+    assert sm_au_i["reconcile_err"] < 1e-9 and sm_au_o["reconcile_err"] < 1e-9
+
+    # IF: 0.23bps open, 2.3bps close_today, mult=300, px=500 -> notional=150,000
+    # intraday cost = 150000 * (0.23 + 2.3) * 1e-4 = 37.95; overnight = 150000 * (0.23 + 0.23) * 1e-4 = 6.90
+    _, tr_if_i, sm_if_i = re_eng.simulate_1lot_ledger(pos_intra, dt, o, c, 1, len(dt), 1000.0, variety="IF")
+    _, tr_if_o, sm_if_o = re_eng.simulate_1lot_ledger(pos_over, dt, o, c, 1, len(dt), 1000.0, variety="IF")
+    assert abs(float(tr_if_i["trade_cost"].iloc[0]) - 37.95) < 1e-6
+    assert abs(float(tr_if_o["trade_cost"].iloc[0]) - 6.90) < 1e-6
+    assert sm_if_i["reconcile_err"] < 1e-9 and sm_if_o["reconcile_err"] < 1e-9
+
+    # j: close_today_includes_open=True, 1.0bps open, 1.4bps close_today, mult=100, px=500 -> notional=50,000
+    # intraday cost = 50000 * (1.4 + 1.4) * 1e-4 = 14.0; overnight = 50000 * (1.0 + 1.0) * 1e-4 = 10.0
+    eq_j_i, tr_j_i, sm_j_i = re_eng.simulate_1lot_ledger(pos_intra, dt, o, c, 1, len(dt), 1000.0, variety="焦炭主连")
+    _, tr_j_o, sm_j_o = re_eng.simulate_1lot_ledger(pos_over, dt, o, c, 1, len(dt), 1000.0, variety="焦炭主连")
+    assert abs(float(tr_j_i["trade_cost"].iloc[0]) - 14.0) < 1e-6
+    assert abs(float(tr_j_o["trade_cost"].iloc[0]) - 10.0) < 1e-6
+    assert sm_j_i["reconcile_err"] < 1e-9 and sm_j_o["reconcile_err"] < 1e-9
+
+    # fast evaluator parity vs simulate_1lot_ledger
+    fpnl, fsr, fdd, fntr = re_eng.eval_fast_1lot_metrics_with_fees(
+        pos_intra, dt, o, c, 1, len(dt), 1000.0, variety="焦炭主连",
+    )
+    assert abs(fpnl - float(eq_j_i["bar_pnl"].sum())) < 1e-9
+    assert fntr == 1
+
+
 if __name__ == "__main__":
     test_registry_and_core_pool()
     test_prefix_causality_and_rev_symmetry()
@@ -265,4 +343,5 @@ if __name__ == "__main__":
     test_v3_single_side_grid_and_short_history()
     test_trading_day_night_session_mapping()
     test_v31_isolation_strategy_spec_and_no_leak()
+    test_unified_exchange_fees_and_ledger_reconciliation()
     print("ALL STEP A + B + C + HOLDOUT + V3 + V3.1 TESTS PASSED!")

@@ -1,0 +1,31 @@
+// ============================================================
+// 策略：SAR(4,0.02,0.20) + MA_TREND(120,480)@LS（纯状态机 · 台账 1h SAR 降换手升级探索版）
+// 定位：对比现有实盘台账 1h SAR 多空；叠加 MA(120,480) 顺势门控将换手砍半 (180->92笔/年)
+// Python Dev 验证 (1000克/手):
+//   1bps SR: 0.241 -> 0.5603 | 3bps SR: -0.308 -> +0.1514 | BE: 1.88 -> 3.74 bps
+//   br_shift=1.00 | 最长空仓 40.4 天 | 仍属低费率探索，待 WT8 全历史真实换月检验
+// ============================================================
+N_SAR:=4;
+STEP_SAR:=0.02;
+MAX_SAR:=0.20;
+MAFAST:=120;
+MASLOW:=480;
+
+SARV:SAR(N_SAR,STEP_SAR,MAX_SAR);
+MAF:MA(CLOSE,MAFAST);
+MAS:MA(CLOSE,MASLOW);
+
+VALID:=BARPOS>MASLOW+10 && ISNULL(SARV)=0 && ISNULL(MAS)=0;
+LC_A:=VALID && CLOSE>SARV;
+SC_A:=VALID && CLOSE<SARV;
+BASE_DIR:=VALUEWHEN(LC_A||SC_A,IFELSE(LC_A,1,-1));
+
+DIRV:IF(VALID=0 || ISNULL(BASE_DIR),0,
+     IFELSE(BASE_DIR=1 && MAF>MAS,1,
+     IFELSE(BASE_DIR=-1 && MAF<MAS,-1,0))),NODRAW;
+
+VALID && DIRV=1,BPK;
+VALID && DIRV=-1,SPK;
+VALID && DIRV=0,SP;
+VALID && DIRV=0,BP;
+AUTOFILTER;
